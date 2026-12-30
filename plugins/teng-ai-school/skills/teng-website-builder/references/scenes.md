@@ -14,7 +14,7 @@ Inside it, `data-show="a b c d"` times each line against the scroll, from 0 (the
 
 Leave a gap between lines so only one is on screen at a time. Give each line at least .12 of the scroll to be read. Two to five words read best, eight at most.
 
-Where words sit: `at left`, `at right`, `at bottom`, `at top`, `at middle`, plus `center`. Use the side of the picture that's empty. With `at right`, write `<div class="shade right"></div>` too.
+Where words sit: `at left`, `at right`, `at bottom`, `at top`, `at middle`, plus `center`. Use the side of the picture that's empty. Two short sentences in one headline? Put a `<br>` between them so they don't break in odd places. With `at right`, write `<div class="shade right"></div>` too.
 
 On phones the words move to the bottom by themselves. If the important part of the picture ends up behind them, add `above` to the media (`<div class="media above" ...>`): on phones the picture keeps the top of the screen and the words get the bottom. `closing` takes `right` and `above` as well.
 
@@ -39,7 +39,7 @@ Everything still works with animation switched off or JavaScript blocked: scenes
 </section>
 ```
 
-**Before and after, as the opening** (no film, but two photos from the same spot)
+**Before and after, as the opening** (no film, but two good photos)
 ```html
 <section class="scene on-photo" id="top" data-scene="pin" style="--length: 380">
   <div class="stage">
@@ -79,7 +79,7 @@ Everything still works with animation switched off or JavaScript blocked: scenes
 
 ## In the middle
 
-**One photo turns into another.** Before and after, closed and open, empty and full. Both photos should be the same size and taken from the same spot. This is the best effect you can make without a video.
+**One photo turns into another.** Before and after, closed and open, empty and full. Both photos should be the same size. The same spot is best, because it looks like one place changing, but a close-up and a wide shot work too. This is the best effect you can make without a video.
 ```html
 <section class="scene on-photo" data-scene="pin" style="--length: 320">
   <div class="stage">
@@ -111,11 +111,21 @@ Everything still works with animation switched off or JavaScript blocked: scenes
 
 **Photos sliding sideways**: `scene reel`, in the place template. Four to eight photos, all upright or all square.
 
+**What they sell, in big words.** For a menu or a list when there aren't four good photos. Three to five things, no boxes.
+```html
+<section class="section flip sheet" id="menu">
+  <div class="wrap">
+    <h2 data-rise>Sourdough.<br>Cinnamon buns.<br>Chocolate cakes.</h2>
+    <p class="lead" data-rise>One line from facts.txt, or leave this out.</p>
+  </div>
+</section>
+```
+
 **A picture beside a point**: `rows` and `row`. The sides swap by themselves. Add `bare` to `row-photo` for a cut-out with no frame.
 
 **Steps that light up**: `ol.steps`, or `ol.steps.across` for exactly three side by side.
 
-**The question, answered on the page**: `section answer`. The button says what they'll find out ("Check the fit"), and `data-answer` names the block that appears.
+**The question, answered on the page**: `section answer`. The button says what they'll find out ("Check the fit"), and `data-answer` names the block that appears. If the first screen already gives the answer away, leave the button out and show the answer, like the place template does.
 
 **Price and facts**: `.price` and `dl.facts`.
 

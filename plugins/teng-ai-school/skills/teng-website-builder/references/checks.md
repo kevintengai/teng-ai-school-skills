@@ -14,7 +14,7 @@
    ```
    python scripts/look.py path/to/folder
    ```
-   It scrolls the page for you and saves two sheets in a `checks` folder: `phone.png` and `computer.png`. Open both and look at every screen. It also taps through the layout checks and prints what it finds. A line caught half-faded is just the scroll in motion, not a mistake. It uses Chrome, Edge or Brave if one is on the computer.
+   It scrolls the page for you and saves two sheets in a `checks` folder: `phone.png` and `computer.png`. Open both and look at every screen. It also opens the phone menu, measures the words and buttons, and prints what it finds. It takes about 20 seconds, longer on a busy computer. A line caught half-faded is just the scroll in motion, not a mistake. It uses Chrome, Edge or Brave if one is on the computer.
 
    If that doesn't work, use whatever browser tool you have, at 390 x 844 and at 1440 x 900, and take a picture every half screen on the way down. Look for:
    - words on top of the subject, or on a bright patch where you can't read them
@@ -26,7 +26,7 @@
 
    If you're using your own browser tool and it runs JavaScript in the page, run `scripts/check_in_browser.js` at both sizes.
 
-3. **Tap everything.** Every button, the menu, the answer button. Call and email links should have the right number and address in them.
+3. **Tap everything.** Every button, the menu, the answer button and the directions link. Call and email links should have the right number and address in them. The scripts don't press buttons for you, so if you can't either, say so and ask them to try each one.
 
 4. If you couldn't open the page yourself, say so plainly and ask them to look at it on their phone.
 

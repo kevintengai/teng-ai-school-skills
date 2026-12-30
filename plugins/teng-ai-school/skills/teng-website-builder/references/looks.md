@@ -29,6 +29,7 @@ You can also set:
 |---|---|
 | `--page`, `--ink`, `--ink-2` | Background, main text, quieter text |
 | `--raised` | Cards and photo backgrounds |
+| `--photo-page` | The near-black behind photos and films. Tint it to match the photos |
 | `--flip-page`, `--flip-ink`, `--flip-ink-2` | The same three for sections with the `flip` class |
 | `--display`, `--body` | Headline font, everything else |
 | `--weight`, `--track`, `--lead`, `--case`, `--size` | Headline thickness, letter spacing, line height, capitals, overall size |
@@ -39,7 +40,7 @@ If you change `--page`, change `--ink` with it, and check the quieter text can s
 ## Turning their colors into a page
 
 1. **Pick one accent.** The color people already connect with them. If they have three brand colors, one is the accent, one can tint the background, and the rest stay in the logo.
-2. **Put black or white on it, whichever reads better.** Bright yellow, lime and orange need near-black words. Deep blue, red and green need white. The checker measures it: 4.5 to 1 or more.
+2. **Put black or white on it, whichever reads better.** Bright yellow, lime and bright orange need near-black words. Deep blue, red, green and burnt orange need white. The checker measures it: 4.5 to 1 or more.
 3. **Keep the big surfaces quiet.** Near-black, white or cream. Tint them a little with the brand color so they belong together: a green brand can use `#04110c` instead of pure black.
 4. **Match the photos.** If the film or product photo has a plain background, use that exact color as the section background and the picture melts into the page.
 5. **Logos.** Use an SVG or a see-through PNG that reads on both dark and light. If it only works on one, use their name in the headline font instead.

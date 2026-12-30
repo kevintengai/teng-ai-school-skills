@@ -3,32 +3,23 @@
 
   python look.py path/to/folder
 
-Saves checks/phone.png and checks/computer.png. Takes about 20 seconds.
+Saves checks/phone.png and checks/computer.png. Takes about 20 seconds, longer on a busy computer.
 Needs Python, and Chrome, Edge, Brave or Chromium on this computer. Nothing is sent anywhere.
 """
-import functools, json, os, shutil, subprocess, sys, tempfile, threading, time
+import base64, functools, http.client, json, os, shutil, socket, struct, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import urlparse
 
-SCROLL = b"""<script>
-addEventListener('load', () => {
-  const share = Number(new URLSearchParams(location.search).get('at'));
-  let step = 0;
-  const go = () => {
-    scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * share * Math.min(1, ++step / 10), behavior: 'instant' });
-    if (step < 14) setTimeout(go, 60);
-  };
-  setTimeout(go, 500);
-  if (!share) setTimeout(async () => {
-    const found = await (await fetch('/_check')).text();
-    fetch('/_found', { method: 'POST', body: JSON.stringify((0, eval)(found)) });
-  }, 1600);
-});
-</script></body>"""
-DOT = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+# name, width, height, how many stops on the way down, how many side by side on the sheet, how much smaller
 SIZES = (("phone", 390, 844, 10, 5, 0.62), ("computer", 1440, 900, 9, 3, 0.44))
+SCROLL = """(async () => {
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const from = scrollY, to = (document.documentElement.scrollHeight - innerHeight) * SHARE;
+  for (let step = 1; step <= 10; step++) { scrollTo({ top: from + (to - from) * step / 10, behavior: 'instant' }); await wait(40); }
+  await wait(750);
+})()"""
 
 
 def find_browser():
@@ -46,56 +37,120 @@ def find_browser():
     return next((p for p in places if Path(p).exists()), None)
 
 
-class Server(ThreadingHTTPServer):
-    request_queue_size = 256  # several browsers ask for hundreds of film pictures at once
-    daemon_threads = True
+class Tab:
+    """One hidden browser tab, driven over a connection that never leaves this computer."""
 
-
-class Handler(SimpleHTTPRequestHandler):
-    shots, found = None, []
-
-    def log_message(self, *args):
-        pass
-
-    def reply(self, body, kind):
-        self.send_response(200)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_GET(self):
-        url = urlparse(self.path)
-        ask = {k: v[0] for k, v in parse_qs(url.query).items()}
-        try:
-            if url.path == "/index.html" and "at" in ask:
-                page = (Path(self.directory) / "index.html").read_bytes()
-                self.reply(page.replace(b"</body>", SCROLL), "text/html; charset=utf-8")
-            elif url.path == "/_screen":  # a frame of the exact size: browser windows won't go as narrow as a phone
-                self.reply(f"<!doctype html><style>*{{margin:0;border:0}}</style><iframe src='/index.html?at={ask['at']}' width='{ask['w']}' height='{ask['h']}' style='display:block'></iframe>"
-                           f"<img src='/_wait' style='position:absolute;left:-9px'>".encode(), "text/html")
-            elif url.path == "/_wait":  # the browser takes its picture once everything has loaded, so this holds it until the page has settled
-                time.sleep(4.2)
-                self.reply(DOT, "image/gif")
-            elif url.path == "/_check":
-                self.reply((Path(__file__).parent / "check_in_browser.js").read_bytes(), "text/javascript")
-            elif url.path.startswith("/_shot/"):
-                self.reply((self.shots / Path(url.path).name).read_bytes(), "image/png")
-            elif url.path == "/_sheet":
-                name, _, h, _, across, scale = next(s for s in SIZES if s[0] == ask["name"])
-                width, height = round(next(s for s in SIZES if s[0] == name)[1] * scale), round(h * scale)
-                cells = "".join(f"<div><img src='/_shot/{f.name}'></div>" for f in sorted(self.shots.glob(f"{name}*.png")))
-                self.reply(f"<!doctype html><style>*{{margin:0}}body{{background:#d9d9de;display:grid;grid-template-columns:repeat({across},{width}px);gap:10px;padding:10px}}"
-                           f"div{{height:{height}px;overflow:hidden}}img{{height:{height}px}}</style>{cells}".encode(), "text/html")
-            else:
-                super().do_GET()
-        except (BrokenPipeError, ConnectionError):
+    def __init__(self, browser, profile):
+        as_root = ["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
+        self.program = subprocess.Popen(
+            [browser, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
+             "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic", *as_root, "about:blank"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.asked = 0
+        port = self.wait_for(lambda: int((Path(profile) / "DevToolsActivePort").read_text().split("\n", 1)[0]), 40, "the browser didn't start")
+        ask = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+        ask.request("GET", "/json/list")
+        address = next(tab["webSocketDebuggerUrl"] for tab in json.loads(ask.getresponse().read()) if tab["type"] == "page")
+        self.line = socket.create_connection(("127.0.0.1", port), 60)
+        key = base64.b64encode(os.urandom(16)).decode()
+        self.line.sendall((f"GET {urlparse(address).path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                           f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+        self.replies = self.line.makefile("rb")
+        while self.replies.readline().strip():
             pass
 
+    @staticmethod
+    def wait_for(look, seconds, problem):
+        end = time.time() + seconds
+        while time.time() < end:
+            try:
+                found = look()
+                if found:
+                    return found
+            except (OSError, ValueError, RuntimeError):
+                pass
+            time.sleep(0.1)
+        raise RuntimeError(problem)
 
-    def do_POST(self):
-        self.found.append(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))))
-        self.reply(b"ok", "text/plain")
+    def ask(self, method, **settings):
+        self.asked += 1
+        body = json.dumps({"id": self.asked, "method": method, "params": settings}).encode()
+        size = len(body)
+        length = bytes([128 | size]) if size < 126 else bytes([254]) + struct.pack(">H", size) if size < 65536 else bytes([255]) + struct.pack(">Q", size)
+        self.line.sendall(b"\x81" + length + bytes(4) + body)
+        while True:
+            reply = json.loads(self.read())
+            if reply.get("id") == self.asked:
+                if "error" in reply:
+                    raise RuntimeError(reply["error"]["message"])
+                return reply["result"]
+
+    def read(self):
+        message = b""
+        while True:
+            first, size = self.replies.read(2)
+            size &= 127
+            if size > 125:
+                size = struct.unpack(">H", self.replies.read(2))[0] if size == 126 else struct.unpack(">Q", self.replies.read(8))[0]
+            part = self.replies.read(size)
+            if first & 15 < 3:
+                message += part
+                if first & 128:
+                    return message
+
+    def run(self, code):
+        answer = self.ask("Runtime.evaluate", expression=code, awaitPromise=True, returnByValue=True)
+        if "exceptionDetails" in answer:
+            raise RuntimeError(answer["exceptionDetails"].get("text", "the page had a problem"))
+        return answer["result"].get("value")
+
+    def open(self, address, width, height):
+        self.ask("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=width < 700)
+        self.ask("Page.navigate", url=address)
+        self.wait_for(lambda: self.run(f"location.href === {json.dumps(address)} && document.readyState === 'complete'"), 40, "the page didn't finish loading")
+
+    def close(self):
+        try:
+            self.ask("Browser.close")
+            self.program.wait(5)
+        except Exception:
+            self.program.kill()
+
+
+def look(browser, here, out, size):
+    name, w, h, stops, across, scale = size
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        tab = Tab(browser, profile)
+        try:
+            tab.open(f"{here}/index.html", w, h)
+            time.sleep(1.5)
+            found = tab.run((Path(__file__).parent / "check_in_browser.js").read_text(encoding="utf-8"))
+            shots = []
+            for i in range(stops):
+                tab.run(SCROLL.replace("SHARE", str(i / (stops - 1))))
+                shots.append(tab.ask("Page.captureScreenshot", format="jpeg", quality=88)["data"])
+            wide, tall = round(w * scale), round(h * scale)
+            tab.open("about:blank", across * (wide + 10) + 10, -(-stops // across) * (tall + 10) + 10)
+            sheet = (f"<style>*{{margin:0}}body{{background:#d9d9de;display:grid;grid-template-columns:repeat({across},{wide}px);gap:10px;padding:10px}}"
+                     f"img{{display:block;width:{wide}px;height:{tall}px}}</style>" + "".join(f"<img src='data:image/jpeg;base64,{shot}'>" for shot in shots))
+            tab.run(f"document.documentElement.innerHTML = {json.dumps(sheet)}; Promise.all([...document.images].map(picture => picture.decode())).then(() => true)")
+            (out / f"{name}.png").write_bytes(base64.b64decode(tab.ask("Page.captureScreenshot", format="png")["data"]))
+            return found
+        finally:
+            tab.close()
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 256  # a page with a film asks for a hundred pictures at once
+    daemon_threads = True
+
+    def handle_error(self, *args):
+        pass
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
 
 
 def main():
@@ -107,37 +162,26 @@ def main():
         sys.exit("I couldn't find Chrome, Edge, Brave or Chromium. Use your own browser tool, or ask them to look at the page.")
     out = root / "checks"
     out.mkdir(exist_ok=True)
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
-        Handler.shots = Path(work)
-        server = Server(("127.0.0.1", 0), functools.partial(Handler, directory=str(root)))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        here = f"http://127.0.0.1:{server.server_port}"
+    def job(size):
+        (out / f"{size[0]}.png").unlink(missing_ok=True)
+        try:
+            return look(browser, f"http://127.0.0.1:{server.server_port}", out, size)
+        except Exception as problem:
+            return problem
 
-        def shoot(job):
-            address, picture, w, h = job
-            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-                try:
-                    subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--mute-audio", "--no-first-run", "--no-default-browser-check",
-                                    f"--user-data-dir={profile}", f"--window-size={w},{h}", f"--screenshot={picture}", here + address], capture_output=True, timeout=45)
-                except subprocess.TimeoutExpired:
-                    pass
-
-        jobs = [(f"/_screen?at={i / (stops - 1):.4f}&w={w}&h={h}", Path(work) / f"{name}{i:02d}.png", max(w, 600), h)
-                for name, w, h, stops, _, _ in SIZES for i in range(stops)]
-        with ThreadPoolExecutor(5) as pool:
-            list(pool.map(shoot, jobs))
-        for name, w, h, _, across, scale in SIZES:
-            taken = len(list(Path(work).glob(f"{name}*.png")))
-            picture = out / f"{name}.png"
-            picture.unlink(missing_ok=True)
-            if taken:
-                shoot((f"/_sheet?name={name}", picture, across * (round(w * scale) + 10) + 10, -(-taken // across) * (round(h * scale) + 10) + 10))
-            print(f"checks/{name}.png: {taken} screens from top to bottom, read left to right" if picture.exists() else f"The {name} picture didn't come out. Use your own browser tool for that size.")
-        for result in sorted(Handler.found, key=lambda r: int(r["size"].split()[0])):
-            problems = result["problems"]
-            print(f"At {result['size']}: " + ("nothing cut off, too small or missing" if problems == "none" else "\n  - " + "\n  - ".join(dict.fromkeys(problems))))
-        server.shutdown()
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(job, SIZES))
+    server.shutdown()
+    for (name, _, _, stops, _, _), found in zip(SIZES, results):
+        if isinstance(found, Exception):
+            print(f"The {name} picture didn't come out ({found}). Use your own browser tool for that size.")
+            continue
+        print(f"checks/{name}.png: {stops} screens from top to bottom, read left to right")
+        problems = found["problems"]
+        print(f"At {found['size']}: " + ("nothing cut off, too small or missing" if problems == "none" else "\n  - " + "\n  - ".join(dict.fromkeys(problems))))
 
 
 if __name__ == "__main__":

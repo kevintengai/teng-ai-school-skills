@@ -5,7 +5,7 @@
   /* liftoff: dark and cinematic, one bright color */
   --page: #000; --raised: #0e0e11; --ink: #f5f5f7; --ink-2: #a9a9b1; --line: #ffffff24;
   --flip-page: #f5f5f7; --flip-raised: #fff; --flip-ink: #111113; --flip-ink-2: #55555c; --flip-line: #00000021;
-  --accent: #ff3a20; --on-accent: #120300;
+  --accent: #ff3a20; --on-accent: #120300; --photo-page: #000;
   --display: "Inter Tight", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --body: "Inter Tight", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --weight: 600; --track: -.052em; --lead: .94; --case: none; --size: 1;
@@ -17,7 +17,7 @@
 [data-look="daylight"] {
   --page: #fff; --raised: #f4f4f6; --ink: #111114; --ink-2: #5a5a63; --line: #0000001f;
   --flip-page: #0c0c10; --flip-raised: #17171c; --flip-ink: #f6f6f8; --flip-ink-2: #a9a9b3; --flip-line: #ffffff24;
-  --accent: #0a5cff; --on-accent: #fff;
+  --accent: #0a5cff; --on-accent: #fff; --photo-page: #09090c;
   --display: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --track: -.045em; --lead: .97; --radius: 30px;
@@ -25,7 +25,7 @@
 [data-look="loud"] {
   --page: #070b18; --raised: #101628; --ink: #fff; --ink-2: #b5bdd2; --line: #ffffff2b;
   --flip-page: #1f55f2; --flip-raised: #2f63f7; --flip-ink: #fff; --flip-ink-2: #e2e9ff; --flip-line: #ffffff47;
-  --accent: #ff5a1c; --on-accent: #1b0700;
+  --accent: #ff5a1c; --on-accent: #1b0700; --photo-page: #050812;
   --display: "Anton", Impact, "Arial Narrow", sans-serif;
   --body: "Geist", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --weight: 400; --track: -.008em; --lead: 1; --case: uppercase; --size: 1.24; --radius: 20px;
@@ -33,7 +33,7 @@
 [data-look="hearth"] {
   --page: #f8f1e6; --raised: #fffaf2; --ink: #2b1b12; --ink-2: #6f594a; --line: #2b1b1226;
   --flip-page: #2b1b12; --flip-raised: #3a271c; --flip-ink: #fbf3e8; --flip-ink-2: #d2bda9; --flip-line: #fbf3e82e;
-  --accent: #a83c14; --on-accent: #fff;
+  --accent: #a83c14; --on-accent: #fff; --photo-page: #1c110a;
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --body: "Figtree", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --weight: 500; --track: -.034em; --lead: .98; --radius: 22px;
@@ -41,7 +41,7 @@
 [data-look="sturdy"] {
   --page: #f3f1ec; --raised: #fff; --ink: #14181b; --ink-2: #50575c; --line: #14181b29;
   --flip-page: #14181b; --flip-raised: #20262a; --flip-ink: #f5f4f0; --flip-ink-2: #b3babf; --flip-line: #ffffff2b;
-  --accent: #ffb700; --on-accent: #14181b;
+  --accent: #ffb700; --on-accent: #14181b; --photo-page: #0f1315;
   --display: "Archivo", "Arial Black", Arial, sans-serif;
   --body: "Archivo", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --weight: 800; --track: -.042em; --lead: .95; --radius: 14px; --button-radius: 12px;
@@ -52,7 +52,7 @@
 /* A section in the brand color. */
 .brand-color { --page: var(--accent); --raised: color-mix(in srgb, var(--accent) 88%, #fff); --ink: var(--on-accent); --ink-2: color-mix(in srgb, var(--on-accent) 84%, var(--accent)); --line: color-mix(in srgb, var(--on-accent) 26%, transparent) }
 /* Words sitting on a photo or film. */
-.on-photo { --page: #000; --ink: #fff; --ink-2: #ffffffd9; --line: #ffffff4d }
+.on-photo { --page: var(--photo-page); --ink: #fff; --ink-2: #ffffffd9; --line: #ffffff4d }
 .flip, .brand-color, .on-photo { color: var(--ink) }
 
 /* ---------- Base ---------- */
@@ -177,7 +177,7 @@ html:not(.live) .scene .shade { display: none }
 .live .scene[data-scene="pin"] .at { position: absolute; left: var(--gutter); right: var(--gutter) }
 .live .scene[data-scene="pin"] .at.left { top: 50%; translate: 0 -50%; right: auto; max-width: min(46vw, 760px) }
 .live .scene[data-scene="pin"] .at.right { top: 50%; translate: 0 -50%; left: auto; max-width: min(40vw, 660px) }
-.live .scene[data-scene="pin"] .at.right h1 { font-size: calc(clamp(44px, 5.8vw, 108px) * var(--size)) }
+.live .scene[data-scene="pin"] .at:is(.left, .right) h1 { font-size: calc(clamp(44px, 5.8vw, 108px) * var(--size)) }
 .live .scene[data-scene="pin"] .at.bottom { bottom: clamp(34px, 8vh, 88px) }
 .live .scene[data-scene="pin"] .at.top { top: calc(var(--bar) + clamp(16px, 4vh, 44px)) }
 .live .scene[data-scene="pin"] .at.middle { top: 50%; translate: 0 -50%; text-align: center }
@@ -296,7 +296,7 @@ html:not(.live) .scene .shade { display: none }
 .closing { position: relative; isolation: isolate; background: var(--page); color: var(--ink); min-height: max(92svh, 560px); display: grid; align-items: center; overflow: clip }
 .closing h2 { font-size: calc(clamp(46px, 7.6vw, 128px) * var(--size)); line-height: var(--lead); max-width: 9.5em }
 .closing .wrap { position: relative; z-index: 2; padding-block: clamp(100px, 18vh, 200px) }
-.closing > img { position: absolute; z-index: 0; inset: -8% 0; width: 100%; height: 116%; max-width: none; object-fit: cover; object-position: var(--focus, 50% 50%) }
+.closing > img { position: absolute; z-index: 0; inset: 0 0 auto; width: 100%; height: 106%; max-width: none; object-fit: cover; object-position: var(--focus, 50% 50%) }
 .shade.right { background: linear-gradient(270deg, rgb(0 0 0 / .8), rgb(0 0 0 / .54) 36%, rgb(0 0 0 / 0) 62%) }
 @media (min-width: 861px) and (min-aspect-ratio: 4/5) {
   .closing.right .wrap { display: grid; justify-content: end }
@@ -336,13 +336,15 @@ html:not(.live) .scene .shade { display: none }
   .actions { width: 100% }
   .actions .button { flex: 1 1 100% }
   .live .scene[data-scene="pin"] .at.right { top: auto; translate: none; left: var(--gutter); bottom: clamp(56px, 11vh, 120px); max-width: none }
-  .live .scene[data-scene="pin"] .at.right h1 { font-size: calc(clamp(42px, 12.4vw, 96px) * var(--size)) }
+  .live .scene[data-scene="pin"] .at:is(.left, .right) h1 { font-size: calc(clamp(42px, 12.4vw, 96px) * var(--size)) }
   /* above: the picture keeps the top of the screen and the words get the bottom */
   .live .scene[data-scene="pin"] .media.above { bottom: 42%; mask-image: linear-gradient(#000 80%, transparent); -webkit-mask-image: linear-gradient(#000 80%, transparent) }
-  .media.above ~ .shade { background: linear-gradient(0deg, #000 32%, rgb(0 0 0 / 0) 60%) }
+  .media.above ~ .shade { background: linear-gradient(0deg, var(--page) 32%, transparent 60%) }
+  .live .scene[data-scene="pin"] .media.above ~ .safe .line { top: calc(29lvh + 50svh); bottom: auto; translate: 0 -50%; font-size: calc(clamp(38px, 11.4vw, 88px) * var(--size)) }
   .closing.above { align-items: end }
   .closing.above > img { inset: 0 0 auto; height: 62%; mask-image: linear-gradient(#000 66%, transparent); -webkit-mask-image: linear-gradient(#000 66%, transparent) }
   .closing.above .wrap { padding-block: 44svh 48px }
+  .closing.above .shade { background: linear-gradient(0deg, var(--page) 36%, transparent 64%) }
   .closing .shade.right { background: linear-gradient(0deg, rgb(0 0 0 / .8), rgb(0 0 0 / .3) 70%) }
   .live .scene[data-scene="pin"] .at.left { top: auto; translate: none; right: var(--gutter); bottom: clamp(56px, 11vh, 120px); max-width: none }
   .live .cue { display: none }

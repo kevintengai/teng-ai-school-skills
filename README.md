@@ -10,7 +10,7 @@ A skill teaches Claude how to do a job. You add these once, and then you just as
 ## Add them to Claude
 
 1. Open [Plugins](https://claude.ai/customize/plugins) in Claude.
-2. Click **Add**, then **Add marketplace**, and paste this address:
+2. Click **Add**, then **Add marketplace**. If it asks, choose **Add from a repository**. Paste this address:
 
    ```
    https://github.com/kevintengai/teng-ai-school-skills

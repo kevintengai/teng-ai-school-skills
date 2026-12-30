@@ -49,7 +49,7 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
 Keep these when you write the words and pick the photos. They matter more than any effect.
 
 - **One thought per screen.** A huge short headline, one or two plain lines, one button.
-- **Lead with the question their customer already has**, not with "Welcome to" or a slogan. "Why is your pond green?" beats "Quality pond services."
+- **Lead with the question their customer already has**, not with "Welcome to" or a slogan. "Why is your pond green?" beats "Quality pond services." If the honest answer is no, lead with how they get a yes: "Birthday cake? Give us 48 hours."
 - **One accent color,** used for the button, the steps and small marks. If everything is bright, nothing is.
 - **Movement has a job.** Each scene shows the customer something: what's inside, what changed, what happens next. If a photo says it faster, use the photo.
 - **The same button all the way down.** One action, same words, every time.

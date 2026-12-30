@@ -10,6 +10,20 @@
   for (const img of document.images) if (img.complete && !img.naturalWidth) found.push(`A picture didn't load: ${img.getAttribute('src')}`);
   for (const e of document.querySelectorAll('h1, h2, h3, .giant, .line, .button, .price')) if (seen(e) && e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).display !== 'inline') found.push(`Cut off or too wide: ${name(e)}`);
   for (const e of document.querySelectorAll('a.button, button, summary, .bar a, .footer a')) { const h = e.getBoundingClientRect().height; if (seen(e) && h && h < (e.closest('.footer') ? 20 : 40)) found.push(`Hard to tap (${Math.round(h)}px tall): ${name(e)}`); }
+  const menu = document.querySelector('.menu');
+  if (menu && seen(menu)) {
+    const was = menu.open;
+    menu.open = true;
+    const links = [...menu.querySelectorAll('nav a')];
+    if (!links.length) found.push('The phone menu is empty.');
+    for (const a of links) {
+      const b = a.getBoundingClientRect();
+      if (b.top > innerHeight) continue;
+      const hit = document.elementFromPoint(b.left + Math.min(b.width, innerWidth - b.left) / 2, b.top + b.height / 2);
+      if (b.right > innerWidth + 1 || b.height < 40 || !a.contains(hit)) found.push(`Can't be tapped in the phone menu: ${name(a)}`);
+    }
+    menu.open = was;
+  }
   if (document.body.innerText.includes('[[')) found.push('There are blanks left on the page.');
   const font = getComputedStyle(document.querySelector('h1, h2')).fontFamily.split(',')[0].replace(/["']/g, '');
   if (![...document.fonts].some(f => f.family.replace(/["']/g, '') === font && f.status === 'loaded')) found.push(`The headline font (${font}) didn't load. Check the fonts link.`);

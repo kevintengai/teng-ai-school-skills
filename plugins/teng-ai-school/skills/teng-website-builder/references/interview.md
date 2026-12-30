@@ -125,7 +125,9 @@ Then show a summary like this and wait for a yes:
 
 ## When it's for somebody else's business
 
-They won't know every answer. Build what you can from public facts, mark the page "Concept", and give them these five questions to ask the owner:
+Ask one thing first: "Does the owner know you're making this?" If they asked for it, like a sister with a bakery, it isn't a concept. Just have the owner read every line before it goes online. If they don't know yet, mark the page "Concept" until they say yes.
+
+They won't know every answer. Build what you can from public facts, and give them these five questions to ask the owner:
 
 1. What does everybody ask you before they buy?
 2. What do you tell them?

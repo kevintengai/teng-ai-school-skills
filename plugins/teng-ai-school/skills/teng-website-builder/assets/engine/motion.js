@@ -372,12 +372,13 @@
     });
   }
 
-  // Pictures drift a little as they pass.
+  // Pictures drift a little as they pass. The photo on the last screen settles into place, so nobody's head gets cropped.
   for (const picture of all('.row-photo img, .closing > img, [data-drift]')) {
     const free = picture.matches('.row-photo.bare img, [data-drift]');
     const amount = picture.dataset.drift ? Number(picture.dataset.drift) : free ? 70 : 9;
+    const settles = !free && picture.parentElement.matches('.closing');
     addScene(picture.parentElement, passing, p => {
-      picture.style.transform = `translate3d(0, ${((0.5 - p) * amount).toFixed(2)}${free ? 'px' : '%'}, 0)`;
+      picture.style.transform = `translate3d(0, ${(settles ? Math.min(0, p - 0.5) * amount : (0.5 - p) * amount).toFixed(2)}${free ? 'px' : '%'}, 0)`;
     });
   }
 
