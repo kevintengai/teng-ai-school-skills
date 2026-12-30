@@ -1,0 +1,9 @@
+Look: loud
+Accent color: hot orange #FF5A1C          Words on the accent: near-black #1B0700
+Background: near-black navy #070B18       Main text: white
+Second background: electric blue #1F55F2  (the flip sections)
+Headline font: Anton, all caps            Everything else: Geist
+Movement: film
+
+Feels like: a product launch. Dark, bold, lots of empty space, one big picture at a time.
+Never use: purple gradients, rows of three boxes, icons, emoji, stock photos, fake reviews

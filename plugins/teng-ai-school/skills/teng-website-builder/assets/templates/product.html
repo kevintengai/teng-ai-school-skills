@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-look="[[look]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[page title: the name, then what it does]]</title>
+<meta name="description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:title" content="[[page title: the name, then what it does]]">
+<meta property="og:description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:image" content="[[share photo]]"> <!-- after it's online, make this the full web address. No photo at all? Delete this line -->
+<meta name="theme-color" content="[[page background hex]]">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23[[accent hex without the #]]'/><text x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23[[on-accent hex without the #]]'>[[first letter]]</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="[[fonts link from references/looks.md]]">
+<link rel="stylesheet" href="style.css">
+<style id="brand">
+/* Your brand. Everything on the page follows these. */
+:root {
+  --accent: [[accent hex]];
+  --on-accent: [[on-accent hex]];
+}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add('live')</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">[[name or <img src="photos/logo.svg" alt="name">]]</a>
+  <nav class="bar-links" aria-label="Main"><a href="#answer">[[the question, short]]</a><a href="#buy">Price</a></nav>
+  <a class="button small" href="[[action link]]">[[action words]]</a>
+  <details class="menu">
+    <summary aria-label="Menu"><i></i><i></i></summary>
+    <nav aria-label="Phone menu"><a href="#answer">[[the question, short]]</a><a href="#buy">Price</a><a class="button" href="[[action link]]">[[action words]]</a></nav>
+  </details>
+</header>
+
+<main id="content">
+
+<!-- SCENE 1. The product, huge. The scroll turns it, opens it or takes it apart.
+     Film with a see-through background: keep the giant words in .behind-stage.
+     Film on a plain background: move both .giant lines into .safe, and set the section color to the film's background.
+     No film: remove the data-film settings, keep two photos in .media and add data-dissolve=".2 .7". -->
+<section class="scene" id="top" data-scene="pin" style="--length: 420">
+  <div class="stage">
+    <div class="behind-stage">
+      <h1 class="giant at top center" data-show="0 0 .34 .46">[[TWO SHORT WORDS]]</h1>
+      <p class="giant at top center" data-show=".56 .7">[[TWO MORE WORDS]]</p>
+    </div>
+    <div class="media fits" data-film="film/large" data-film-small="film/small" data-frames="[[frames]]" data-frames-small="[[small frames]]" data-play=".02 .9">
+      <img src="film/large/001.webp" width="[[film width]]" height="[[film height]]" alt="[[what the film shows, start to finish]]">
+    </div>
+    <div class="safe">
+      <div class="at bottom center" data-show="0 0 .3 .4">
+        <p class="lead">[[what it is and who it's for, in one line]]</p>
+        <div class="actions"><button class="button" type="button" data-answer="the-answer">[[Check the fit]]</button></div>
+      </div>
+      <p class="lead at bottom center" data-show=".74 .84">[[what opening it shows them, one line]]</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 2. The question that stops the sale, answered right there. -->
+<section class="section answer flip" id="answer">
+  <div class="wrap">
+    <div>
+      <h2 data-rise>[[The question they ask before they buy?]]</h2>
+      <div class="reply">
+        <button class="button" type="button" data-answer="the-answer">[[Check the fit]]</button>
+        <div id="the-answer"><p class="big">[[Yes. The short answer.]]</p><p>[[the measurement or proof behind it]]</p></div>
+      </div>
+    </div>
+    <div class="row-photo bare"><img src="[[photo that proves it]]" width="[[w]]" height="[[h]]" loading="lazy" alt="[[what the photo shows]]"></div>
+  </div>
+</section>
+
+<!-- SCENE 3. The price and the facts, then the one thing to tap. -->
+<section class="section" id="buy">
+  <div class="wrap">
+    <h2 class="price" data-rise>[[price with currency]]</h2>
+    <dl class="facts" data-rise>
+      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
+      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
+      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
+    </dl>
+    <div class="actions" data-rise><a class="button" href="[[action link]]">[[Order yours]]</a></div>
+  </div>
+</section>
+
+<!-- OPTIONAL. Two to five questions people really ask. Delete this section if you don't have true answers. -->
+<section class="section faq" id="questions">
+  <div class="wrap">
+    <h2 data-rise>[[Before you order.]]</h2>
+    <div data-rise>
+      <details><summary>[[question 1]]</summary><p>[[answer from facts.txt]]</p></details>
+      <details><summary>[[question 2]]</summary><p>[[answer from facts.txt]]</p></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>[[name]]</span>
+    <span>[[city or area served]]</span>
+    <a href="[[action link]]">[[phone number or email]]</a>
+  </div>
+</footer>
+<script src="motion.js" onerror="document.documentElement.classList.remove('live')"></script>
+</body>
+</html>

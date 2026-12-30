@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-look="[[look]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[page title: the name, then what it does]]</title>
+<meta name="description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:title" content="[[page title: the name, then what it does]]">
+<meta property="og:description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:image" content="[[share photo]]"> <!-- after it's online, make this the full web address. No photo at all? Delete this line -->
+<meta name="theme-color" content="[[page background hex]]">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23[[accent hex without the #]]'/><text x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23[[on-accent hex without the #]]'>[[first letter]]</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="[[fonts link from references/looks.md]]">
+<link rel="stylesheet" href="style.css">
+<style id="brand">
+/* Your brand. Everything on the page follows these. */
+:root {
+  --accent: [[accent hex]];
+  --on-accent: [[on-accent hex]];
+}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add('live')</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">[[name or <img src="photos/logo.svg" alt="name">]]</a>
+  <nav class="bar-links" aria-label="Main"><a href="#how">How it works</a><a href="#services">What we do</a><a href="#area">Where we work</a></nav>
+  <a class="button small" href="[[action link]]">[[action words]]</a>
+  <details class="menu">
+    <summary aria-label="Menu"><i></i><i></i></summary>
+    <nav aria-label="Phone menu"><a href="#how">How it works</a><a href="#services">What we do</a><a href="#area">Where we work</a><a class="button" href="[[action link]]">[[action words]]</a></nav>
+  </details>
+</header>
+
+<main id="content">
+
+<!-- SCENE 1. The problem your customer has, as a question. The scroll shows them why it happens.
+     No film, but a before and an after photo: use "Before and after, as the opening" from references/scenes.md.
+     No film and one good photo: use the photo opening from the same file. -->
+<section class="scene on-photo" id="top" data-scene="pin" style="--length: 480">
+  <div class="stage">
+    <div class="media" data-film="film/large" data-film-small="film/small" data-frames="[[frames]]" data-frames-small="[[small frames]]" data-play=".04 .92" style="--focus: 50% 50%">
+      <img src="film/large/001.webp" width="[[film width]]" height="[[film height]]" alt="[[what the film shows, start to finish]]">
+    </div>
+    <div class="shade"></div>
+    <div class="safe">
+      <div class="at bottom" data-show="0 0 .1 .17">
+        <h1>[[Why is your pond green?]]</h1>
+        <p class="lead">[[who you are, what you do and where, in one or two short lines]]</p>
+        <div class="actions"><a class="button" href="[[action link]]">[[Call Pete]]</a></div>
+      </div>
+      <p class="line at left" data-show=".24 .31 .44 .51">[[what's really going on, up to 8 words]]</p>
+      <p class="line at left" data-show=".58 .65 .77 .83">[[why the usual fix doesn't last]]</p>
+      <p class="line at left" data-show=".88 .95">[[what you do about it]]</p>
+    </div>
+    <div class="cue"><i></i></div>
+  </div>
+</section>
+
+<!-- SCENE 2. What happens after they call. Three steps, all true. -->
+<section class="section flip sheet" id="how">
+  <div class="wrap">
+    <div class="head" data-rise>
+      <h2>[[Here's what happens when you call.]]</h2>
+    </div>
+    <ol class="steps across">
+      <li><h3>[[step 1]]</h3><p>[[one or two lines]]</p></li>
+      <li><h3>[[step 2]]</h3><p>[[one or two lines]]</p></li>
+      <li><h3>[[step 3]]</h3><p>[[one or two lines]]</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SCENE 3. What you do. One picture and one point each. Two to four rows.
+     Not enough photos? Swap .rows for words-only cards from references/scenes.md. Don't repeat a photo. -->
+<section class="section" id="services">
+  <div class="wrap">
+    <h2 data-rise>[[What we take care of.]]</h2>
+    <div class="rows">
+      <article class="row">
+        <div class="row-photo"><img src="[[photo]]" width="[[w]]" height="[[h]]" loading="lazy" alt="[[what the photo shows]]"></div>
+        <div data-rise><h3>[[service 1]]</h3><p>[[what they get, in plain words]]</p></div>
+      </article>
+      <article class="row">
+        <div class="row-photo"><img src="[[photo]]" width="[[w]]" height="[[h]]" loading="lazy" alt="[[what the photo shows]]"></div>
+        <div data-rise><h3>[[service 2]]</h3><p>[[what they get, in plain words]]</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 4. Where, when and how to reach you. -->
+<section class="section visit" id="area">
+  <div class="wrap">
+    <div data-rise>
+      <h2>[[Where we work.]]</h2>
+      <p class="lead">[[towns or distance]]</p>
+    </div>
+    <dl class="facts" data-rise>
+      <div><dt>Phone</dt><dd><a href="[[action link]]">[[phone number]]</a></dd></div>
+      <div><dt>Hours</dt><dd>[[hours]]</dd></div>
+      <div><dt>[[licence, insurance or years]]</dt><dd>[[only if it's in facts.txt]]</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- OPTIONAL. Two to five questions people really ask. Delete this section if you don't have true answers. -->
+<section class="section faq" id="questions">
+  <div class="wrap">
+    <h2 data-rise>[[Before you call.]]</h2>
+    <div data-rise>
+      <details><summary>[[question 1]]</summary><p>[[answer from facts.txt]]</p></details>
+      <details><summary>[[question 2]]</summary><p>[[answer from facts.txt]]</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- LAST SCREEN. Say it once more and give them the button. -->
+<section class="closing on-photo" id="contact">
+  <img src="[[closing photo]]" width="[[w]]" height="[[h]]" loading="lazy" alt="">
+  <div class="shade"></div>
+  <div class="wrap">
+    <h2 data-rise>[[the last line: what life looks like after]]</h2>
+    <div class="actions" data-rise><a class="button" href="[[action link]]">[[Call Pete]]</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>[[name]]</span>
+    <span>[[city or area served]]</span>
+    <a href="[[action link]]">[[phone number or email]]</a>
+  </div>
+</footer>
+<script src="motion.js" onerror="document.documentElement.classList.remove('live')"></script>
+</body>
+</html>

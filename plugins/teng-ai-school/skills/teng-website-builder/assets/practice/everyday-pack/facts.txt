@@ -1,0 +1,26 @@
+THE PRODUCT
+(Everyday is a made-up brand for practice. Swap in a real product when you build for a client.)
+
+Name: Everyday Pack
+What it is: one backpack for work, the gym and the weekend
+Who buys it: people who carry a laptop every day
+
+FACTS I CAN PROVE
+Laptop pocket: fits laptops up to 16 inches
+Inside of the laptop pocket: 37 x 26 cm
+Outside of the bag: 46 x 30 x 16 cm
+Holds: 22 litres
+Weight: 1.1 kg
+Fabric: water-resistant
+Price: US$149
+
+THE QUESTION PEOPLE ASK BEFORE THEY BUY
+Will my laptop fit?
+
+WHAT I WANT THEM TO DO NEXT
+Tap "Check the fit" to see the answer, then tap "Order yours"
+"Order yours" opens an email to orders@example.com for now
+
+NOTES
+Everyday is a made-up brand for practice. The bag, the pictures and the film were made on a computer. They aren't photos of a real bag.
+The film pictures are ready to use: 72 in film/large (1200 x 849) and 40 in film/small. They have a see-through background.

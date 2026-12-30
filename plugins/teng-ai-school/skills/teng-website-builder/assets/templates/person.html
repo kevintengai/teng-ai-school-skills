@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-look="[[look]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[page title: the name, then what it does]]</title>
+<meta name="description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:title" content="[[page title: the name, then what it does]]">
+<meta property="og:description" content="[[one true sentence for Google and link previews]]">
+<meta property="og:image" content="[[share photo]]"> <!-- after it's online, make this the full web address. No photo at all? Delete this line -->
+<meta name="theme-color" content="[[page background hex]]">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23[[accent hex without the #]]'/><text x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23[[on-accent hex without the #]]'>[[first letter]]</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="[[fonts link from references/looks.md]]">
+<link rel="stylesheet" href="style.css">
+<style id="brand">
+/* Your brand. Everything on the page follows these. */
+:root {
+  --accent: [[accent hex]];
+  --on-accent: [[on-accent hex]];
+}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add('live')</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">[[name or <img src="photos/logo.svg" alt="name">]]</a>
+  <nav class="bar-links" aria-label="Main"><a href="#work">[[What I do]]</a><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
+  <a class="button small" href="[[action link]]">[[action words]]</a>
+  <details class="menu">
+    <summary aria-label="Menu"><i></i><i></i></summary>
+    <nav aria-label="Phone menu"><a href="#work">[[What I do]]</a><a href="#how">How it works</a><a href="#questions">Questions</a><a class="button" href="[[action link]]">[[action words]]</a></nav>
+  </details>
+</header>
+
+<main id="content">
+
+<!-- SCENE 1. You, and what you take off somebody's plate.
+     A photo with a plain background blends into the page. A cut-out photo: add class="cutout" to the img.
+     No photo, or they don't want to be shown: use class="hero hero-type" and delete the img. -->
+<section class="hero hero-side" id="top">
+  <img src="[[portrait]]" width="[[w]]" height="[[h]]" alt="[[your name and what you're doing in the photo]]" style="--focus: 50% 20%">
+  <div class="hero-copy wrap">
+    <h1>[[what you do for people, or the question they always ask, 3 to 6 words]]</h1>
+    <p class="lead">[[your name, who you help and how, in one or two lines]]</p>
+    <div class="actions"><a class="button" href="[[action link]]">[[Book a call]]</a><a class="button quiet plain" href="#work">[[See what I do]]</a></div>
+  </div>
+</section>
+
+<!-- SCENE 2. The problem, in your customer's words. It lights up word by word. 20 to 40 words. -->
+<section class="section say">
+  <div class="wrap"><p>[[what's going wrong for them today, and what you change]]</p></div>
+</section>
+
+<!-- SCENE 3. The question everybody asks before they hire you, answered honestly. "It depends, and here's how we find out" is a fine answer. -->
+<section class="section answer flip" id="answer">
+  <div class="wrap">
+    <div>
+      <h2 data-rise>[[The question they always ask?]]</h2>
+      <div class="reply">
+        <button class="button" type="button" data-answer="the-answer">[[Here's my honest answer]]</button>
+        <div id="the-answer"><p class="big">[[the short answer]]</p><p>[[one line that backs it up]]</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 4. Two or three things you do. One picture and one point each.
+     No photos? Swap .rows for words-only cards from references/scenes.md. Only one service? Delete this section. -->
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="head" data-rise><h2>[[Where I'd start.]]</h2><p class="lead">[[one line that introduces them]]</p></div>
+    <div class="rows">
+      <article class="row">
+        <div class="row-photo"><img src="[[photo]]" width="[[w]]" height="[[h]]" loading="lazy" alt="[[what the photo shows]]"></div>
+        <div data-rise><h3>[[service 1]]</h3><p>[[what they get, in plain words]]</p></div>
+      </article>
+      <article class="row">
+        <div class="row-photo"><img src="[[photo]]" width="[[w]]" height="[[h]]" loading="lazy" alt="[[what the photo shows]]"></div>
+        <div data-rise><h3>[[service 2]]</h3><p>[[what they get, in plain words]]</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- OPTIONAL SCENE. Before and after. One photo dissolves into the other as they scroll. Delete it if you don't have a real pair. -->
+<section class="scene on-photo" data-scene="pin" style="--length: 320">
+  <div class="stage">
+    <div class="media" data-dissolve=".16 .74">
+      <img src="[[before photo]]" width="[[w]]" height="[[h]]" alt="[[before]]">
+      <img src="[[after photo]]" width="[[w]]" height="[[h]]" alt="[[after]]">
+    </div>
+    <div class="shade"></div>
+    <div class="safe">
+      <p class="line at left" data-show="0 0 .3 .42">[[before, in 2 to 5 words]]</p>
+      <p class="line at left" data-show=".6 .74">[[after, in 2 to 5 words]]</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 5. How it works, on the other surface. The sheet slides up over the page. -->
+<section class="section flip sheet" id="how">
+  <div class="wrap">
+    <h2 data-rise>[[Here's how we'd get started.]]</h2>
+    <ol class="steps across">
+      <li><h3>[[step 1]]</h3><p>[[one or two lines]]</p></li>
+      <li><h3>[[step 2]]</h3><p>[[one or two lines]]</p></li>
+      <li><h3>[[step 3]]</h3><p>[[one or two lines]]</p></li>
+    </ol>
+    <!-- OPTIONAL. Real numbers you can prove. Delete if you don't have them. -->
+    <dl class="numbers" data-rise>
+      <div><dt>[[what it counts]]</dt><dd>[[number]]</dd></div>
+      <div><dt>[[what it counts]]</dt><dd>[[number]]</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- OPTIONAL. Two to five questions people really ask. Delete this section if you don't have true answers. -->
+<section class="section faq flip" id="questions">
+  <div class="wrap">
+    <h2 data-rise>[[Before you book.]]</h2>
+    <div data-rise>
+      <details><summary>[[question 1]]</summary><p>[[answer from facts.txt]]</p></details>
+      <details><summary>[[question 2]]</summary><p>[[answer from facts.txt]]</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- LAST SCREEN. -->
+<section class="closing" id="contact">
+  <div class="wrap">
+    <h2 data-rise>[[the opening line, answered]]</h2>
+    <p class="lead" data-rise>[[what happens when they tap the button]]</p>
+    <div class="actions" data-rise><a class="button" href="[[action link]]">[[Book a call]]</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>[[name]]</span>
+    <span>[[city or area served]]</span>
+    <a href="[[action link]]">[[phone number or email]]</a>
+  </div>
+</footer>
+<script src="motion.js" onerror="document.documentElement.classList.remove('live')"></script>
+</body>
+</html>
