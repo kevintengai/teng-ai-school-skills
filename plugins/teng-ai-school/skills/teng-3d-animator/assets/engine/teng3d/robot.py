@@ -280,6 +280,20 @@ class Robot:
             self.sweat(t0 + .15 + a * .32, 1 if a % 2 else -1)
         return self
 
+    def hello(self, t, mood='happy'):
+        """only for a picture: whatever he was doing at this second, he stops, looks at us, grins and waves. Gives back where the camera goes"""
+        _, on, top = [g for g in self.ground if g[0] <= t + 1e-6][-1]
+        p = self._spot2(t)
+        self.ground, self.legs_, self.feet = [(0., on, top)], [], {-1: [], 1: []}
+        self.acts, self.hops, self.extra_up, self.auto = [], [], [], {-1: [], 1: []}
+        self.looks, self.moods = [(-9., 'camera', .01)], [(-9., mood, .01)]
+        self.hands = {SIDES['left'][0]: [(-9., 'hips', V(), .01)], SIDES['right'][0]: [(-9., 'up', V(), .01)]}
+        self.stand(0, at=p, facing=6)
+        self._memo.clear(); self._hmemo.clear()
+        hat = max(0., self.tall + self.antenna - .48)                                      # a tall hat needs more room
+        q = self.spot(t)
+        return dict(look=q + V((-.03, 0, .40 + hat * .30)), dist=3.55 + hat * 1.1, yaw=10, high=13, lens=50, blur=1.1, focus=None, roll=0)
+
     def posture(self, t0, t1, fade=.2, **amount):
         """hold a posture. crouch: 1 is deep, lean: degrees forward, side: degrees to his left, nod: chin down, tilt: head to his left, squash: 1.1 is tall, .9 is flat"""
         def f(u):
@@ -356,7 +370,7 @@ class Robot:
         where the top of his head is at z=.48, his face at y=-.23 and his ears at x=-.37 and .37"""
         f, H, T, Z = self.film, self.head, self.torso, HEAD_UP
         toy = lambda c, r=.35: f.look.toy(f'{self.name} {what} {c}', c, r)
-        self.tall, self.antenna = {'hard hat': (.64, .125), 'chef hat': (.84, 0.), 'cap': (.61, .10), 'crown': (.66, .02)}.get(what, (self.tall, self.antenna))
+        self.tall, self.antenna = {'hard hat': (.64, .125), 'chef hat': (.73, .17), 'cap': (.61, .10), 'crown': (.66, .02)}.get(what, (self.tall, self.antenna))
         if what == 'hard hat':
             m = toy(color or '#FFD21F', .25)
             lathe('hat', [(.262, -.01), (.258, .03), (.235, .09), (.18, .145), (.09, .175), (0, .18)], m, 48, (0, 0, Z + .190), parent=H, sub=1).scale = (1.12, .96, 1)
@@ -364,10 +378,9 @@ class Robot:
             box('hat', (.075, .40, .05), (0, 0, Z + .352), m, .022, parent=H)
         elif what == 'chef hat':
             m = toy(color or '#FFFFFF', .75)
-            lathe('hat', [(.215, 0), (.222, .01), (.222, .13), (.20, .14)], m, 48, (0, 0, Z + .200), parent=H, sub=1).scale = (1.15, .95, 1)
-            bumps = [ball('p', .125, (cos(a) * .17, sin(a) * .14, Z + .40), m, (1, 1, .95), 24) for a in (2 * pi * k / 7 for k in range(7))] + [ball('p', .19, (0, 0, Z + .44), m, (1.1, .95, .75), 28)]
+            lathe('hat', [(.215, 0), (.222, .01), (.222, .09), (.20, .10)], m, 48, (0, 0, Z + .200), parent=H, sub=1).scale = (1.15, .95, 1)
+            bumps = [ball('p', .118, (cos(a) * .175, sin(a) * .145, Z + .335), m, (1, 1, .85), 24) for a in (2 * pi * k / 7 for k in range(7))] + [ball('p', .18, (0, 0, Z + .355), m, (1.1, .95, .66), 28)]
             melt('hat', bumps, m, .014, 10, H)
-            self.hidden += [self.stem, self.bulb]
         elif what == 'cap':
             m = toy(color or f.color)
             lathe('cap', [(.262, -.01), (.258, .04), (.235, .09), (.18, .135), (.09, .160), (0, .165)], m, 48, (0, 0, Z + .185), parent=H, sub=1).scale = (1.10, .96, 1)

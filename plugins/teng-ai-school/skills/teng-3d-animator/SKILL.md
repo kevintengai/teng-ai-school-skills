@@ -26,7 +26,7 @@ Blender does everything, and nothing else has to be installed:
 
 Find Blender first, in the background, while they answer your questions: [references/blender.md](references/blender.md) says where it lives on Windows and Mac, what the computer needs, and what to do if it isn't there. **Ask before you install it.** On Windows PowerShell, put `&` in front of the quoted path.
 
-Before the first picture, tell them what's coming: "You may see a box that asks if I can run a command. That's me starting Blender to make your pictures. You can allow it." Otherwise it scares people.
+Before your first command, tell them what's coming: "You may see a few boxes that ask if I can run something. First I only look at your computer. Then I copy files into your folder, and start Blender to make your pictures. You can allow those. I'll ask you here before I install anything." Otherwise the boxes scare people.
 
 | Job | What they get | How long |
 |---|---|---|
@@ -38,7 +38,8 @@ Before the first picture, tell them what's coming: "You may see a box that asks 
 | `final` | `final.mp4`, 1080 by 1920. If it stops, run it again and it carries on. Run it in the background | minutes to an hour |
 | `movie` | the same frames with new sound, captions or voice. No rendering again. It needs a `final` first, so use `draft` until then | a minute |
 | `voice file=voice.m4a` | when every phrase in a recording starts and ends | seconds |
-| `cover at=13` | `cover.png` | seconds |
+| `cover at=13` | `cover.png`, one big picture, 1080 by 1920, without the words. `name=blue` saves it as `blue.png` | seconds |
+| `hello at=5.8` | `hello.png`, a big picture of him up close. He stops what he's doing at that second, looks at you, grins and waves, in the color and the clothes from `scene.py`. Nothing in the film changes. It's the picture to show somebody before there's a movie. `name=` works here too | seconds |
 | `blend` | a folder with a Blender file they can open and look around in, with sound | a minute |
 
 ## The steps
@@ -46,7 +47,9 @@ Before the first picture, tell them what's coming: "You may see a box that asks 
 1. **Look first.** Check the folder you're in.
    - `scene.py` and a movie are there: it's built already. They want something changed. See "Later on".
    - `plan.txt` is there and no `scene.py`: read it, ask only about what's missing, then go to step 4. If today's request doesn't match the plan, go with today and update the plan.
-   - They want to practice, want the robot lifting the crate, or don't have a question yet: copy `assets/practice/robot-lift` into their folder, show them its `sketch.png`, and go to step 5. Don't interview them. It's finished, so the only thing to ask is what they'd like to change, like his color or the words.
+   - They want to practice, want the robot lifting the crate, or don't have a question yet: copy the `assets/practice/robot-lift` folder into theirs. Don't interview them. It's finished, so the only thing to ask is what they'd like to change, like his color or the words.
+     - **They only want a picture of him for now:** run `hello at=5.8`. He's up close, and he waves at them. Don't make a new scene for it. Tell them which folder and which file to open, and stop there.
+     - **They want the whole thing:** show them where `sketch.png` is and go to step 5.
    - Nothing yet: go to step 2. If there's a one-page brief about them in the folder, read it first and don't ask for anything that's in it.
 2. **Interview them.** Read [references/interview.md](references/interview.md) and follow it. It's six short questions, and you can usually skip one or two.
 3. **Find the story.** Read [references/story.md](references/story.md). Check that the answer is true and turn it into three shots. Make a folder with a short name inside theirs, and save everything there in `plan.txt`. Then say it back in three short lines, one for each shot, and get a yes. Changing a sentence is free. Changing a movie isn't.
@@ -95,9 +98,9 @@ Before a big change, copy `scene.py` to `scene-before-<what>.py`. Sooner or late
 | "Make it better" | Look at it with checks.md, name the three weakest moments, and fix those. Leave the rest alone |
 | "Make the robot bigger" | He's always 1 tall, so bring the camera closer, make the other things smaller, or let him stand on something |
 | "It goes too fast" or "slower there" | `film.slow(4.5, 9, 1.3)` makes that part a third longer, and everything in it comes along: the moves, the words, the sounds. Nothing else in the file changes |
-| "Change his color" or "move that" | Change only that, `look` at those seconds, then show a `draft` before the long render |
+| "Change his color", "give him a hat" or "move that" | Change only that, and run `check`. Are they working on a picture? Leave the old one alone and make the same picture again, same job and same second, with a name that says what changed, like `name=hello-yellow`. Tell them that name. Change the `ROBOT` line in `plan.txt` too, so the next film starts with the same one. Is there a movie? `look` at those seconds, then show a `draft` before the long render. If he takes the color of what he's standing on, tell them, because his legs will disappear on a phone. If that's their brand's color, keep him that way and change what's behind his legs, like `film.ruler(..., color='#F2EEE6')` |
 | "Here's my voice" | [references/voice.md](references/voice.md) |
 | "Make another one" or "a series" | A new folder. Keep the robot, the look, the color and the way it ends, so people recognize it. Change the question, the place and the surprise |
 | "Do one for my client" | A new folder for that client, and ask the interview's questions about their customers |
-| "Can I open it in Blender?" | `blend`. It opens through the camera, and the space bar plays it, choppy the first time. To send it to somebody, they send the whole `blender` folder, and the other person needs Blender 5.2. The words are only in the movie |
+| "Can I open it in Blender?" or "Can I look around in it?" | `blend`. Then tell them, in their words: open the `blender` folder and double-click the file. The first time, a welcome box opens, and they click **Continue**. They see the whole set, and the bright box in the middle is what a phone sees. To walk around him, click the little ball with the X, Y and Z at the top right, hold it and drag. The little camera below it goes back to the phone. The space bar plays it, choppy the first time. They can't break anything, so they close it without saving. To send it to somebody, they send the whole `blender` folder, and the other person needs Blender 5.2. The words are only in the movie |
 | "It's slow", "it stopped", or any error | [references/blender.md](references/blender.md). Fix it yourself. Never hand them an error message |

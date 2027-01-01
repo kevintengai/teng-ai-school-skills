@@ -26,22 +26,29 @@ Then run `"<that path>" --version`. Write the path into `plan.txt`. If you can't
 
 - Windows 10 or 11 (64-bit), or a Mac with an Apple chip (M1 or newer). On a Mac with an Intel chip, this version won't run.
 - 8 GB of memory. 16 or more is a lot nicer.
-- A graphics card with 2 GB. Most laptops from the last five or six years are fine, only slower.
+- Graphics with 2 GB. The kind that's built into the processor counts too, like Intel Iris Xe or AMD Radeon. Most laptops from the last five or six years are fine, only slower.
 - About 3 GB of free space: 1 for Blender, and up to 1 for the pictures of one film.
 
-Windows: `Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory` and `Get-CimInstance Win32_VideoController | Select-Object Name, AdapterRAM`. Mac: `system_profiler SPHardwareDataType`.
+Windows, all in one go:
+```powershell
+$c = Get-CimInstance Win32_ComputerSystem; $o = Get-CimInstance Win32_OperatingSystem; "$([math]::Round($c.TotalPhysicalMemory / 1GB)) GB of memory, $((Get-CimInstance Win32_VideoController).Name -join ' and '), $($o.Caption) $($o.OSArchitecture), $([math]::Round((Get-PSDrive C).Free / 1GB)) GB free"
+```
 
-If it's clearly too small, **say so before they install anything,** and help them with the plan and the sketches on paper, so they can build it on another computer.
+Mac: `system_profiler SPHardwareDataType; sw_vers; df -h ~`
 
-If it's fine, ask: *"I need a free program called Blender to make the pictures. The download is about 370 MB, and you never have to open it. Can I install it for you?"* After a yes:
+**Go by the memory and the age, not by the graphics memory Windows reports.** That number is wrong for built-in graphics, and it never goes above 4 GB. If you're not sure about the graphics, say so and let them choose. The real test is if a picture comes out.
 
-- **Windows:** `winget install --id BlenderFoundation.Blender --version 5.2.3 -e --accept-package-agreements --accept-source-agreements`. They may have to click Yes in a window.
-- **Mac:** `curl -L -o ~/Downloads/blender.dmg https://download.blender.org/release/Blender5.2/blender-5.2.3-macos-arm64.dmg`, then `open ~/Downloads/blender.dmg`, and they drag the icon into Applications. That's the Mac way, and it takes them five seconds.
+If it's clearly too small, like 4 GB of memory, **say so before they install anything,** and say it isn't their fault. They can do the questions and the plan here, and paste the same request on another computer to make the pictures.
+
+If it's fine, ask: *"I need a free program called Blender to make the pictures. The download is about 370 MB, and you never have to open it. Can I install it for you?"* After a yes, tell them it takes a few minutes, and what they'll have to click:
+
+- **Windows:** `winget install --id BlenderFoundation.Blender --version 5.2.3 -e --accept-package-agreements --accept-source-agreements`. Say this before you start it: "Windows is going to ask if this app can make changes to your computer. That's Blender, so click **Yes.** If nothing happens, look for a flashing shield at the bottom of your screen, because that box likes to hide behind Claude." If `winget` isn't there, send them to the file below.
+- **Mac:** `curl -L -o ~/Downloads/blender.dmg https://download.blender.org/release/Blender5.2/blender-5.2.3-macos-arm64.dmg`, then `open ~/Downloads/blender.dmg`, and then you wait. Tell them: "A window just opened with the Blender icon in it. Drag the icon onto the Applications folder next to it, and type **done** when it's finished. Don't see it? Click the smiling face at the bottom of your screen, then Blender on the left."
 - **Or they do it themselves:** blender.org, Download, then the "LTS" version. The Windows file is at `https://download.blender.org/release/Blender5.2/blender-5.2.3-windows-x64.msi`.
 
 Only ever from blender.org, winget, Steam or the Microsoft Store. It's always free. If a page asks for money, it's the wrong page.
 
-Then run `look` on the practice robot. If a picture comes out, everything works.
+Then make the picture they asked for, or a `look` of the practice robot. If one comes out, everything works. The very first one can take a few minutes, so tell them.
 
 ## How long it takes
 

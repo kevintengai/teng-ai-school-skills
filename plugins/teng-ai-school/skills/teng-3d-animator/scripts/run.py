@@ -11,14 +11,15 @@ Jobs, in the order you need them:
     final    renders every frame and makes the finished video. Stopped halfway? Run it again and it carries on
     movie    only the sound, the words and the joining. Use it after changing captions, sounds or the voice, once there is a final
     voice    listens to a recording and says when every phrase starts and ends.   file=voice.m4a
-    cover    one big picture for the cover.   at=12.5
+    cover    one big picture, 1080 by 1920, without the words.   at=12.5     name=blue saves it as blue.png
+    hello    one big picture of him: he stops what he's doing at that second, looks at us, grins and waves. Nothing in the film changes.   at=5.8
     blend    saves the whole thing as a Blender file, for somebody who wants to open it and look around
 
 name= gives the picture or the movie another name, like name=old
 
 Everything it makes goes into the folder next to scene.py.
 """
-import hashlib, math, os, runpy, sys, tempfile, time
+import hashlib, math, os, runpy, shutil, sys, tempfile, time
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -317,7 +318,6 @@ def main():
         setup(film, 'final')
         folder = os.path.join(here, 'blender')
         os.makedirs(folder, exist_ok=True)
-        import shutil
         for im in bpy.data.images:                                                         # his faces are a row of little pictures, so they have to come along
             if im.source in ('FILE', 'SEQUENCE') and im.filepath and os.path.exists(bpy.path.abspath(im.filepath)):
                 src = bpy.path.abspath(im.filepath)
@@ -343,13 +343,23 @@ def main():
         out = os.path.join(folder, os.path.basename(here) + '.blend')
         bpy.ops.wm.save_as_mainfile(filepath=out, relative_remap=True)
         say(f'Saved {out}. Open it in Blender 5.2 and press the space bar to play it. To send it to somebody, send the whole blender folder')
-    elif job == 'cover':
-        t = spots[0] if spots else film.length - 1
+    elif job in ('cover', 'hello'):
+        t = spots[0] if spots else film.length - 1 if job == 'cover' else 1.
+        if job == 'hello':
+            if not film.robots:
+                raise SystemExit('>> There is nobody in this film to wave. Use cover')
+            film.shots, film.bumps = [], []
+            film.shot(0, film.length, film.robots[0].hello(t), close=True)
         im = still(film, [t], 100, 'final')[0]
-        faces.save_png(im, os.path.join(here, 'cover.png'))
-        say(f'cover.png is the picture at second {t:g}')
+        name = opt.get('name', job).removesuffix('.png') + '.png'
+        faces.save_png(im, os.path.join(here, name))
+        say(f'{name} is the picture at second {t:g}')
     else:
         raise SystemExit(__doc__)
 
 
-main()
+SCRAP = tempfile.tempdir = tempfile.mkdtemp(prefix='teng3d-')                                  # everything temporary goes in here, and it's gone when the job is done
+try:
+    main()
+finally:
+    shutil.rmtree(SCRAP, ignore_errors=True)

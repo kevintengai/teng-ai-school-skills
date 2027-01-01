@@ -55,11 +55,12 @@ film.bump(SLAM, 1.4).bump(SLAM + .68, .6)
 film.puff(SLAM, (3.25, 0, .02), amount=12, spread=.8, size=.13)
 film.sparkle(SLAM + 1.15, he.head_spot, amount=9, spread=.85, size=.15)
 
-film.shot(0, 4.35, view((-.16, 0, 1.12), 7.2, yaw=-33, high=12), view((-.10, 0, 1.08), 6.5, yaw=-29, high=13), name='He jumps next to the middle. Nothing moves.')
+film.shot(0, 4.35, view((-.16, 0, 1.26), 7.35, yaw=-33, high=12), view((-.10, 0, 1.20), 6.75, yaw=-29, high=13), name='He jumps next to the middle. Nothing moves.')
 film.shot(4.35, 9.45, (4.35, view((.86, 0, 1.36), 4.6, yaw=24, high=32)), (5.9, view((.98, 0, 1.40), 4.8, yaw=25, high=34)), (7.15, view((1.62, 0, 1.62), 5.9, yaw=26, high=37)), (9.45, view((2.0, 0, 1.8), 5.9, yaw=27, high=38)), name='He figures it out and walks to the end.', close=True)
 film.shot(9.45, 15, (9.45, view((1.20, 0, 1.0), 11.2, yaw=48, high=20)), (SLAM, view((1.26, 0, .70), 10.9, yaw=49, high=21)), (12.0, view((1.40, 0, .50), 10.3, yaw=51, high=20)), (15, view((1.46, 0, .40), 9.9, yaw=52, high=19)), name='Same robot, same weight. Up it goes.')
 film.keep_in_view(he, crate, mid)
 film.must_not_touch(he, crate)
+film.caption_y = .205                                                # low enough to stay off the red block
 film.hook('Can he lift a crate\n3x his weight?', 0, 2.5)
 for a, b, words_ in ((2.75, 4.2, 'Not like this.'), (7.25, 8.1, 'Almost...'), (11.35, 12.95, "He didn't get stronger."), (13.0, 15, 'He moved farther\nfrom the middle.')):
     film.caption(a, b, words_)
