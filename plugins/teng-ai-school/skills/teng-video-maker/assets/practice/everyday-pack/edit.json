@@ -1,0 +1,21 @@
+{
+ "look": "daylight",
+ "accent": "#FF5A1F",
+ "paper": "#050A16",
+ "behind": "#050A16",
+ "brand": "Everyday",
+ "word": "FIT",
+ "get": "the size guide",
+ "link": "Link in my profile",
+ "openings": {
+  "A": [{"title": "Don’t buy a bag until you *measure this.*", "show": "clips/bag-laptop.png", "zoom": 1.1}],
+  "B": [{"title": "Watch this bag *open.*", "show": "clips/bag-opens.mp4@1.2", "whole": true, "zoom": 1.25}],
+  "C": [{"title": "Will my *laptop* fit?", "show": "clips/bag-front.png", "zoom": 1.15}]
+ },
+ "rest": [
+  {"words": "Measure your screen, *corner to corner.*", "show": "clips/bag-laptop.png", "zoom": 1.9, "focus": [0.5, 0.3]},
+  {"words": "This one fits up to *16 inches.*", "show": "clips/bag-laptop.png"},
+  {"words": "Then it holds *22 litres* of everything else.", "show": "clips/bag-open.png"}
+ ],
+ "ending": {"show": "clips/bag-opens.mp4@0", "whole": true}
+}

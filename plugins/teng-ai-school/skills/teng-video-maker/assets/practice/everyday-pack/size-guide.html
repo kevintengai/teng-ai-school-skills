@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>For you</title>
+<script>
+/* Claude: this is the only part you change. *Stars* put the color on a word.
+   Customers open this one on their phone, so every word and every number has to be true. Leave a [Blank] for anything they haven't told you. */
+const page = {
+  look: "daylight", accent: "#FF5A1F",
+  brand: "Everyday",
+  kind: "Size guide",
+  title: "Will your laptop *fit?*",
+  intro: "Measure your screen from corner to corner. Then look here.",
+  photo: "",
+
+  rows: [
+    { name: "Up to 16 inches", note: "It goes in the laptop pocket", price: "Yes" },
+    { name: "17 inches", note: "Too wide for the pocket", price: "No" },
+    { name: "Inside the pocket", price: "37 x 26 cm" },
+    { name: "The whole bag", price: "46 x 30 x 16 cm" },
+    { name: "How much it holds", price: "22 litres" },
+    { name: "Empty, it weighs", price: "1.1 kg" },
+  ],
+  steps: [], tick: false,
+  notes: ["It’s water-resistant, not waterproof.", "Everyday is a made-up brand, for practice."],
+
+  button: "See the bag, $149", to: "https://example.com",
+  phone: "", email: "",
+}
+</script>
+<!-- Everything under this line is the design. It stays the way it is. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@500;600;700&amp;display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { --sans: Manrope, "Segoe UI", "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; scroll-behavior: smooth }
+  html[data-look="loud"]     { --display: Anton, Impact, "Arial Narrow", sans-serif; --weight: 400; --track: -.002em; --lead: 1.17; --case: uppercase; --paper: #fff;     --ink: #0d0f0c; --deep: #0d0f0c; --on-deep: #fff;     --grow: 1.02 }
+  html[data-look="daylight"] { --display: var(--sans);                              --weight: 600; --track: -.048em; --lead: 1;   --case: none;      --paper: #fff;     --ink: #0b1016; --deep: #0a101c; --on-deep: #fff;     --grow: .86 }
+  html[data-look="hearth"]   { --display: "Instrument Serif", Georgia, serif;       --weight: 400; --track: -.022em; --lead: .96; --case: none;      --paper: #f6eee0; --ink: #2a1b12; --deep: #2a1910; --on-deep: #f6eee0; --grow: 1.06 }
+  body { background: var(--paper); color: var(--ink); font: 500 18px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip }
+  h1, h2, h3, .big { font-family: var(--display); font-weight: var(--weight); letter-spacing: var(--track); line-height: var(--lead); text-transform: var(--case); text-wrap: balance; overflow-wrap: break-word }
+  em { font-style: normal; color: var(--accent-ink) }
+  [data-look="hearth"] em { font-style: italic }
+  [data-look="loud"] em { color: var(--on-accent); background: linear-gradient(var(--accent) 0 0) no-repeat 0 var(--y) / 100% var(--t); --y: 48.8%; --t: 67%; padding: 0 .1em; margin: 0 -.02em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+  .deep { background: var(--deep); color: var(--on-deep) } .deep em { color: var(--accent-glow) } [data-look="loud"] .deep em { color: var(--on-accent) }
+  .hot { background: var(--accent); color: var(--on-accent) } .hot em, [data-look="loud"] .hot em { color: inherit; background: none; padding: 0; margin: 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .09em }
+  .wrap { width: min(100% - 2 * clamp(22px, 5vw, 84px), 1360px); margin-inline: auto }
+  .blank { border-bottom: 2px dashed currentColor; white-space: nowrap }
+  ol, ul { list-style: none }
+  h3 { letter-spacing: calc(var(--track) * .78) }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none }
+  img { display: block }
+
+  /* The dark top */
+  .top { position: relative; isolation: isolate; overflow: clip; padding-block: 32px clamp(60px, 9vw, 130px) }
+  .top::before { content: ""; position: absolute; z-index: -1; right: -18vw; top: -26vw; width: 76vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 46%, transparent), transparent) }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-weight: 600 }
+  .tag { flex: none; padding: 9px 18px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 15px }
+  .kicker { font-weight: 600; opacity: .78 }
+  .top .kicker { margin-top: clamp(50px, 9vh, 112px) }
+  h1 { margin-top: 14px; max-width: 11em; font-size: calc(var(--grow) * min(clamp(54px, 9.4vw, 158px), 14.6vw)) }
+  h2 { font-size: calc(var(--grow) * clamp(42px, 6vw, 98px)) }
+  .lede { margin-top: 24px; max-width: 30em; font-size: clamp(19px, 1.7vw, 26px); line-height: 1.4; opacity: .84 }
+  .room { padding-block: clamp(84px, 10vw, 160px) }
+
+  /* One video, the way it looks in the feed */
+  .reel { container-type: inline-size; position: relative; isolation: isolate; aspect-ratio: 9 / 16; overflow: hidden; border-radius: clamp(20px, 2.2vw, 34px); box-shadow: 0 0 0 1px #ffffff14, 0 34px 70px -26px #0009; background: var(--reel, var(--paper)); color: var(--reel-ink, var(--ink)) }
+  .reel > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .reel h3 { position: absolute; z-index: 2; inset: 12.5% 8cqw auto; font-size: 11.4cqw; line-height: calc(var(--lead) * 1.03) }
+  .reel h3 span { display: inline-block; white-space: nowrap; animation: lit .5s backwards; animation-delay: calc(.55s + var(--i) * .13s) }
+  @keyframes lit { from { opacity: .26 } }
+  .see { position: absolute; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 75% at 74% 8%, color-mix(in srgb, var(--accent) 24%, var(--stage)), var(--stage) 70%); color: var(--on-stage) }
+  .see p { position: relative; max-width: 86%; padding: 7cqw 6cqw; font: 600 5.9cqw/1.28 var(--sans); text-align: center; text-wrap: balance;
+    --c: currentColor; --l: 5cqw; --t: 1.5px;
+    background: linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 0 / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 0 / var(--t) var(--l),
+                linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--l); background-repeat: no-repeat }
+  .see img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .see img.cutout { inset: 9% 9% 14%; width: 82%; height: 77%; object-fit: contain }
+  [data-look="loud"] .reel { --reel: var(--stage); --reel-ink: #fff }
+  [data-look="loud"] .reel h3 { font-size: 16.4cqw; inset: 12% 7cqw auto; text-shadow: 0 .02em .18em #0008 } [data-look="loud"] .reel h3 em { text-shadow: none }
+  [data-look="loud"] .see { z-index: -1; inset: 0; place-items: end center; padding-bottom: 15cqw }
+  [data-look="loud"] .see:has(img)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000a, transparent 62%) }
+  [data-look="daylight"] .see { inset: 45% 7cqw 7cqw; border-radius: 6.6cqw }
+  [data-look="daylight"] .reel.float .see { inset: 40% 0 0; border-radius: 0; background: none }
+  [data-look="hearth"] .reel h3 { inset: 11% 6cqw auto; font-size: 15cqw; text-align: center }
+  [data-look="hearth"] .see { inset: 39% 10cqw 0; border-radius: 99cqw 99cqw 0 0 }
+  html .reel .em-fix em { color: var(--reel-em); background: none; padding: 0; margin: 0; text-decoration: none }
+  html[data-look="loud"] .reel .em-fix em { color: var(--on-accent); background: linear-gradient(var(--accent) 0 0) no-repeat 0 48.8% / 100% 67%; padding: 0 .1em; margin: 0 -.02em }
+
+  /* Three videos side by side, or swiped through on a phone */
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 64px); position: relative }
+  .three > li { animation: up .9s cubic-bezier(.2, .7, .2, 1) backwards } .three > li:nth-child(2) { animation-delay: .12s } .three > li:nth-child(3) { animation-delay: .24s }
+  @keyframes up { from { opacity: 0; transform: translateY(70px) } }
+  .three h4 { display: flex; align-items: baseline; gap: .5em; margin-top: 26px; font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; letter-spacing: -.02em }
+  .three h4 b { font: var(--weight) 2em/1 var(--display); color: var(--accent-ink) } [data-look="hearth"] .three h4 b { font-style: italic }
+  .three small { display: block; margin-top: 2px; font-size: 16px; opacity: .66 }
+  .over { margin-top: calc(-1 * clamp(150px, 20vw, 310px)) }
+  .copy { flex: none; padding: 10px 20px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; transition: background .2s, color .2s } .copy.did { background: var(--accent); color: var(--on-accent) }
+  .copy:focus-visible, label:focus-within i { outline: 3px solid var(--accent); outline-offset: 3px }
+  @media screen and (max-width: 820px) {
+    .three { width: 100vw; margin-inline: calc(50% - 50vw); grid-template-columns: repeat(3, 62vw); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 22px; padding: 0 22px 20px; scrollbar-width: none } .three > li { scroll-snap-align: start }
+    .three .reel { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 13%, transparent) }
+  }
+
+  .lost { padding: 1em; font-size: 15px; opacity: .8 }
+  .oops { max-width: 40em; margin: 12vh auto; padding: 0 24px; font: 600 24px/1.4 "Segoe UI", system-ui, sans-serif }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 34px; font-size: 16px; opacity: .74 }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+  @media print { * { animation: none !important } .reel { box-shadow: none } }
+
+  body { background: color-mix(in srgb, var(--deep) 12%, var(--paper)) }
+  .sheet { container-type: inline-size; width: min(100%, 620px); min-height: 100svh; margin-inline: auto; display: flex; flex-direction: column; background: var(--paper) }
+  .in { padding-inline: clamp(24px, 7cqw, 46px) }
+  .top { padding-block: 26px 44px } .top.pic { min-height: var(--tall, 74svh); display: flex; flex-direction: column } .top.pic::before { display: none }
+  .top > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover } .top.pic::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(color-mix(in srgb, var(--deep) 66%, transparent), transparent 30%, transparent 40%, color-mix(in srgb, var(--deep) 94%, transparent) 88%) }
+  .top h1 { margin-top: var(--drop, clamp(48px, 9vh, 84px)); font-size: calc(var(--grow) * clamp(50px, 15.6cqw, 88px)) } .top.pic h1 { margin-top: auto; padding-top: 180px }
+  .lede { margin-top: 18px; font-size: 20px }
+  .prices { padding-block: 18px 30px } .prices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 22px 0; border-bottom: 2px solid color-mix(in srgb, var(--ink) 12%, transparent) } .prices li:last-child { border: 0 }
+  .prices h3 { font-size: calc(var(--grow) * 27px) } .prices strong { font: var(--weight) calc(var(--grow) * 37px)/1 var(--display); letter-spacing: var(--track); color: var(--accent-ink) } .prices strong.long { font-size: calc(var(--grow) * 26px) } .prices p { grid-column: 1; font-size: 17px; line-height: 1.4; opacity: .72 }
+  .steps { counter-reset: s; padding-block: 18px 30px } .steps li { counter-increment: s; display: grid; grid-template: auto 1fr / 62px minmax(0, 1fr); align-items: start; padding: 22px 0; border-bottom: 2px solid color-mix(in srgb, var(--ink) 12%, transparent) } .steps li:last-child { border: 0 }
+  .steps li::before { grid-row: 1 / span 2; content: counter(s); font: var(--weight) calc(var(--grow) * 48px)/.9 var(--display); color: var(--accent-ink) } [data-look="hearth"] .steps li::before { font-style: italic } [data-look="loud"] .steps li::before, [data-look="loud"] .prices strong { color: var(--ink) }
+  .steps.tick li::before { content: ""; width: 34px; height: 34px; border-radius: 11px; border: 3px solid var(--accent-ink) }
+  .steps h3 { font-size: calc(var(--grow) * 27px) } .steps p { grid-column: 2; margin-top: 6px; font-size: 17px; line-height: 1.45; opacity: .76 }
+  .notes { padding-block: 34px; background: color-mix(in srgb, var(--paper) 93%, var(--ink)) } .notes li + li { margin-top: 14px } .notes li { font-weight: 600; font-size: 18px; line-height: 1.4 }
+  .go { margin-top: auto; padding-block: 44px 50px } .go a { color: inherit } .go .press { display: block; padding: 24px 28px; border-radius: 99px; background: var(--on-accent); color: var(--accent); font: 700 22px/1.2 var(--sans); text-align: center; text-decoration: none } [data-look="loud"] .go .press { border-radius: 16px }
+  .go p { margin-top: 20px; text-align: center; font-weight: 600; font-size: 18px } .go p a { text-decoration-thickness: 1.5px; text-underline-offset: 4px }
+  /* As a PDF it's one long page, the shape of a phone */
+  .sheet.measure { --tall: 5.9in; --drop: .72in; width: 4.6in; min-height: 0 }
+  @media print { html:has(.go) { background: var(--accent) } body { background: none } .sheet { --tall: 5.9in; --drop: .72in; width: 100%; min-height: 0 } }
+</style>
+</head>
+<body>
+<main class="sheet">
+<header class="top deep in"><div class="bar"><b id="brand"></b><span class="tag" id="kind"></span></div><h1 id="title"></h1><p class="lede" id="intro"></p></header>
+<ol class="prices in" id="prices"></ol>
+<ol class="steps in" id="steps"></ol>
+<ul class="notes in" id="notes"></ul>
+<section class="go hot in" id="go"></section>
+</main>
+<script>
+  const root = document.documentElement, ready = typeof page !== 'undefined'
+  if (!ready) document.body.innerHTML = '<p class="oops">There’s a typo in the top part of this page, so it can’t show anything. Ask Claude to open it and fix it.</p>'
+  const on = ready ? page : {}
+
+  // Colors. Words always stay readable, whatever color somebody picks.
+  const rgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
+  const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
+  const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+  const gap = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k)
+  const until = (c, to, back, want) => { let k = 0; while (gap(mix(c, to, k), back) < want && k < 1) k += .04; return mix(c, to, k) }
+  const glow = (c, back, want) => {   // brighter on the dark parts, and still their color, not gray
+    const [r, g, b] = c.map(v => v / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; let l = (hi + lo) / 2
+    const s = d ? Math.min(.9, d / (1 - Math.abs(2 * l - 1))) : 0, h = !d ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4
+    const make = l => { const k = (1 - Math.abs(2 * l - 1)) * s, x = k * (1 - Math.abs(h % 2 - 1)), m = l - k / 2; return [[k, x, 0], [x, k, 0], [0, k, x], [0, x, k], [x, 0, k], [k, 0, x]][Math.floor(h) % 6].map(v => (v + m) * 255) }
+    let out = c; while (gap(out, back) < want && l < 1) out = make(l = Math.min(1, l + .02)); return out
+  }
+  const looks = { loud: ['#D7FF3E', '#ffffff', '#0d0f0c'], daylight: ['#1F6BFF', '#ffffff', '#0a101c'], hearth: ['#C2482C', '#f6eee0', '#2a1910'] }
+  root.dataset.look = looks[on.look] ? on.look : 'daylight'
+  const [own, paperHex, deepHex] = looks[root.dataset.look], black = [13, 15, 18], white = [255, 255, 255]
+  const accent = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(on.accent || '') ? rgb(on.accent) : rgb(own), paper = rgb(paperHex)
+  const deep = root.dataset.look === 'hearth' ? mix(accent, [24, 16, 11], .8) : rgb(deepHex)   // the dark parts pick up a little of their color
+  const reel = on.paper ? rgb(on.paper) : paper, reelDark = light(reel) < .3
+  const stage = on.behind ? rgb(on.behind) : root.dataset.look === 'loud' ? mix(accent, [8, 12, 10], .82) : root.dataset.look === 'hearth' ? mix(accent, [44, 30, 21], .35) : mix(accent, [10, 16, 28], .8)
+  const behind = on.behind ? stage : root.dataset.look === 'hearth' ? stage : accent   // a cut-out product stands on a strong color, the same as in the videos
+  const set = (k, v) => root.style.setProperty(k, Array.isArray(v) ? hex(v) : v)
+  const readsOn = c => gap(c, white) >= 3.6 || gap(c, white) >= gap(c, black) ? white : black
+  set('--deep', deep); set('--accent', accent); set('--on-accent', readsOn(accent)); set('--accent-ink', until(accent, black, paper, 3.4)); set('--accent-glow', glow(accent, deep, 5.4))
+  set('--stage', stage); set('--on-stage', readsOn(stage)); set('--reel', reel); set('--reel-ink', reelDark ? '#ffffff' : paperHex === '#f6eee0' ? '#2a1b12' : '#0b1016'); set('--reel-em', until(accent, reelDark ? white : black, reel, 3.4))
+
+  // Words. *Stars* get the color, [Blanks] get a dashed line, and straight quotes turn into real ones.
+  const curl = t => String(t ?? '').replace(/(^|[\s(\[*“‘])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[*“])'/g, '$1‘').replace(/'/g, '’')
+  const words = (el, text) => {
+    curl(text).split(/(\*[^*]+\*|\[[^\]]+\])/).forEach(t => {
+      if (!t) return
+      const star = /^\*[^*]+\*$/.test(t), blank = /^\[[^\]]+\]$/.test(t), tag = star ? 'em' : blank ? 'span' : ''
+      if (!tag) return el.append(t)
+      const n = document.createElement(tag); n.textContent = star ? t.slice(1, -1) : t; if (blank) n.className = 'blank'; el.append(n)
+    })
+    return el
+  }
+  const make = (tag, cls, ...inside) => { const n = document.createElement(tag); if (cls) n.className = cls; inside.flat().forEach(x => x != null && x !== false && (x.nodeType ? n.append(x) : words(n, x))); return n }
+  const at = s => document.querySelector(s)
+  const say = (s, text) => { const n = at(s); if (n) { n.textContent = ''; words(n, text) } }
+  const list = v => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean)
+  const show = (s, yes) => { const n = at(s); if (n && !yes) n.remove() }
+  const dot = t => { t = String(t ?? '').trim(); return !t || /[.!?…”"*]$/.test(t) && /[.!?…]/.test(t.slice(-2)) ? t : t + '.' }
+  const plain = t => String(t ?? '').replace(/\*/g, '')
+  const picture = (src, cls) => { const i = document.createElement('img'); i.src = src; i.alt = ''; if (cls) i.className = cls; i.onerror = () => { i.replaceWith(make('p', 'lost', 'I can’t find ' + src)) }; return i }
+
+  const again = []
+  const keep = f => { again.push(f); f() }
+  addEventListener('resize', () => again.forEach(f => f()))
+  addEventListener('beforeprint', () => again.forEach(f => f()))   // a slow computer can print before it ever draws the page
+  document.fonts?.ready.then(() => again.forEach(f => f()))
+
+  // One video card. Before filming it says what the camera sees. After, it shows the real thing.
+  const reelCard = o => {
+    const title = make('h3', 'em-fix'); let i = 0
+    curl(o.line).split(/(\*[^*]+\*)/).forEach(t => {
+      if (!t) return
+      const star = /^\*[^*]+\*$/.test(t), home = star ? document.createElement('em') : title
+      ;(star ? t.slice(1, -1) : t).split(/(\s+)/).forEach(w => {
+        if (!w) return
+        if (/^\s+$/.test(w)) return home.append(' ')
+        const s = document.createElement('span'); s.style.setProperty('--i', i++); s.textContent = w; home.append(s)
+      })
+      if (star) title.append(home)
+    })
+    const cut = /\.png$/i.test(o.photo || '')
+    const see = make('div', 'see', o.photo ? picture(o.photo, cut ? 'cutout' : '') : make('p', '', o.see || '[What we see first]'))
+    if (cut && !on.paper) see.style.background = hex(behind)
+    const card = make('div', 'reel' + (cut && on.paper ? ' float' : ''), title, see)
+    queueMicrotask(() => keep(() => {  // a long line gets smaller before it runs into the picture
+      title.style.fontSize = ''
+      const floor = () => root.dataset.look === 'loud' ? card.clientHeight * (o.photo ? .8 : .7) : see.offsetTop - card.clientHeight * .022
+      for (let size = parseFloat(getComputedStyle(title).fontSize), k = 0; k < 40 && (title.offsetTop + title.offsetHeight > floor() || title.scrollWidth > title.clientWidth + 1); k++) title.style.fontSize = (size *= .965) + 'px'
+    }))
+    return card
+  }
+  const copyButton = (text, name = 'Copy') => {
+    const b = make('button', 'copy', name)
+    b.type = 'button'
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(text) } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() }
+      b.textContent = 'Copied'; b.classList.add('did'); setTimeout(() => { b.textContent = name; b.classList.remove('did') }, 1600)
+    }
+    return b
+  }
+  // Big words shrink until they fit, and a poster shrinks until all of it is on one screen
+  const fitWide = (n, room) => { n.style.fontSize = ''; for (let k = 0; k < 4; k++) { const r = document.createRange(); r.selectNodeContents(n); const w = r.getBoundingClientRect().width; if (w <= room()) break; n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room() / w * .99 + 'px' } }
+
+  document.title = plain(on.kind || on.title) + ', ' + plain(on.brand)
+  say('#brand', on.brand); say('#kind', on.kind); say('#title', on.title); say('#intro', on.intro); show('#intro', on.intro); show('#kind', on.kind)
+  if (on.photo) { at('.top').classList.add('pic'); at('.top').prepend(picture(on.photo)) }
+  show('#prices', list(on.rows).length); show('#steps', list(on.steps).length); show('#notes', list(on.notes).length)
+  list(on.rows).forEach(r => at('#prices').append(make('li', '', make('h3', '', r.name), make('strong', plain(r.price).length > 10 ? 'long' : '', r.price ?? ''), r.note ? make('p', '', r.note) : null)))
+  if (on.tick && at('#steps')) at('#steps').classList.add('tick')
+  list(on.steps).forEach(s => at('#steps').append(make('li', '', make('h3', '', s.do || s), s.why ? make('p', '', s.why) : null)))
+  list(on.notes).forEach(n => at('#notes').append(make('li', '', n)))
+  const safe = u => /^(https?:|tel:|sms:|mailto:)/i.test(String(u || '').trim()) ? String(u).trim() : ''
+  const link = (text, to, cls) => { const a = make('a', cls, text); if (safe(to)) a.href = safe(to); return a }
+  show('#go', on.button || on.phone || on.email)
+  if (at('#go')) {
+    if (on.button) at('#go').append(link(on.button, on.to, 'press'))
+    const ways = [on.phone && link(on.phone, 'tel:' + String(on.phone).replace(/[^\d+]/g, '')), on.email && link(on.email, 'mailto:' + on.email)].filter(Boolean)
+    if (ways.length) { const p = make('p', ''); ways.forEach((w, i) => { if (i) p.append(' or '); p.append(w) }); at('#go').append(p) }
+  }
+  const size = document.createElement('style'), sheet = at('.sheet'); document.head.append(size)
+  keep(() => { sheet.classList.add('measure'); size.textContent = `@page { size: 4.6in ${(sheet.offsetHeight / 96 + .01).toFixed(3)}in; margin: 0 }`; sheet.classList.remove('measure') })
+</script>
+</body>
+</html>
