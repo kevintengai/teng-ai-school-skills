@@ -62,5 +62,5 @@ film.keep_in_view(he, crate, mid)
 film.must_not_touch(he, crate)
 film.caption_y = .205                                                # low enough to stay off the red block
 film.hook('Can he lift a crate\n3x his weight?', 0, 2.5)
-for a, b, words_ in ((2.75, 4.2, 'Not like this.'), (7.25, 8.1, 'Almost...'), (11.35, 12.95, "He didn't get stronger."), (13.0, 15, 'He moved farther\nfrom the middle.')):
+for a, b, words_ in ((2.75, 4.2, 'Not like this.'), (7.25, 8.6, 'Almost...'), (11.35, 12.95, "He didn't get stronger."), (13.0, 15, 'He moved farther\nfrom the middle.')):
     film.caption(a, b, words_)

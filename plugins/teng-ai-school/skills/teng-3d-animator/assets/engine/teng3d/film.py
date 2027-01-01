@@ -194,7 +194,7 @@ class Film:
         basics._mats.clear(); basics._fonts.clear()
         self.title, self.length, self.fps, self.color, self.shape, self.rnd = title, float(length), fps, code(color), size, random.Random(seed)
         self.things, self.robots, self.shots, self.sounds, self.captions, self.lines, self.bumps, self.watch, self.touching, self.notes = [], [], [], [], [], [], [], [], [], []
-        self.slows, self.tags = [], []
+        self.slows, self.holds, self.tags = [], [], []
         self.word_size = 1.                                                                # 1.2 makes the question and the captions bigger
         self.volume = 1.                                                                   # everything together. 0 is silent
         self.inputs, self.hooks, self.voice_, self.effects, self.caption_y, self.samples, self.folder, self.values, self.leaving, self.each = [], [], None, 1., .235, 24, '.', [], [], []
@@ -281,6 +281,12 @@ class Film:
         self.slows.append((float(t0), float(t1), float(times)))
         return self
 
+    def hold(self, t, seconds=1.):
+        """everybody waits at this second, for the pause right before the big moment. He keeps breathing and blinking, and everything after it comes later.
+        Pick a second when nothing is on its way somewhere"""
+        self.holds.append((float(t), float(seconds)))
+        return self.slow(t - .12, t + .12, 1 + seconds / .24)
+
     def real(self, t):
         """a second in scene.py as a second in the finished film"""
         return t + sum((k - 1) * max(0., min(t, b) - a) for a, b, k in self.slows)
@@ -312,7 +318,8 @@ class Film:
         look, dist, yaw, high, lens, blur, roll = V(g('look')), g('dist'), rad(g('yaw')), rad(g('high')), g('lens'), g('blur'), g('roll')
         look = look + ride
         off = V((sin(yaw) * cos(high), -cos(yaw) * cos(high), sin(high))) * dist
-        sway = V((sin(t * .9) * .0022, 0, sin(t * 1.27 + 1) * .0016)) * dist                # never quite still, like somebody is holding it
+        T = self.real(t)                                                                   # it keeps going while everybody waits
+        sway = V((sin(T * .9) * .0022, 0, sin(T * 1.27 + 1) * .0016)) * dist                # never quite still, like somebody is holding it
         shake = V()
         for b, k in self.bumps:
             if b <= t <= b + .45:

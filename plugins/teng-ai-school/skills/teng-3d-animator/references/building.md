@@ -66,7 +66,7 @@ The file has to end up with a `Film` called `film`. `length` is in seconds. `col
 | `look(t, what)` | Head and eyes turn to a thing, a place `(x, y, z)`, `'camera'`, `'ahead'`, or a function of time |
 | `feel(t, mood)` | calm, neutral, focus, strain, wow, happy, proud, sad, worried, annoyed, angry, asleep, smirk, curious |
 | `hand(t, where, which='both')` | rest, hips, up, out, ask, chin, chest, front, droop, fists, overhead. `which`: right, left or both (**his** right is on our left when he faces us) |
-| `touch(t, thing, spot=(0, 0, 0), side=(0, -1, 0), which='right')` | Lays his hand on a thing and keeps it there while it moves. `spot`: where on the thing. `side`: which way that surface looks. He has to stand close: his arm is about .45 long |
+| `touch(t, thing, spot=(0, 0, 0), side=(0, -1, 0), which='right')` | Lays his hand on a thing and keeps it there while it moves. `spot`: where on the thing. `side`: which way that surface looks. He has to stand close: his arm is about .45 long. Give the hand .4 seconds to get there, and take a `look` at it, because his big head can hide it |
 | `hold(thing, t0, t1=None, which='right', grip=(x, y, z))` | He carries it between these seconds. It stays upright, turns when he turns, and goes where his hand goes, so move the hand with `hand(t, 'front', 'right')`. `grip` is the place on the thing that lies in his palm, like `(0, .15, .3)` for the back of a bottle. `thing.turn(...)` still tips it. When he lets go, it stays there, and its next `move` starts there |
 | `hang(t0, t1, thing, grip=(0, 0, 0), land=(x, y))` | Jumps up, grabs it at `t0`, goes where it goes, lets go at `t1` |
 | `point(t, what)`, `wave(t0, t1)`, `shrug(t)`, `think(t, dur)`, `sigh(t, dur)`, `cheer(t, dur, hops)`, `idea(t)` | What they say. `idea` lights up the ball on his antenna, with a ding |
@@ -97,6 +97,7 @@ Every prop is a `Thing`. Rotations are in degrees.
 | `spot(t, (x, y, z))` | Where a point on it is at that second |
 | `drive(fn)` | For anything special: `fn(t)` gives its matrix in the world |
 | `film.every_frame(fn)` | `fn(frame, t)` runs on every frame, for shapes that bend: `set_tube(o, points, frame)` moves a tube |
+| `film.hold(t, 1)` | Everybody waits there for one more second, and he keeps breathing and blinking. For the pause right before the big moment. Use a second when nothing is on its way |
 | `film.slow(t0, t1, 1.3)` | That part takes a third longer, with everything in it. The seconds in your file stay the same, and `look`, `sketch` and `cover` use those too. If they say "at 15 seconds, fix that," they mean the movie, so look for the moment and not the number |
 
 `ease=`: `'io'` (default, slow-fast-slow), `'in'` (falls, speeds up), `'out'` (slows down), `'back'` (goes a bit too far and comes back), `'bounce'`, `'lin'`. **Falling is `'in'`. Arriving is `'out'` or `'back'`. Never use `'lin'` for something alive.**
@@ -129,7 +130,7 @@ Most of them take `size=`, or their own width and height. Everything can be made
 
 ## Your own props
 
-Most questions need one thing that isn't in the box. Build it from simple shapes, **chunky and round, like a toy.** Two to six shapes are enough. Nobody misses the details, but everybody sees a sharp edge.
+Most questions need one thing that isn't in the box. Build it from simple shapes, **chunky and round, like a toy.** Two to six shapes are enough. Nobody misses the details, but everybody sees a sharp edge. `rot=(x, y, z)` is in degrees, here too.
 
 ```python
 tap = film.group('tap', at=(0, .2, 1.4))                        # a handle, so all the parts move together
@@ -196,6 +197,7 @@ ball('knob', .13, (0, 0, .78), film.look.toy('knob', '#E5483B', .3), parent=tap.
 
 | It says | It means |
 |---|---|
+| `is still moving when everybody waits` | Move the `film.hold` to a second when he only looks |
 | `is only there for 0.7 seconds` | Words or a label that go by too fast to read |
 | `starts a new loc before the last one ends` | Two moves of the same thing overlap. Start the second one later |
 | `The scene file has to make a Film and call it film` | The variable has another name |

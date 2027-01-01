@@ -465,7 +465,7 @@ class Robot:
                     q[k] *= v
                 else:
                     q[k] += v
-        b = sin(2 * pi * t / 2.6)                                                         # he breathes
+        b = sin(2 * pi * self.film.real(t) / 2.6)                                         # he breathes, also while everybody waits
         q['squash'] *= 1 + .006 * b
         return q
 
@@ -619,7 +619,7 @@ class Robot:
         n = len(times)
         self.settle()
         r, t, self.blinks = random.Random(11), 1.1, []                                     # he blinks now and then, and when he turns his head far
-        while t < self.film.length:
+        while t < self.film.real(self.film.length):
             self.blinks.append(t); t += r.uniform(1.7, 3.6)
         states = []
         for t in times:
@@ -629,9 +629,10 @@ class Robot:
             u = ease((t - self.moods[i][0]) / self.moods[i][2])
             te = tm = u
             if e1 in ('open', 'wide', 'half', 'focus', 'sad'):
+                T = self.film.real(t)
                 for b in self.blinks:
-                    if b <= t < b + .16 and u >= 1:
-                        q = (t - b) / .16
+                    if b <= T < b + .16 and u >= 1:
+                        q = (T - b) / .16
                         e0, te = ('shut', ease((q - .55) / .45)) if q > .55 else (e1, 1 - ease(q / .35))
                         if q <= .55:
                             e0, e1, te = e1, 'shut', ease(q / .35)

@@ -6,7 +6,7 @@ Jobs, in the order you need them:
     look     pictures of a few seconds on one page, with the words on them.   at=0,2.5,7     big=1 for a sharper one     words=0 without the words
     sketch   a storyboard: the question on top, one picture for each shot, and its name under it.   at=1,5,12 (one second for each shot)
     check    looks at every frame for feet that slide, things that go through each other, and things that leave the picture
-    draft    a small, rough movie to judge the timing. Takes a minute or two
+    draft    a small, rough movie to judge the timing, and a list of what happens when. Takes a minute or two.   name=draft-long-wait keeps the old one
     time     renders three real frames and says how long all of them will take
     final    renders every frame and makes the finished video. Stopped halfway? Run it again and it carries on
     movie    only the sound, the words and the joining. Use it after changing captions, sounds or the voice, once there is a final
@@ -78,7 +78,7 @@ def setup(film, kind):
     put(e, 'motion_blur_steps', 3)
     if hasattr(e, 'ray_tracing_options'):
         put(e.ray_tracing_options, 'resolution_scale', '2'); put(e.ray_tracing_options, 'trace_max_roughness', .4)
-    r.use_motion_blur, r.motion_blur_shutter = kind != 'look', .45
+    r.use_motion_blur, r.motion_blur_shutter = good, .45                                   # a rough movie doesn't need it, and it's twice as fast without
     put(r, 'motion_blur_position', 'START')
     r.use_persistent_data = True
     r.image_settings.file_format = 'PNG'
@@ -242,6 +242,16 @@ def render_all(film, path, folder, kind, percent, fps, first=None, last=None):
     return n
 
 
+def moments(film):
+    """what happens when, in seconds of the movie, so they can point at one"""
+    rows = [(q['t0'], f'shot {i + 1}: {q["name"]}') for i, q in enumerate(film.shots)]
+    rows += [(t0, 'words: ' + text.replace('\n', ' ')) for t0, _, text in film.hooks + film.captions]
+    rows += [(t - .12, f'wait: {s:g} more second{"s" if s != 1 else ""}') for t, s in film.holds]
+    rows += [(t, 'voice: ' + text) for t, text in (film.voice_[1] if film.voice_ else [])]
+    rows += [(t, 'sound: ' + kind) for t, kind, *_ in film.sounds if kind in ('thud', 'ding', 'creak', 'splash', 'boing', 'sad', 'sparkle')]
+    return [(film.real(t), what + (f'   ({t:.1f} in scene.py)' if abs(film.real(t) - t) > .05 else '')) for t, what in sorted(rows, key=lambda q: q[0]) if 0 <= t < film.length]
+
+
 def main():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(a) < 2:
@@ -285,8 +295,11 @@ def main():
     elif job == 'draft':
         folder = os.path.join(film.work, 'draft')
         n = render_all(film, path, folder, 'draft', 40, 12)
-        cut.join(film, folder, os.path.join(here, 'draft.mp4'), 12, n, .4)
-        say(f'draft.mp4 is ready, {n / 12:.1f} seconds long. It took {time.time() - began:.0f} seconds to make')
+        name = opt.get('name', 'draft').removesuffix('.mp4') + '.mp4'
+        cut.join(film, folder, os.path.join(here, name), 12, n, .4)
+        say(f'{name} is ready, {n / 12:.1f} seconds long. It took {time.time() - began:.0f} seconds to make. What happens when, in seconds of this movie:')
+        for t, what in moments(film):
+            say(f'  {t:5.1f}  {what}')
     elif job == 'time':
         still(film, [film.length * .1], 100, 'final')                                      # the first one is always slow, so it doesn't count
         spots = [film.length * (k + .5) / 6 for k in range(6)]

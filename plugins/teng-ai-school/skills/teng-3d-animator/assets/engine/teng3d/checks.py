@@ -210,6 +210,15 @@ def run(film):
                 up = max(q[1] * q[2] for q in h)
                 say(f'The words "{text.replace(chr(10), " ")}" lie on top of {name} from {h[0][0]:.1f} to {h[-1][0]:.1f}. ' + (f'Make the z of what the camera looks at about {up:.2f} {"higher" if hook else "lower"} in that shot, or move one of them' if up < 1.2 else 'Move one of them')); found += 1
 
+    # when everybody waits, is something still on its way?
+    for t, _ in film.holds:
+        a, b = max(0., t - .12), min(film.length - .01, t + .12)
+        far = lambda P, Q: (P.translation - Q.translation).length > .05 or P.to_quaternion().rotation_difference(Q.to_quaternion()).angle > rad(4)
+        late = [r.name for r in film.robots if (r.spot(a) - r.spot(b)).length > .05]
+        late += [th.name for th in dict.fromkeys([w for w in film.watch if not isinstance(w, Robot)] + [q[1] for r in film.robots for q in r.ground if q[1] is not None]) if th.visible(t) and far(th.at(a), th.at(b))]
+        if late:
+            say(f'{late[0]} is still moving when everybody waits at {t:.1f}, so it goes in slow motion there. Hold a second when nothing is on its way'); found += 1
+
     # the words
     for a, b in zip(sorted(film.captions), sorted(film.captions)[1:]):
         if b[0] < a[1] - .02:
