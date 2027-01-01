@@ -220,9 +220,11 @@ html:not(.live) .scene .shade { display: none }
 .row:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) }
 .row:nth-child(even) .row-photo { order: 2 }
 .row-photo { border-radius: var(--radius); overflow: clip; background: var(--raised) }
-.row-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--focus, 50% 50%); scale: 1.12 }
+.row-photo img { width: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); scale: 1.12 }
+/* A bare picture keeps the shape in its width and height, so the page saves room for it and the menu links land right. */
+.row-photo:where(:not(.bare)) img { aspect-ratio: 4 / 3 }
 .row-photo.bare { background: none; overflow: visible; border-radius: 0 }
-.row-photo.bare img { aspect-ratio: auto; max-height: 78vh; object-fit: contain; scale: 1 }
+.row-photo.bare img { max-height: 78vh; object-fit: contain; scale: 1 }
 .row p { color: var(--ink-2); max-width: 30em; font-size: clamp(17px, 1.35vw, 20px); text-wrap: pretty }
 :is(.head, h2) + .rows { margin-top: clamp(48px, 8vh, 96px) }
 
