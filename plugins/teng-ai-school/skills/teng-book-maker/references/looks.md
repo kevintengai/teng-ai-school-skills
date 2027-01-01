@@ -32,12 +32,12 @@ CHAPTERS
 | `SIZE` | `6 x 9` is right for almost everything. `8 x 10` suits big photos, and costs more to print |
 | `COVER TITLE` | The title in capitals, with `/` where a new line starts and `*stars*` around the word that gets the second color. Every line is stretched to the same width, so a line with fewer letters comes out bigger. Give the big line to the word that matters, and keep little words like ARE, THE and EVEN on a line with others. Two to four lines |
 | `COVER LINE` | Only if the line on the cover should be shorter than the subtitle |
-| `COVER COLOR`, `SECOND COLOR` | The background, and the color of the big word. Six-letter color codes |
+| `COVER COLOR`, `SECOND COLOR` | The background, and the color of the big word. Six-letter color codes. When a photo fills the cover, the background only shows at the top, so tell them that if they ask for a new color |
 | `BAR COLOR` | The strip at the bottom. Leave it out, and the maker picks one that matches |
 | `COVER PICTURE` | A photo, a drawing, or a pattern: `waves`, `contours`, `dots`, `stripes` or `rays`. Leave it out, and the look picks a pattern |
 | `PATTERN` | Field Guide only. The pattern on chapter pages that have no picture: `contours` (like a map), `waves`, `dots`, `stripes` or `rays` |
 | `KINDLE ONLY` | `yes` if they don't want a paperback. Then the 24-page minimum doesn't count |
-| `COVER PICTURE SPOT` | Which part of the photo to keep when it gets cropped. The first number is left to right, the second is top to bottom. Or write `whole`, and a wide photo fits across the cover with nothing cut off the sides. Try `whole` first with any photo that's wider than it is tall |
+| `COVER PICTURE SPOT` | Which part of the photo to keep when it gets cropped. The first number is left to right, the second is top to bottom. Or write `whole`, and a wide photo fits across the cover with nothing cut off the sides. Try `whole` first with any photo that's wider than it is tall. Or put `fill` in front, like `fill 50% 20%`, and a tall picture goes behind the title and fills the cover, in Poster and Kitchen Table. Field Guide always does that |
 
 ## Picking colors
 
@@ -69,21 +69,20 @@ People first see it the size of a stamp, next to thirty others. `checks/my-book.
 - **Poster** wants a person or a product with a plain background, or a cutout saved as a PNG. **Field Guide** wants a tall photo that can fill the page, with quiet space near the top. It fades to dark at the bottom, so for a drawing or a bright cover like yellow, use one of the other two. **Kitchen Table** frames a photo in a window, or lets a drawing fill the cover.
 - For a front cover picture, the photo should be at least 1,850 pixels wide after it's cropped to a tall shape. The maker tells you if it's too small.
 
-**No photo?** That's fine, and it can look great:
+**No photo?** If they have Higgsfield connected, use it. A picture made for this book beats a drawing. See below. Without it, the cover can still look great:
 
 - Leave out `COVER PICTURE`, and the type and the pattern carry it.
 - For Kitchen Table, draw one big simple thing as `drawings/cover.svg` and use that. It fills the whole cover, so make the viewBox `0 0 1200 1560`, keep the top half one plain color for the title, and leave the bottom 15 percent empty. Big flat shapes, four or five colors, no small details and no words. Faces work if they're very simple, like two big eyes and some hair.
-- If they have a picture tool connected, like Higgsfield, it can make one. See below.
 
 ## Making a cover picture with Higgsfield
 
-Only if they already have it connected and the cover needs it. Tell them what it costs first, and wait for a yes.
+Use it whenever they have it connected and don't have a great photo of their own. The first cover doesn't wait for it. Show them that one right away, settle the title, and then offer it, like *"You've got Higgsfield connected, so I can put a real picture on it. Two tries cost about 4 credits. Want me to?"* Look up the price first, say the real one, and wait for a yes. If it isn't connected, don't bring it up.
 
 - Ask for a tall picture, 2:3, at 4K. That's big enough to print sharp, with room to crop.
 - If they have a photo of the real thing, even a small one, use it as the reference so the picture shows their mug and not just any mug.
-- Say where things go. One thing in the middle, big. Plain, calm space in the top third for the title. Something dark or plain in the bottom fifth for the name.
-- End with "No words, no letters, no logos, no people."
-- Make two and pick one. Set `COVER PICTURE SPOT: 50% 100%` to keep the bottom of it.
+- Say where things go. One thing, big, in the lower part, with room on both sides, because the edges get trimmed. Plain, calm space above it for the title, a third of the picture for two lines and half of it for three or four. Ask for that space in the cover color, and something simple in the bottom fifth.
+- End with "No words, no letters, no logos, no people." If the book's about people, picture something that stands in for them. A rag doll with terrible bangs is funnier than a kid, and nobody's child is on your cover.
+- Make two and pick one. Set `COVER PICTURE SPOT` to `50% 100%` in Field Guide, or `fill 50% 20%` in the other two. Then look, and move the second number until the title sits on the calm part and nothing at the bottom gets cut off.
 - One big picture can do more than one job. A sharp close-up cut from it makes a good chapter opener.
 - It's AI, so it goes in `ai-record.txt`, and it can't pretend to be their real work.
 

@@ -44,7 +44,9 @@ Now you pick the rest and make the cover:
 
 Show them `checks/my-book.png`, say you picked the title, the look and the colors, and that all of it can change. Then stop. Let them enjoy it. In the next message, give them two other titles. If they want to see the other looks, copy `assets/looks.jpg` into their `checks` folder and show them that.
 
-Then check the title, before they fall in love with it. Search the web if you can. That won't show you everything on Amazon, so have them type it in there too, and tell you what comes up.
+Then check the title, while it's still easy to change. Search the web if you can. That won't show you everything on Amazon, so have them type it in there too, and tell you what comes up.
+
+Once the title's settled, and if they have Higgsfield connected, offer them a real picture for the cover. [looks.md](looks.md) says how.
 
 If they want it up tonight, say it in your first message: the cover, yes, and the book, no. It takes more talking than that, and Amazon needs up to 3 business days to put one up, or up to 6 for somebody's first paperback.
 

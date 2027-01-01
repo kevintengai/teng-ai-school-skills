@@ -79,8 +79,8 @@ function pieces(lines) {
       const rows = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) { const r = lines[i++].trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()); if (!r.every(c => /^:?-+:?$/.test(c))) rows.push(r); }
       out.push({ k: 'table', rows });
-    } else if (/^(\d+[.)]|[-*•])\s+/.test(t)) {
-      const ordered = /^\d/.test(t), items = [], mark = ordered ? /^\d+[.)]\s+/ : /^[-*•]\s+/;
+    } else if (/^(\d{1,2}[.)]|[-*•])\s+/.test(t)) {
+      const ordered = /^\d/.test(t), from = ordered ? Math.max(1, parseInt(t, 10)) : 1, items = [], mark = ordered ? /^\d{1,2}[.)]\s+/ : /^[-*•]\s+/; // a list goes on from the number that's typed, so a picture between steps doesn't start it over
       while (i < lines.length) {
         const s = lines[i].trim();
         if (mark.test(s) && !/^\s{3,}/.test(lines[i])) { items.push([s.replace(mark, '')]); i++; }
@@ -88,8 +88,8 @@ function pieces(lines) {
         else if (/^\s{2,}/.test(lines[i]) && items.length) { items[items.length - 1].push(s); i++; }
         else break;
       }
-      out.push({ k: ordered ? 'ol' : 'ul', items: items.map(pieces) });
-    } else { const p = []; while (!blank() && !/^\s*(#{1,3}\s|:::|>\s|\||!\[|(\d+[.)]|[-*•])\s+)/.test(p.length ? lines[i] : 'x')) p.push(lines[i++].trim()); if (!p.length) p.push(lines[i++].trim()); out.push({ k: 'p', t: p.join(' ') }); }
+      out.push({ k: ordered ? 'ol' : 'ul', from, items: items.map(pieces) });
+    } else { const p = []; while (!blank() && !/^\s*(#{1,3}\s|:::|>\s|\||!\[|(\d{1,2}[.)]|[-*•])\s+)/.test(p.length ? lines[i] : 'x')) p.push(lines[i++].trim()); if (!p.length) p.push(lines[i++].trim()); out.push({ k: 'p', t: p.join(' ') }); }
   }
   return out;
 }
@@ -179,7 +179,7 @@ function build(b, width) {
   }
   if (b.k === 'ol' || b.k === 'ul') {
     const e = make(`<${b.k} class="${b.k === 'ol' ? 'steps' : 'dots'}"></${b.k}>`);
-    b.items.forEach((kids, i) => { const li = make(`<li>${b.k === 'ol' ? `<b class="num"><i>${i + 1}</i></b>` : '<b class="dot"></b>'}<div class="say"></div></li>`); for (const k of kids) li.lastElementChild.append(build(k, width - (b.k === 'ol' ? 52 : 20))); e.append(li); });
+    b.items.forEach((kids, i) => { const li = make(`<li>${b.k === 'ol' ? `<b class="num"><i>${b.from + i}</i></b>` : '<b class="dot"></b>'}<div class="say"></div></li>`); for (const k of kids) li.lastElementChild.append(build(k, width - (b.k === 'ol' ? 52 : 20))); e.append(li); });
     return e;
   }
   const e = make(`<div class="box ${b.kind}"><div class="label"><span>${inline(b.label)}</span></div><div class="in"></div></div>`);
@@ -394,12 +394,13 @@ async function front(w, h, bleed) { // w and h are the finished size in pixels. 
   if (whole && LOOK === 'field' && tall < H - end) art.innerHTML = `<div class="under" style="background:${MAIN}"></div><div class="pic soft" style="top:${Math.round(end + Math.min(4 * u, Math.max(0, floor - end - tall) * .5))}px">${fill(Math.ceil(W), tall, p)}</div><div class="floor"></div>`;
   else if (whole && LOOK === 'poster' && tall < h * .845 - end) art.innerHTML = `<div class="under" style="background:${MAIN}"></div><div class="pic" style="top:${Math.round(h * .845 - tall)}px">${fill(Math.ceil(W), tall, p)}</div><div class="band"></div>`;
   else if (LOOK === 'field') art.innerHTML = ok ? `<div class="under" style="background:${MAIN}"></div><div class="pic fade" style="top:${from}px">${fill(Math.ceil(W), Math.ceil(H - from), p)}</div><div class="floor"></div>` : `${pattern(pat, Math.ceil(W), Math.ceil(H), mix(MAIN, POP, .34), MAIN, 5)}<div class="floor"></div>`;
+  else if (ok && !p.svg && /fill/i.test(opt)) { const hh = Math.ceil(h * (LOOK === 'poster' ? .845 : .852) + bleed); art.innerHTML = `<div class="under" style="background:${MAIN}"></div><div class="pic" style="top:${Math.round(-bleed)}px;z-index:0">${fill(Math.ceil(W), hh, p)}</div><div class="band"></div>`; } // a tall picture behind the title, edge to edge
   else if (LOOK === 'poster') { const y = Math.round(end + 2.6 * u), ph = Math.ceil(h * .845 - y); art.innerHTML = `<div class="under" style="background:${MAIN}"></div>` + (ok ? `<div class="pic ${/\.png$/i.test(want) ? 'cut' : ''}" style="top:${y}px">${fill(Math.ceil(W), ph, p)}</div>` : `<div class="pic" style="top:${Math.round(-bleed)}px;z-index:0">${pattern(pat, Math.ceil(W), Math.ceil(h * .845 + bleed), mix(MAIN, dark ? '#ffffff' : '#000000', .09), MAIN, 4, mid)}</div>`) + '<div class="band"></div>'; }
   else if (ok && !p.svg) { const side = Math.round(5.6 * u), space = Math.round(h * .852 - end - 7 * u), high = whole ? Math.min(space, tall) : space, y = Math.round(end + 3 * u + (space - high) * .5); art.innerHTML = `<div class="under" style="background:${MAIN}"></div><div class="pic window" style="top:${y}px;left:${side}px;border-radius:${3.4 * u}px">${fill(w - 2 * side, high, p)}</div><div class="band"></div>`; } // a photo sits in a frame under the title
   else art.innerHTML = `<div class="under" style="background:${MAIN}"></div><div class="pic" style="top:${Math.round(-bleed)}px">${ok ? fill(Math.ceil(W), Math.ceil(h * .852 + bleed), p) : pattern(pat, Math.ceil(W), Math.ceil(h * .852 + bleed), mix(MAIN, dark ? '#ffffff' : '#000000', .1), MAIN, 4, mid)}</div><div class="band"></div>`; // a drawing fills the cover
   const s = el.querySelector('.sub'), b = el.querySelector('.by');
   for (const [e, least, room] of [[s, 3.1, b.offsetTop - s.offsetTop - .5 * u], [b, 2.7, h - b.offsetTop - 2.4 * u]]) { // one line if it fits, or two smaller ones
-    let fs = parseFloat(getComputedStyle(e).fontSize); const wide = () => e.scrollWidth > e.clientWidth + 1;
+    let fs = parseFloat(getComputedStyle(e).fontSize); const words = document.createRange(); words.selectNodeContents(e); const wide = () => words.getBoundingClientRect().width > e.clientWidth - .6 * u;
     while (wide() && fs > least * u) e.style.fontSize = (fs -= .1 * u) + 'px';
     if (wide()) { e.classList.add('two'); fs = least * 1.3 * u; do e.style.fontSize = (fs -= .1 * u) + 'px'; while ((e.offsetHeight > room || wide()) && fs > 1.7 * u); }
   }
@@ -467,7 +468,7 @@ async function kindle() {
     if (b.k === 'break') return '';
     if (b.k === 'table') { const [h, ...r] = b.rows; return `<table><tr>${h.map(c => `<th>${inline(c, true)}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map(c => `<td>${inline(c, true)}</td>`).join('')}</tr>`).join('')}</table>`; }
     if (b.k === 'fig') return (await Promise.all(b.pics.map(async p => { const s = await shot(p.src); return s ? `<div class="pic"><img src="${s.name}" alt="${esc(smart(p.cap || 'Picture'))}"/>${p.cap ? `<p class="cap">${inline(p.cap, true)}</p>` : ''}</div>` : ''; }))).join('');
-    if (b.k === 'ol' || b.k === 'ul') { let out = ''; for (const kids of b.items) { let li = ''; for (const k of kids) li += await html(k, inBox); out += `<li>${li.replace(/^<p>([\s\S]*?)<\/p>$/, '$1')}</li>`; } return `<${b.k}>${out}</${b.k}>`; }
+    if (b.k === 'ol' || b.k === 'ul') { let out = ''; for (const kids of b.items) { let li = ''; for (const k of kids) li += await html(k, inBox); out += `<li>${li.replace(/^<p>([\s\S]*?)<\/p>$/, '$1')}</li>`; } return `<${b.k}${b.from > 1 ? ` start="${b.from}"` : ''}>${out}</${b.k}>`; }
     let kids = ''; for (const k of b.kids) kids += await html(k, true); return `<div class="box"><p class="label"><b>${inline(b.label, true)}</b></p>${kids}</div>`;
   };
   const doc = (title, body, more = '') => `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en"><head><meta charset="UTF-8"/><title>${esc(smart(title))}</title><link rel="stylesheet" type="text/css" href="book.css"/></head><body${more}>${body}</body></html>`;
@@ -545,7 +546,7 @@ if (['inside', 'sheet', 'report'].includes(mode)) {
   if (mode === 'sheet') {
     const from = Number(ask.get('from')) || 1, k = Math.min(1446 / (4 * TW * IN), 1072 / (2 * TH * IN)), w = TW * IN * k, h = TH * IN * k, show = pages.slice(from - 1, from + 7); root.classList.add('sheet');
     const grid = make('<div class="grid"></div>'); if (from % 2) show.unshift(null); // keep left and right pages side by side, like an open book
-    for (const p of show.slice(0, 8)) { const cell = make(`<div class="cell" style="width:${w}px;height:${h}px"></div>`); if (p) { p.el.style.cssText = `transform:scale(${k});transform-origin:0 0;position:absolute;top:${-BLEED * IN * k}px;left:${p.side === 'left' ? -BLEED * IN * k : 0}px`; cell.append(p.el); } else cell.classList.add('none'); grid.append(cell); }
+    for (const p of show.slice(0, 8)) { const cell = make(`<div class="cell" style="width:${w}px;height:${h}px"></div>`); if (p) { p.el.style.cssText += `;transform:scale(${k});transform-origin:0 0;position:absolute;top:${-BLEED * IN * k}px;left:${p.side === 'left' ? -BLEED * IN * k : 0}px`; cell.append(p.el); } else cell.classList.add('none'); grid.append(cell); }
     for (const p of pages) if (!p.el.closest('.grid')) p.el.remove(); root.append(grid);
   }
   if (mode === 'report') {

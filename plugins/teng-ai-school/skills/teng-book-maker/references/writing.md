@@ -44,7 +44,7 @@ The number in the file name is the chapter's number, like `04-the-filter.md`, so
 | `::: check` | How they know it worked |
 | `::: try` | Something to do right now, in a minute or two |
 | `::: story` | One short true story, two or three lines. It prints "True story" on top, so give it its own name if you like, like `::: story The husband`. In a book by a made-up person, always do |
-| `::: tip` | A small extra. Name it if you want, like `::: tip Pete says` |
+| `::: tip` | A small extra, the kind you'd say out loud. Name it if you want, like `::: tip Pete says`. Safety goes in `::: watch`, not here |
 | `::: note` | Anything else that needs its own box |
 | `![Caption](photos/x.jpg)` | A photo, on a line of its own. Add `"small"` after the name, like `(photos/x.jpg "small")`, to make it smaller, or `"opener"` to put it on the chapter's opening page. Drawings work there too |
 | Two photos on one line | Side by side, for before and after |
