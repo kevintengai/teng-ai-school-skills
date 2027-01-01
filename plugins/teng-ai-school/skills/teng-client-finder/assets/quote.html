@@ -2,91 +2,126 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=880">
 <meta name="robots" content="noindex">
-<title>Quote for [[business]]</title>
+<title>Quote for [Business Name]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap"> <!-- or the fonts from their look.txt -->
+<style id="brand">
+  /* The client's colors and font. Take them from look.txt if it's there. */
+  :root {
+    --deep: #0f1420;       /* their darkest color, for the top of the page */
+    --on-deep: #ffffff;    /* the words on it */
+    --accent: #ff6b3d;     /* their one bright color */
+    --on-accent: #1c0a03;  /* the words on that. Black or white, whichever reads better */
+    --display: "Inter Tight";
+    --body: "Inter Tight";
+  }
+</style>
 <style>
-  :root { --ink: #131316; --quiet: #5c5c66; --line: #dcdce2; --accent: #1f55f2 }
   * { box-sizing: border-box; margin: 0; padding: 0 }
-  body { background: #ececf0; color: var(--ink); font: 400 15px/1.5 "Inter Tight", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.004em }
-  .page { width: min(100%, 8.5in); min-height: 11in; margin: 24px auto; background: #fff; padding: .7in .75in; display: flex; flex-direction: column; gap: 26px }
-  h1 { font-size: 46px; line-height: 1; letter-spacing: -.045em; font-weight: 650 }
-  h2 { font-size: 13px; color: var(--quiet); font-weight: 600; margin-bottom: 7px }
-  .top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid var(--line) }
-  .top p { color: var(--quiet); margin-top: 10px }
-  .from { text-align: right; font-size: 14px; color: var(--quiet); white-space: nowrap }
-  .from strong { color: var(--ink); display: block }
-  .words { font-size: 21px; line-height: 1.34; letter-spacing: -.02em }
-  ul { list-style: none; display: grid; gap: 6px }
-  li { padding-left: 20px; position: relative }
-  li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 2px; background: var(--accent) }
-  .price { display: grid; grid-template-columns: auto 1fr; gap: 6px 34px; align-items: end; padding: 22px 24px; border-radius: 16px; background: #f4f4f7 }
-  .price b { font-size: 52px; line-height: 1; letter-spacing: -.05em; font-weight: 650; white-space: nowrap }
-  .price span { color: var(--quiet) }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px }
-  .sign { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 2fr 1fr; gap: 12px 40px }
-  .sign p { grid-column: 1 / -1; color: var(--quiet) }
-  .sign div { border-bottom: 1px solid var(--ink); height: 40px }
-  .sign small { color: var(--quiet); margin-top: -6px }
-  @media (max-width: 640px) { .page { margin: 0; padding: 32px 22px; min-height: 0 } .top, .two, .price { display: grid; grid-template-columns: 1fr } .from { text-align: left } }
-  @page { size: letter; margin: 0 }
-  @media print { body { background: #fff } .page { margin: 0; width: auto; min-height: 10.95in; padding: .6in .7in } * { -webkit-print-color-adjust: exact; print-color-adjust: exact } }
+  html { background: #d9ddda; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body { color: #0d1512; font: 400 14px/1.45 var(--body), "Helvetica Neue", Arial, sans-serif }
+  .page { width: 8.5in; min-height: 11in; margin: 28px auto; background: #fff; display: flex; flex-direction: column; overflow: hidden }
+
+  /* The top. Their words, and their website on a phone */
+  .hero { position: relative; display: flex; flex-direction: column; height: 4.1in; padding: .46in .6in .5in; overflow: hidden; background: var(--deep); color: var(--on-deep) }
+  .hero::before { content: ""; position: absolute; right: -1.2in; top: -.6in; width: 5.4in; height: 5.4in; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 32%, transparent), transparent) }
+  .bar { position: relative; display: flex; flex-wrap: wrap; gap: 4px 20px; width: 4.9in; font-size: 13px; color: color-mix(in srgb, var(--on-deep) 74%, transparent) }
+  .bar b { color: var(--on-deep); font-weight: 600 }
+  .told { position: relative; margin-top: auto; width: 4.8in }
+  .told p { margin-bottom: 12px; color: color-mix(in srgb, var(--accent) 48%, var(--on-deep)); font-weight: 600; font-size: 13px }
+  blockquote { font: 600 40px/1.05 var(--display), sans-serif; letter-spacing: -.042em; text-wrap: balance }
+  .phone { position: absolute; right: .6in; top: .62in; width: 218px; height: 472px; padding: 7px; border-radius: 34px; background: #000; box-shadow: 0 0 0 1.5px #ffffff30, 0 30px 60px #0009 }
+  .phone div { width: 204px; height: 458px; border-radius: 28px; overflow: hidden; background: var(--deep) }
+  .phone iframe { width: 390px; height: 876px; border: 0; transform: scale(.5231); transform-origin: 0 0; pointer-events: none }
+  .photo { position: absolute; right: .6in; top: .6in; bottom: .5in; width: 2.3in; border-radius: 22px; object-fit: cover; height: calc(100% - 1.1in) }
+  .hero.words .told { width: 100% }
+  .hero.words blockquote { font-size: 50px }
+
+  /* Everything under it. The script at the bottom shrinks this part a little if there's a lot to say */
+  .rest { flex: 1; display: flex; flex-direction: column; font-size: 14px }
+  .offer { display: grid; grid-template-columns: 1fr 2.95in; gap: .42in; padding: 2.5em .6in 1.7em }
+  h1 { margin-bottom: .48em; font: 600 2.1em/1.05 var(--display), sans-serif; letter-spacing: -.035em; text-wrap: balance }
+  ul { list-style: none }
+  li { position: relative; padding: .56em 0 .56em 1.95em; border-top: 1px solid #e3e8e4; font-size: 1.03em; line-height: 1.38 }
+  li::before { content: ""; position: absolute; left: 1px; top: .78em; width: 15px; height: 15px; border-radius: 50%; background: var(--accent) }
+  li::after { content: ""; position: absolute; left: 5.4px; top: calc(.78em + 4.6px); width: 5.5px; height: 3px; border: solid var(--on-accent); border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg) }
+  .price { display: flex; flex-direction: column; padding: 1.45em; border-radius: 22px; background: var(--accent); color: var(--on-accent) }
+  .price p { font-weight: 600; font-size: .93em }
+  .price strong { margin: auto 0 auto -.04em; padding: .22em 0; font: 600 4.9em/1 var(--display), sans-serif; letter-spacing: -.06em }
+  .price .care { margin-top: 1em; padding-top: .9em; border-top: 1.5px solid; line-height: 1.35 }
+  .half { display: grid; grid-template-columns: 5fr 6.4fr; gap: 6px }
+  .half span { padding: .75em .8em; border: 1.5px solid var(--on-accent); border-radius: 12px; font-size: .86em; line-height: 1.25 }
+  .half span:first-child { background: var(--on-accent); color: var(--accent) }
+  .half b { display: block; font-size: 1.36em; letter-spacing: -.02em }
+  .small { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1em .42in; padding: 0 .6in 1.9em; color: #47524c; font-size: .93em }
+  .small h2 { margin-bottom: .1em; color: #0d1512; font-size: 1em; font-weight: 600 }
+  .yes { display: grid; grid-template-columns: 2.55in 1fr 1.5in; gap: 0 .35in; align-items: end; margin-top: auto; padding: 1.5em .6in 1.8em; background: #f0f3ef; color: #47524c; font-size: .93em }
+  .yes b { display: block; margin-bottom: .2em; color: #0d1512; font: 600 1.5em/1.1 var(--display), sans-serif; letter-spacing: -.03em }
+  .yes div { padding-top: .35em; border-top: 1.5px solid #0d1512 }
+  .blank { border-bottom: 1.5px dashed currentColor; white-space: nowrap }
+
+  @page { margin: 0 }
+  @media print { html { background: #f0f3ef } .page { width: 100%; min-height: 10.95in; margin: 0 } }
 </style>
 </head>
 <body>
 <main class="page">
-  <header class="top">
-    <div>
-      <h1>[[A new homepage]]</h1>
-      <p>For [[person]] at [[business]]</p>
+  <!-- No page and no photo? Delete the phone and use class="hero words". A photo instead? <img class="photo" src="photos/name.jpg" alt=""> -->
+  <header class="hero">
+    <div class="bar"><b class="blank">[Your Name]</b><span class="blank">[Phone Number]</span><span class="blank">[Email]</span><span class="blank">[Date]</span></div>
+    <div class="phone"><div><iframe src="index.html" title="Their website on a phone" tabindex="-1" scrolling="no"></iframe></div></div>
+    <div class="told">
+      <p>What you told me</p>
+      <blockquote>“<span class="blank">[Their Words]</span>”</blockquote>
     </div>
-    <p class="from"><strong>[[your name]]</strong>[[your phone]]<br>[[your email]]<br>[[date]]</p>
   </header>
 
-  <section>
-    <h2>What you asked for</h2>
-    <p class="words">“[[their words from the conversation]]”</p>
+  <div class="rest">
+  <section class="offer">
+    <div>
+      <h1><span class="blank">[A New Homepage]</span> for <span class="blank">[Business Name]</span></h1>
+      <ul>
+        <li><span class="blank">[What The Page Does]</span></li>
+        <li><span class="blank">[The Button And Who It Reaches]</span></li>
+        <li>Tested on a phone</li>
+        <li><span class="blank">[Two Rounds]</span> of changes</li>
+      </ul>
+    </div>
+    <div class="price">
+      <p>Your price, in <span class="blank">[US Dollars]</span></p>
+      <strong>[Price]</strong>
+      <div class="half"><span><b>[Half]</b>to start</span><span><b>[Half]</b>when it goes live</span></div>
+      <!-- Monthly care as well? <p class="care">Then monthly care, $100 a month, for up to three changes.</p> -->
+    </div>
   </section>
 
-  <section>
-    <h2>What you get</h2>
-    <ul>
-      <li>[[one page or the full homepage, and what it does]]</li>
-      <li>[[a button that calls, texts or emails the right person]]</li>
-      <li>[[tested on a phone]]</li>
-      <li>[[number]] [[round or rounds]] of changes</li>
-    </ul>
+  <section class="small">
+    <div><h2>First version</h2><p><span class="blank">[Two Weeks]</span> after I get the first half and your photos.</p></div>
+    <div><h2>What I need from you</h2><p><span class="blank">[Photos, Prices And Hours]</span>, and one person to approve it.</p></div>
+    <div><h2>Costs extra</h2><p>Hosting and the yearly fee for your web address, in your name and paid straight to those companies. Taking new photos, and anything not listed here. I’ll ask before I spend anything.</p></div>
+    <div><h2>Who owns it</h2><p>You do. The finished page is yours once it’s paid for.</p></div>
   </section>
 
-  <section class="price">
-    <b>[[US$2,000]]</b>
-    <span>[[US$1,000]] to start, [[US$1,000]] when it goes live.</span>
-  </section>
-
-  <div class="two">
-    <section>
-      <h2>First version</h2>
-      <p>By [[date]], once the first half is in and I have your photos.</p>
-    </section>
-    <section>
-      <h2>What I need from you</h2>
-      <p>[[Your photos, your prices and hours, and one person to approve it.]]</p>
-    </section>
-    <section>
-      <h2>Costs extra</h2>
-      <p>[[Hosting, the domain, new photos and anything not listed here.]] I'll ask you before spending anything.</p>
-    </section>
-    <section>
-      <h2>Who owns it</h2>
-      <p>You do. The finished page is yours once it's paid for.</p>
-    </section>
-  </div>
-
-  <footer class="sign">
-    <p>This price is good until [[date]]. Sign below, or just reply “yes” to get started.</p>
-    <div></div><div></div>
-    <small>Name</small><small>Date</small>
+  <footer class="yes">
+    <p><b>Sound good?</b>Reply “yes” or sign here. This price is good for <span class="blank">[30 Days]</span>, until <span class="blank">[Date]</span>.</p>
+    <div>Name</div><div>Date</div>
   </footer>
+  </div>
 </main>
+<script>
+  // Always one page. Their words get as big as the top allows, and the rest gets as big as the page allows.
+  const page = document.querySelector(".page"), rest = document.querySelector(".rest"), told = document.querySelector(".told"), words = document.querySelector("blockquote");
+  const fit = () => {
+    words.style.fontSize = "";
+    for (let size = parseFloat(getComputedStyle(words).fontSize); size > 19 && told.offsetTop < 92; size--) words.style.fontSize = size - 1 + "px";
+    page.style.minHeight = 0;
+    for (let size = 15.25; size >= 10.5; size -= .25) { rest.style.fontSize = size + "px"; if (page.offsetHeight <= 1046) break; }
+    page.style.minHeight = "";
+  };
+  fit(); document.fonts.ready.then(fit);
+</script>
 </body>
 </html>
