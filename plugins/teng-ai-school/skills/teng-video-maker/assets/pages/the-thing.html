@@ -80,7 +80,7 @@ const page = {
   [data-look="daylight"] .see { inset: 45% 7cqw 7cqw; border-radius: 6.6cqw }
   [data-look="daylight"] .reel.float .see { inset: 40% 0 0; border-radius: 0; background: none }
   [data-look="hearth"] .reel h3 { inset: 11% 6cqw auto; font-size: 15cqw; text-align: center }
-  [data-look="hearth"] .see { inset: 39% 10cqw 0; border-radius: 99cqw 99cqw 0 0 }
+  [data-look="hearth"] .see { inset: 39% 10cqw 0; border-radius: 99cqw 99cqw 0 0 } [data-look="hearth"] .see:not(:has(img)) { background: radial-gradient(92% 58% at 50% 6%, color-mix(in srgb, var(--accent) 62%, color-mix(in srgb, var(--stage) 62%, #fff)), var(--stage) 92%) }
   html .reel .em-fix em { color: var(--reel-em); background: none; padding: 0; margin: 0; text-decoration: none }
   html[data-look="loud"] .reel .em-fix em { color: var(--on-accent); background: linear-gradient(var(--accent) 0 0) no-repeat 0 48.8% / 100% 67%; padding: 0 .1em; margin: 0 -.02em }
 
@@ -119,11 +119,11 @@ const page = {
   .steps.tick li::before { content: ""; width: 34px; height: 34px; border-radius: 11px; border: 3px solid var(--accent-ink) }
   .steps h3 { font-size: calc(var(--grow) * 27px) } .steps p { grid-column: 2; margin-top: 6px; font-size: 17px; line-height: 1.45; opacity: .76 }
   .notes { padding-block: 34px; background: color-mix(in srgb, var(--paper) 93%, var(--ink)) } .notes li + li { margin-top: 14px } .notes li { font-weight: 600; font-size: 18px; line-height: 1.4 }
-  .go { margin-top: auto; padding-block: 44px 50px } .go a { color: inherit } .go .press { display: block; padding: 24px 28px; border-radius: 99px; background: var(--on-accent); color: var(--accent); font: 700 22px/1.2 var(--sans); text-align: center; text-decoration: none } [data-look="loud"] .go .press { border-radius: 16px }
+  .go { margin-top: auto; padding-block: 44px 50px } .go a { color: inherit } .go .press { display: block; padding: 24px 28px; border-radius: 99px; background: var(--on-accent); color: var(--accent); font: 700 22px/1.2 var(--sans); text-align: center; text-wrap: balance; text-decoration: none } [data-look="loud"] .go .press { border-radius: 16px }
   .go p { margin-top: 20px; text-align: center; font-weight: 600; font-size: 18px } .go p a { text-decoration-thickness: 1.5px; text-underline-offset: 4px }
   /* As a PDF it's one long page, the shape of a phone */
   .sheet.measure { --tall: 5.9in; --drop: .72in; width: 4.6in; min-height: 0 }
-  @media print { html:has(.go) { background: var(--accent) } body { background: none } .sheet { --tall: 5.9in; --drop: .72in; width: 100%; min-height: 0 } }
+  @media print { html { background: var(--paper) } html:has(.go) { background: var(--accent) } .go { box-shadow: 0 3px 0 var(--accent) } body { background: none } .sheet { --tall: 5.9in; --drop: .72in; width: 100%; min-height: 0 } }
 </style>
 </head>
 <body>
@@ -239,7 +239,10 @@ const page = {
   const link = (text, to, cls) => { const a = make('a', cls, text); if (safe(to)) a.href = safe(to); return a }
   show('#go', on.button || on.phone || on.email)
   if (at('#go')) {
-    if (on.button) at('#go').append(link(on.button, on.to, 'press'))
+    if (on.button) {   // a phone number never breaks in the middle
+      const press = link('', on.to, 'press'); at('#go').append(press)
+      String(on.button).split(/(\+?\(?\d[\d\s().-]{5,}\d)/).forEach((t, i) => { if (!t) return; if (i % 2) { const n = make('span', '', t); n.style.whiteSpace = 'nowrap'; press.append(n) } else press.append(t) })
+    }
     const ways = [on.phone && link(on.phone, 'tel:' + String(on.phone).replace(/[^\d+]/g, '')), on.email && link(on.email, 'mailto:' + on.email)].filter(Boolean)
     if (ways.length) { const p = make('p', ''); ways.forEach((w, i) => { if (i) p.append(' or '); p.append(w) }); at('#go').append(p) }
   }

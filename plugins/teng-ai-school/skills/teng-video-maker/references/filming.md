@@ -14,9 +14,9 @@ Start from their scripts, and ask for only the clips the videos need, plus one s
 - Get the thing in the middle of the picture. The app covers the bottom and the right side.
 - If their hands are busy, the phone goes on a stack of books.
 
-**The rules.** The page already says to hold the phone upright, wipe the lens, face a window, and hold still for a second at both ends. Add one or two in `rules` only when their job needs them, like "Stand to the side, or the mirror shows your phone." The same goes for windows and shiny pots.
+**The rules.** The page already says to hold the phone upright, wipe the lens, face a window, and hold still for a second at both ends. Add one or two in `rules` only when their job needs them, like "Stand to the side, or the mirror shows your phone." The same goes for windows and shiny pots. If they film outdoors, set `outside: true`, and it says to keep the sun behind the phone.
 
-**If somebody talks,** set `say: true`. The page adds a second screen with every line in big letters, and both endings. It tells them to say one line at a time, and to keep recording when they mess up. **Hands on screen with their voice over it?** Set `say: "voice"`, and it tells them to film first and record the lines after, somewhere quiet.
+**If somebody talks,** put it in `film`, like "You, talking," "Chest up, phone as high as your eyes," 60 seconds. Then set `say: true`. The page adds a second screen with every line in big letters, and both endings. It tells them to say one line at a time, and to keep recording when they mess up. **Hands on screen with their voice over it?** Set `say: "voice"`, and it tells them to film first and record the lines after, somewhere quiet.
 
 ## Tell them in the chat
 
@@ -31,7 +31,7 @@ Don't make them wait for you later. Offer to write the captions (posting.md), th
 
 ## Getting the clips onto the computer
 
-Ask which phone and which computer, then give only the one that fits.
+Ask which phone and which computer, then give only the one that fits. If they're about to go and film, don't ask. Give them the iPhone way and the Android way for this computer.
 
 | | How |
 |---|---|

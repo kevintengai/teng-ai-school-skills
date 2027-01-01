@@ -32,6 +32,7 @@ const page = {
   film: [
     { shot: "What to film", how: "How close, and what has to be in it", secs: 5 },
   ],
+  outside: false,          // true if they film outdoors. Then it says to keep the sun behind the phone, not to face a window
   rules: [],               // one or two more, only if their job needs them: "Stand to the side, or the mirror shows your phone"
   say: false,              // true if they talk to the camera. "voice" if it's only their voice, recorded after they film
 
@@ -95,7 +96,7 @@ const page = {
   [data-look="daylight"] .see { inset: 45% 7cqw 7cqw; border-radius: 6.6cqw }
   [data-look="daylight"] .reel.float .see { inset: 40% 0 0; border-radius: 0; background: none }
   [data-look="hearth"] .reel h3 { inset: 11% 6cqw auto; font-size: 15cqw; text-align: center }
-  [data-look="hearth"] .see { inset: 39% 10cqw 0; border-radius: 99cqw 99cqw 0 0 }
+  [data-look="hearth"] .see { inset: 39% 10cqw 0; border-radius: 99cqw 99cqw 0 0 } [data-look="hearth"] .see:not(:has(img)) { background: radial-gradient(92% 58% at 50% 6%, color-mix(in srgb, var(--accent) 62%, color-mix(in srgb, var(--stage) 62%, #fff)), var(--stage) 92%) }
   html .reel .em-fix em { color: var(--reel-em); background: none; padding: 0; margin: 0; text-decoration: none }
   html[data-look="loud"] .reel .em-fix em { color: var(--on-accent); background: linear-gradient(var(--accent) 0 0) no-repeat 0 48.8% / 100% 67%; padding: 0 .1em; margin: 0 -.02em }
 
@@ -160,7 +161,9 @@ const page = {
   .poster.light { background: color-mix(in srgb, var(--paper) 93%, var(--ink)) } .poster.light .side li::before { background: var(--accent-ink) }
   @media print, (min-width: 900px) { .poster { grid-template-columns: 21em minmax(0, 1fr) } .shots.many { grid-template-columns: 1fr 1fr } }
 
+  #three .see p::before { content: ""; position: absolute; top: 3.3cqw; right: 3.3cqw; width: 2.7cqw; height: 2.7cqw; border-radius: 50%; background: #ff4a3d }   /* it's a camera, recording */
   @media screen and (max-width: 820px) {
+    .lines li { grid-template-columns: 1fr; row-gap: .35em } .lines { gap: 1.25em }
     .beats li { grid-template-columns: 1.3em minmax(0, 1fr) } .beats p { grid-column: 2; margin-top: 8px }
     .ending .wrap { grid-template-columns: minmax(0, 1fr) }
     .snap { display: none } .poster { min-height: 0; padding-block: 70px; gap: 46px } .poster h2 { font-size: calc(var(--grow) * 4.4em) }
@@ -307,7 +310,7 @@ const page = {
 
   const snap = text => { const s = make('p', 'snap'); s.innerHTML = camera; s.append(make('span', '', text)); return s }
   if (at('#film')) {
-    ;['Hold the phone upright, like you’re texting.', 'Wipe the lens with your shirt.', 'Face a window.', 'Hold still for a second at both ends.', ...list(on.rules)].forEach(r => at('#film .side ul').append(make('li', '', dot(r))))
+    ;['Hold the phone upright, like you’re texting.', 'Wipe the lens with your shirt.', on.outside ? 'Keep the sun behind the phone.' : 'Face a window.', 'Hold still for a second at both ends.', ...list(on.rules)].forEach(r => at('#film .side ul').append(make('li', '', dot(r))))
     at('#film .snap').replaceWith(snap('Take a photo of this screen'))
     at('.shots').classList.toggle('many', film.length > 4)
     film.forEach(f => { const p = make('p', '', f.how ? dot(f.how) + ' ' : ''); if (f.secs) p.append(make('b', '', f.secs + ' seconds')); at('.shots').append(make('li', '', make('h3', '', dot(f.shot)), p)) })

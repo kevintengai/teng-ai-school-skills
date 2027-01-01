@@ -20,7 +20,7 @@ One real person beats "everyone." Busy parents near me. If they serve one town, 
 The most important question here, because it becomes the video. Get the real answer, with the reason behind it. If they did this on paper already and have three first lines, ask for those too. If they're stuck, offer three guesses from their line of work and let them pick or correct you.
 
 **4. "What can I see? What could you film with your phone this week?"**
-My hands and a mirror. A cake getting frosted. A room before and after. The answer should be something a stranger understands with the sound off. Check that they really have it. "These two mirrors are the same age" only works if they own both mirrors.
+My hands and a mirror. A cake getting frosted. A room before and after. The answer should be something a stranger understands with the sound off. Check that they really have it. "These two mirrors are the same age" only works if they own both mirrors. If it's a customer's dog, car or kitchen, the customer says yes first.
 
 **5. "When somebody wants to know more, what should they get?"**
 A price list, a checklist, a booking page, a size guide. It has to exist before anything gets posted. If they have a link, save it. If they don't, say you'll write it together after the scripts, and keep going. See "If the thing isn't ready" below.

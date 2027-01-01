@@ -14,7 +14,7 @@ If they already wrote three, use those, and only fix what breaks a rule below. E
 
 - Under ten words. Under six is better.
 - All three have to lead into the same middle. If one needs its own explanation, change the opening.
-- If it's local, say the town once. Put it in all three openings or in none of them, so it isn't the thing that changed. If it sounds strange in the question, start the middle with it. "Hamilton, if yours has these, it's the spray."
+- If it's local, say the town once. Put it in all three openings or in none of them, so it isn't the thing that changed. If it sounds strange in the question, start the middle with it, "Hamilton, if yours has these, it's the spray," or put it in the ending.
 - It makes sense to a stranger with no sound and no caption.
 - It has to be true, and they have to be able to film it. No fake emergencies, no "you won't believe."
 - Never start with hello, your name, "today I want to talk about" or "did you know."
@@ -29,6 +29,8 @@ Say "can" and "might" when it isn't always true.
 
 "Type CLEAN and I'll send you my price list." One sentence. The engine draws the comment being typed and the message coming back.
 
+**If the word doesn't say what they sell, the ending has to.** CLEAN does it by itself. SNIFF doesn't, so it's "my dog walking prices," not "my price list." Otherwise a stranger thinks, a price list for what? It's a good place for the town too: "my Hamilton dog walking prices."
+
 Instagram is the only one that sends the message by itself. For TikTok and YouTube, the engine makes a second ending with the words you put in `link`. It has to be true for them:
 
 | Their profile there | `link` |
@@ -36,6 +38,7 @@ Instagram is the only one that sends the message by itself. For TikTok and YouTu
 | Has a link in it | `Link in my profile` |
 | TikTok won't let them add one yet | `It's on my Instagram, @theirname`, and put that name in the TikTok bio too |
 | You don't know, or they have neither | `Ask me in the comments`. It's always true, and they answer by hand |
+| They only post on Instagram | Leave it empty |
 
 TikTok lets somebody add a website link once they have 1,000 followers or a verified business account. That's from TikTok's help page, read January 1, 2027. YouTube calls them channel profile links, in YouTube Studio under Customization.
 
