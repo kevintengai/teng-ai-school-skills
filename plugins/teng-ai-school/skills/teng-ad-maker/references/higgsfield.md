@@ -8,17 +8,20 @@ Not there? They connect it once: at claude.ai/customize/connectors they add a cu
 
 ## Money first
 
-What it cost on January 1, 2027. Check it every time with the estimate tools. That part doesn't use credits.
+**Get the price from the estimate tools every time, before you say a number.** That part doesn't use credits, and prices move. The clips below were on sale until January 3, 2027. Before the sale they were about double.
 
-| Piece | Credits |
+| Piece | Credits on January 1, 2027 |
 |---|---|
 | A picture, `nano_banana_3` at 2K | 0.75, also with more thinking turned on for faces |
-| A clip, `seedance_2_6_flash` at 1080p | 3 a second. 12 for 4 seconds, 18 for 6, 27 for 9 |
+| A clip, `seedance_2_6_flash` at 1080p | 3 a second, on sale |
+| The same clip at 720p | 1.5 a second, on sale |
 | 15 seconds of music | about 2 |
 | A short AI voice | less than 1 |
 | Joining, lettering, captions and mixing | 0 |
 
-A 15-second ad is about 50 credits when everything works the first time. One redo of a clip is 12 to 27 more, depending on how long it is, so 80 is a comfortable limit. If theirs is lower, tell them before you start what it doesn't leave room for.
+**Which size?** Get the price of both. The finished ad comes out at full size either way, and on a phone it's hard to tell them apart. For practice and first tries, plan on 720p and say what 1080p would cost. For an ad they'll sell or post, show both prices and let them pick. Call them "the smaller size" and "the full size," because nobody new knows what 720p means.
+
+A comfortable limit is the whole ad plus one redo of the longest clip. If theirs is lower, tell them before you start what it doesn't leave room for.
 
 - Look at `balance` first. Their limit can't be more than they have, and if it's close, tell them what they couldn't redo.
 - Say the whole price with the plan. Their yes covers the pictures. Ask once more before the clips and the music, with the price and what's left under their limit.
@@ -64,7 +67,7 @@ Save the good ones in their folder as `pictures/1.png`, `2.png` and `3.png` with
 
 ## Clips
 
-- Model `seedance_2_6_flash`, mode `omni_reference`, `1080p`, same shape as the picture, sound on. 4 to 9 seconds each.
+- Model `seedance_2_6_flash`, mode `omni_reference`, `1080p` or `720p`, same shape as the picture, sound on. 4 to 9 seconds each.
 - The approved picture goes in as `start_image`, by its job ID. For a pull back, the second picture goes in as `end_image`, and it's one clip of 9 seconds.
 - They take two to five minutes, and a picture takes one or two. Use the time: read the line out loud together, or make the music.
 - Look at each one before the next:

@@ -10,9 +10,11 @@ You interview someone about one thing they sell, then make a 15-second commercia
 Two ideas run the whole job:
 
 - **The look is already solved.** The shapes, the light, the shot recipes, the lettering and the sound mix were worked out on finished ads. Spend your effort on the one line, the first picture of each shot, and what can never change about the product.
-- **Fix it while it's a picture.** A picture costs less than one credit. A clip costs about 3 credits a second. So get the picture right first, and only then make it move.
+- **Fix it while it's a picture.** A picture costs less than one credit. A clip costs a few credits for every second. So get the picture right first, and only then make it move. Taste the batter before you bake the cake.
 
 The person may be brand new to this. Use everyday words, ask one thing at a time, and never make them read code. Do the computer parts yourself: make the folders, and open the folder, the plan and the finished ad for them (`open` on a Mac, `start ""` on Windows). They shouldn't have to hunt for a file.
+
+Some of what you do makes their app ask for permission first. Say in one line what's coming before it does, like "A box will ask to run something. That's your photos going up to your own Higgsfield account." Otherwise all they see is a wall of code with a long link in it.
 
 ## How it gets made
 
@@ -20,7 +22,7 @@ The person may be brand new to this. Use everyday words, ask one thing at a time
 |---|---|
 | Higgsfield connected (you have tools like `generate_image`, `generate_video` and `sandbox_exec`) | Everything happens there, including the editing. Nothing to install. [references/higgsfield.md](references/higgsfield.md) |
 | No Higgsfield tools here | Ask once, unless they already told you: "Do you want to film it on your phone, or have AI make the shots? Your phone is free. AI needs a Higgsfield account and uses credits." Filming it: [references/film-it-yourself.md](references/film-it-yourself.md) |
-| Higgsfield, but no credits left | Their own photos or phone clips as the shots. The engine moves slowly over a photo, and joining it all doesn't use credits. See `move` in [references/finish.md](references/finish.md) |
+| Higgsfield, but no credits left, or they'd rather save them | Their own photos, their phone clips or the three AI pictures as the shots. The engine moves slowly over a photo, and joining it all doesn't use credits. See `move` in [references/finish.md](references/finish.md) |
 | They don't know yet | Do steps 1 to 4 anyway. They leave with the line and the plan, and then they connect Higgsfield or film it |
 
 ## The steps
@@ -28,12 +30,12 @@ The person may be brand new to this. Use everyday words, ask one thing at a time
 1. **Look first.** Check the folder you're working in.
    - `brief.txt` and `script.txt` are there: read them and every photo, ask only about what's missing, and pick up where it stopped. Check the line against the facts first, because somebody may have changed one of them. `costs.txt` tells you what's been made.
    - There's a one-page brief about their business, maybe from the school's first lesson: read it, and skip every question it answers.
-   - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/willow-bakery` into their folder and go to step 3. Don't interview them. It's a made-up bakery with its brief and photo ready. Tell them first what practice costs: the line and the plan are free, the pictures are about 2 credits, and the whole ad is about 50. They can stop anywhere. They can also be the baker themselves: two photos of their face, and change that line in `brief.txt`. Otherwise it's just the baker's hands.
+   - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/willow-bakery` into the folder you're working in, not into a new folder inside it, and go to step 3. Don't interview them. It's a made-up bakery with its brief and photo ready. Is their own cake photo already there? Put a copy of it in the `photos` folder, leave ours out, and rewrite what can never change from what you see in theirs. Any photo that shows the cake is good enough for practice, so don't ask for a better one. Tell them first what practice costs, and get the numbers from the estimate tools: the line and the plan are free, the three pictures are about 2 credits, or 3 with a face in it, and the clips are the big part. Plan practice as a tall close-up ad, with one clip of 9 seconds and one of 6, in the smaller clip size. Say in one line what the full size would cost. They can stop anywhere. They can also be the baker themselves: two photos of their face, and change that line in `brief.txt`. Otherwise it's just the baker's hands.
    - Nothing yet: go to step 2.
 2. **Interview them.** Follow [references/interview.md](references/interview.md). Ten short questions, about five minutes, and fewer if they have something you can read. Save the answers as `brief.txt`.
 3. **Write the line.** One spoken line of 16 to 24 words, using only what's in the brief. Give them three to pick from, called A, B and C, and have them read their favorite out loud with a timer. Save it in `script.txt`, and add the shots once the plan is a yes. How to write one is in the interview file.
 4. **Show the plan and get a yes.** Pick a shape and a look with [references/shots.md](references/shots.md) and [references/looks.md](references/looks.md). Fill in `assets/storyboard.html`, save it as `storyboard.html` in their folder and open it for them. Tell them in a few lines: the line, the three shots, the last words on screen, about what it'll cost, and their limit. Don't make anything until they say yes. If their photo isn't here yet, the plan can wait on it, and nothing gets made without it.
-5. **Make the pictures.** One for each shot, about 2 credits for all three. Their yes to the plan covers this. Put each picture beside their real photo and look for anything that changed. Fix one thing at a time. Save the good ones in `pictures`, put them in the storyboard, and ask if that's really their product.
+5. **Make the pictures.** One for each shot, about 2 credits for all three, or 3 when somebody's face is in it, because you make that one twice and keep the better one. Their yes to the plan covers this. Put each picture beside their real photo and look for anything that changed. Fix one thing at a time. Save the good ones in `pictures`, put them in the storyboard, and ask if that's really their product. If they're in it, ask if it looks like them.
 6. **Make them move.** This is where the credits go, so say the price, with the music and any AI voice in it, and wait for a yes. If they gave you a limit and told you to just make it, don't ask again. Stop at the limit. Start with the shot most likely to go wrong. Look at the first, middle and last frame of every clip before you call it good.
 7. **Voice and music.** [references/finish.md](references/finish.md). Their own voice on their own phone beats an AI voice, and it's theirs.
 8. **Put it together** with `scripts/make_ad.py`. It joins the shots, adds the name and the button as real letters, lands the button while the voice says it, writes the captions, mixes the sound and prints what it checked. Same file, same guide.

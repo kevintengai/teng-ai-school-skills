@@ -73,7 +73,7 @@ It answers with its own instructions. If the address doesn't work, upload `scrip
 | `side` | `right` puts the words on the right, on a wide ad |
 | In a shot: `start`, `seconds` | Which part of the clip to use |
 | In a shot: `focus` | 0 to 1. Where to look when a wide clip gets cut for a tall ad. 0.8 is toward the right |
-| In a shot: `move` | A shot can be a photo too. `closer`, `back`, `left`, `right` or `still` moves slowly over it |
+| In a shot: `move` | A shot can be a photo too. `closer`, `back`, `left`, `right` or `still` moves slowly over it. No clips at all? See "Only photos" below |
 | In a shot: `sound` | Louder or quieter in steps, like `4` or `-6`. `"off"` mutes it |
 | `script` | The exact words of the voice. It spells the captions, and it finds the moment the button gets said |
 | `voice_cut` | `[12.1, 21.6]` uses only that part of the recording |
@@ -93,9 +93,17 @@ It answers with its own instructions. If the address doesn't work, upload `scrip
 cd ~/ad && python3 make_ad.py build ad.json
 ```
 
-Ask for `/home/user/ad/check.jpg` in `image_paths`. It prints lines that start with OK or LOOK. Fix every LOOK, or know why it's fine. It can't see, so you have to: do the words sit on a face or on the product? Can you read every digit of the phone number? Take one big frame and look at that too: `ffmpeg -v error -y -ss 13 -i ad.mp4 -frames:v 1 -vf scale=720:-2 big.jpg`. In the check picture, the red areas on the phone are where the app puts its own buttons.
+Ask for `/home/user/ad/check.jpg` in `image_paths`. It prints lines that start with OK or LOOK. Fix every LOOK, or know why it's fine. It can't see, so you have to: do the name and the button sit on a face or on the product? A caption that crosses it for a second is fine. Can you read every digit of the phone number? Take one big frame and look at that too: `ffmpeg -v error -y -ss 13 -i ad.mp4 -frames:v 1 -vf scale=720:-2 big.jpg`. In the check picture, the red areas on the phone are where the app puts its own buttons.
 
 Changing the words, the button, the music or the cuts doesn't use credits. So try things.
+
+**Only photos?** Nothing in them moves by itself, so the first seconds have to work harder. Start on a tight crop of the best part for about a second and a half, cut to the whole picture, and bring in the next one by second 3. This makes the crop, and `ad.json` takes its name like any other file:
+
+```
+ffmpeg -v error -y -i picture1.png -vf "crop=iw*0.6:ih*0.6" close.png
+```
+
+Photos don't have any sound, so don't promise a spatula or a sizzle. And tell them what it is: photos with a slow move, not video.
 
 **4. Bring it home.** The ad is on Higgsfield's computer until you do this, and that computer gets cleared after a day.
 

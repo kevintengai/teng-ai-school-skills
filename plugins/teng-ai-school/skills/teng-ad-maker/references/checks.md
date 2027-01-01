@@ -27,7 +27,7 @@ Fix every line that starts with LOOK. Then look at `check.jpg` and go through th
 
 1. **The mute test.** With no sound, can you tell what's for sale and what to do?
 2. **The one-second test.** Would the first frame make you stop?
-3. **The phone test.** In the last picture, is anything important under the red? Do the words sit on a face or on the product?
+3. **The phone test.** In the last picture, is anything important under the red? Do the name and the button sit on a face or on the product? A caption that crosses it for a second is fine.
 4. **The truth test.** Read every word, on screen and out loud, against `brief.txt`.
 5. **The name test.** Spelled right, in the captions too. Read the phone number out loud, digit by digit.
 6. Ask them to watch it on their phone, once on mute and once with sound.

@@ -53,7 +53,7 @@ Then suggest two to four words for the button: "Check availability." "Text to bo
 Theirs is better, and a phone is enough. An AI voice needs Higgsfield, so don't offer it to somebody who's filming on their phone.
 
 **10. "What's the most you want to spend making this one?"**
-Tell them it's about 50 credits when everything works the first time, and a redo of one clip is 12 to 27, so 80 is comfortable. Write their number down and stop there. Skip this one if they're filming it themselves.
+Look up today's prices first. Tell them what the whole ad costs when everything works the first time, and what one redo of the longest clip costs. Both of those added together is a comfortable limit. Write their number down and stop there. Skip this one if they're filming it themselves.
 
 **In a hurry?** Ask 1, 3, 5 and 8, suggest the rest, and show the plan. Those four are the ones you can't guess.
 
