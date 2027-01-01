@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<script>
+/* Fill this in. Nothing below it needs to change. */
+const AD = {
+  name: "[[business name]]",
+  button: "[[button words]]",
+  under: "",                 // small line under the button, like a phone number. Or leave it empty
+  color: "",                 // their color for the button, like "#1E7A46". Empty uses the look's own
+  look: "morning",           // morning, oldschool, night or studio
+  shape: "tall",             // tall, wide or feed
+  line: "[[the line people hear]]",
+  who: "[[who's watching, and what's going on in their life]]",
+  shots: [                   // picture stays empty until it's made, then it's the file name, like "pictures/1.png"
+    { seconds: 5, title: "[[the best detail]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" },
+    { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" },
+    { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" }
+  ],
+  voice: "[[whose voice]]",
+  music: "[[the music in a few words]]",
+  cost: "[[about how many credits, and their limit. Leave it empty if they're filming it, or if a client will see this page]]",
+  concept: false             // true when the business hasn't said yes yet
+};
+</script>
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--ink:#14161a;--soft:#6b7178;--paper:#f4f2ee;--b:#FFC341;--bi:#14161a}
+body{font:400 17px/1.5 Geist,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+header{background:#111316;color:#fff;padding:clamp(36px,6vw,84px) clamp(22px,6vw,96px) clamp(120px,16vw,210px)}
+header small{display:block;font-size:15px;font-weight:500;opacity:.62;margin-bottom:clamp(18px,3vw,34px)}
+h1{font-weight:600;font-size:clamp(31px,5.2vw,74px);line-height:1.06;letter-spacing:-.042em;max-width:21ch;text-wrap:balance}
+header p{margin-top:clamp(18px,2.4vw,30px);font-size:clamp(17px,1.5vw,21px);opacity:.72;max-width:46ch}
+main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,34px);max-width:1180px}
+.wide .shots{grid-template-columns:1fr;max-width:860px}
+.frame{position:relative;border-radius:22px;overflow:hidden;background:#24272d;aspect-ratio:9/16;box-shadow:0 26px 60px -22px rgba(10,12,16,.55);color:#fff;container-type:inline-size}
+.feed .frame{aspect-ratio:4/5}.wide .frame{aspect-ratio:16/9}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame.empty{background:linear-gradient(165deg,#3a3f48,#1d2025)}
+.frame.empty b{position:absolute;left:9%;right:9%;bottom:9%;font-size:10.5cqw;line-height:1.1;letter-spacing:-.035em;font-weight:600}
+.wide .frame.empty b{font-size:5cqw}
+.sec{position:absolute;z-index:3;top:14px;right:14px;background:rgba(10,12,16,.6);backdrop-filter:blur(8px);border-radius:40px;padding:5px 13px;font-size:14px;font-weight:600}
+.end{position:absolute;left:7%;top:16%;right:7%;z-index:2;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.wide .end{top:28%;right:50%}
+.end strong{display:block;font-weight:400;font-size:17cqw;line-height:.95}
+.wide .end strong{font-size:8.5cqw}
+.end span{display:inline-block;margin-top:5cqw;background:var(--b);color:var(--bi);border-radius:60px;padding:2.6cqw 5.4cqw;font:600 5.2cqw/1.1 Geist,"Segoe UI",sans-serif;letter-spacing:-.03em;text-shadow:none}
+.end em{display:block;font:500 4.3cqw/1.3 Geist,"Segoe UI",sans-serif;margin-top:3cqw}
+.wide .end em{font-size:2.2cqw;margin-top:1.5cqw}
+.wide .end span{font-size:2.7cqw;padding:1.3cqw 2.7cqw;margin-top:2.6cqw}
+.dim::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 62%)}
+.morning strong{font-family:"Instrument Serif",Georgia,serif;letter-spacing:-.03em}
+.oldschool strong{font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:#FFF6E6;line-height:1.05}
+.night strong{font-weight:800;letter-spacing:-.055em}.studio strong{font-weight:600;letter-spacing:-.045em}
+.note{padding:18px 4px 0}
+.note h2{font-size:20px;letter-spacing:-.02em;line-height:1.25;font-weight:600}
+.note p{color:var(--soft);margin-top:6px;font-size:16px}
+.note p i{font-style:normal;color:var(--ink);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:20px 54px;margin-top:clamp(40px,6vw,72px);padding-top:28px;border-top:1px solid #d9d5cd;max-width:1180px}
+.facts div{max-width:34ch}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:2px 0 0;font-weight:500}
+.concept{position:fixed;right:18px;bottom:16px;background:#111316;color:#fff;border-radius:30px;padding:6px 15px;font-size:14px}
+@media (max-width:720px){.shots{grid-template-columns:1fr;max-width:420px;gap:38px}.frame{max-width:330px}.wide .frame{max-width:none}}
+@media print{body{background:#fff;font-size:12px}header{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding-bottom:150px}.frame{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}}
+</style>
+</head>
+<body>
+<header><small id="top"></small><h1 id="line"></h1><p id="who"></p></header>
+<main id="main"><div class="shots" id="shots"></div><dl class="facts" id="facts"></dl></main>
+<script>
+const nice = t => t.replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’");
+const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = nice(text); return e; };
+const total = AD.shots.reduce((a, s) => a + s.seconds, 0), base = { morning: "#FFC341", oldschool: "#D9382B", night: "#7CC4F2", studio: "#FFFFFF" };
+const color = AD.color || base[AD.look] || base.morning, [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+document.documentElement.style.setProperty("--b", color);
+document.documentElement.style.setProperty("--bi", (r * 299 + g * 587 + b * 114) / 1000 > 130 ? "#14161a" : "#fff");
+document.title = AD.name + " · " + total + "-second ad";
+$("top").textContent = AD.name + "  ·  " + total + " seconds"; $("line").textContent = "“" + nice(AD.line) + "”"; $("who").textContent = nice(AD.who); $("main").className = AD.shape;
+AD.shots.forEach((s, i) => {
+  const box = el("section"), f = el("div", "frame " + AD.look), last = i === AD.shots.length - 1;
+  if (s.picture) { const im = el("img"); im.src = s.picture; im.alt = s.see; f.append(im); if (last) f.classList.add("dim"); }
+  else { f.classList.add("empty"); f.append(el("b", "", s.title)); }
+  f.append(el("span", "sec", s.seconds + " sec"));
+  if (last) { const e = el("div", "end"); e.append(el("strong", "", AD.name), el("span", "", AD.button)); if (AD.under) e.append(el("em", "", AD.under)); f.append(e); }
+  const n = el("div", "note"); n.append(el("h2", "", (i + 1) + ". " + s.title), el("p", "", s.see));
+  if (s.hear) { const p = el("p"); p.append(el("i", "", "We hear "), s.hear); n.append(p); }
+  box.append(f, n); $("shots").append(box);
+});
+[["Voice", AD.voice], ["Music", AD.music], ["Cost to make", AD.cost]].forEach(([k, v]) => { if (v) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); $("facts").append(d); } });
+if (AD.concept) document.body.append(el("div", "concept", "Concept"));
+</script>
+</body>
+</html>

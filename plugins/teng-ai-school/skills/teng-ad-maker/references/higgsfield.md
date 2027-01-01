@@ -1,0 +1,87 @@
+# Making it in Higgsfield
+
+## Is it connected?
+
+Look for tools such as `generate_image`, `generate_video`, `estimate_video_cost`, `media_upload` and `sandbox_exec`. Their names may have something in front. Read each tool's own instructions before the first time you use it, because models and settings change, and what the tool says beats what's written here.
+
+Not there? They connect it once: at claude.ai/customize/connectors they add a custom connector named Higgsfield with the address `https://mcp.higgsfield.ai/mcp`, then sign in to their own Higgsfield account. After that they start a new chat, so you can see it. Making pictures and clips uses their own credits.
+
+## Money first
+
+What it cost on January 1, 2027. Check it every time with the estimate tools. That part doesn't use credits.
+
+| Piece | Credits |
+|---|---|
+| A picture, `nano_banana_3` at 2K | 0.75, also with more thinking turned on for faces |
+| A clip, `seedance_2_6_flash` at 1080p | 3 a second. 12 for 4 seconds, 18 for 6, 27 for 9 |
+| 15 seconds of music | about 2 |
+| A short AI voice | less than 1 |
+| Joining, lettering, captions and mixing | 0 |
+
+A 15-second ad is about 50 credits when everything works the first time. One redo of a clip is 12 to 27 more, depending on how long it is, so 80 is a comfortable limit. If theirs is lower, tell them before you start what it doesn't leave room for.
+
+- Look at `balance` first. Their limit can't be more than they have, and if it's close, tell them what they couldn't redo.
+- Say the whole price with the plan. Their yes covers the pictures. Ask once more before the clips and the music, with the price and what's left under their limit.
+- A yes covers what you described. A redo is a new question, unless they told you to keep going up to their limit.
+- Want to say it in dollars? A credit is somewhere around 5 to 7 cents, depending on their plan. Say "about."
+- If they run low, say what's left and what you can still do. Don't push them to buy more.
+
+Keep `costs.txt` going from the first picture:
+
+```
+LIMIT: 80 credits
+
+WHAT                       CREDITS   KEPT?
+Picture 1, the frosting    0.75      yes
+Picture 2, the hands       0.75      no, six fingers
+Picture 2 again            0.75      yes
+Clip 1, 5 seconds          15        yes
+
+TOTAL SO FAR: 17.25 credits
+```
+
+## Send their photo or their voice up
+
+1. Call `media_upload` with the file's name. It gives you an address and a ready-made `curl` line.
+2. Run that line from their folder. Windows and Mac both have `curl`. It should answer 200.
+3. Call `media_confirm`. Now you have a media ID for the picture tools and a link for the edit.
+
+Tell them once that the photo goes up to their own Higgsfield account. If it won't go, `media_upload_widget` lets them pick the file themselves.
+
+## Pictures
+
+- Model `nano_banana_3`, resolution `2k`, and `9:16` for a tall ad, `16:9` for a wide one.
+- The product photo goes in as a reference (`image_references`), in every picture. Faces: two photos of the person first, then the scene, with more thinking turned on.
+- Make picture 1, check it, then use its light words for the others.
+- Put them beside the real photo on Higgsfield's computer and look:
+
+```
+cd ~/ad && python3 make_ad.py compare [link to their photo] [link to picture 1] [link to picture 2]
+```
+Ask for `/home/user/ad/compare.jpg` in `image_paths`, so you can see it. How to put `make_ad.py` there is in [finish.md](finish.md). Use what you see, not what you hoped for.
+
+Save the good ones in their folder as `pictures/1.png`, `2.png` and `3.png` with `curl -L -o`, and put those names in the storyboard. Now it's a real storyboard. Show it to them and ask one thing: "Is that your cake?"
+
+## Clips
+
+- Model `seedance_2_6_flash`, mode `omni_reference`, `1080p`, same shape as the picture, sound on. 4 to 9 seconds each.
+- The approved picture goes in as `start_image`, by its job ID. For a pull back, the second picture goes in as `end_image`, and it's one clip of 9 seconds.
+- They take two to five minutes, and a picture takes one or two. Use the time: read the line out loud together, or make the music.
+- Look at each one before the next:
+
+```
+cd ~/ad && python3 make_ad.py sheet [link to clip 1]
+```
+Ask for `/home/user/ad/sheet.jpg` in `image_paths`. First, middle, last: same product, same hands, same face, nothing melting, no writing that wasn't there before.
+
+If a clip is almost right, use the good part. Four good seconds out of six is a shot. Only pay again when there's no good part, and change one thing in the prompt.
+
+## When something goes wrong
+
+| What happened | What to do |
+|---|---|
+| A model in this file is gone | Use the tool that lists models. You want one that starts from a picture, makes 1080p and isn't the most expensive. Check its price first |
+| A picture or clip gets refused | Usually a real brand, a famous person or a child. Change that part, and tell them why |
+| It's been more than ten minutes | Check the job again before you send another one, or they pay twice |
+| The product keeps changing | Smaller camera move. Name the three details that change. Go back to the real photo as the reference |
+| Extra writing shows up | "No signs, no labels, no words, no letters" at the end, and a simpler background |
