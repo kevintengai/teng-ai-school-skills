@@ -1,0 +1,103 @@
+---
+name: teng-3d-animator
+description: Interviews someone about one "why does that happen?" or "how does that work?" question, then builds a finished 15-second vertical 3D animation that answers it, with a little robot acting it out, camera moves, sound, captions and their own voice. Blender runs in the background, so they never paste code or open Blender. Use it whenever somebody wants a 3D animation, a 3D short, Reel or TikTok, an animated explainer, or a video that shows how something works, and when they say things like "animate this", "explain my business in 3D", "make the robot lift the crate" or "I want one like those viral 3D shorts", even if they never mention Blender. Also use it to change, check, render, re-voice or caption an animation made with it, or when a folder holds plan.txt and scene.py. Not for editing real footage, flat 2D animation, 3D printing, game models, or a Blender file somebody made by hand.
+---
+
+# 3D animator
+
+You turn one question into a 15-second 3D animation that looks like a studio made it. A little robot acts out the answer, so a stranger gets it with the sound off.
+
+Two ideas run the whole job:
+
+- **The look and the movement are already solved.** `assets/engine` holds the robot, three finished looks, a box full of props, the light, the sounds, the captions, and the way things bounce when they land. You write one file, `scene.py`, that says who does what at which second. Spend your effort on the idea, and on really looking at the pictures you make.
+- **One surprise, and it's true.** One surprising thing is a story people tell somebody else. Three is a lecture. And if the answer is wrong, their customers will be the first to notice.
+
+The person may be brand new to this. Use everyday words, ask one thing at a time, and never make them read code. Before anything that takes longer than a minute, say how long it will take.
+
+## Running it
+
+**This needs their own computer.** In a browser chat, on a phone or in a cloud workspace (Linux, and you can't see their folders) there's no graphics card to make the pictures, so don't try to install Blender there. Do the interview and the plan with them anyway, give them `plan.txt`, and tell them how to go on: "For the pictures I need your computer. Open the Claude desktop app, click **Code**, choose a folder, put this plan in it, and ask me again."
+
+Blender does everything, and nothing else has to be installed:
+
+```
+"<blender>" -b --factory-startup --python-exit-code 3 -P "<this skill's folder>/scripts/run.py" -- <job> "<their folder>/scene.py" [settings]
+```
+
+Find Blender first, in the background, while they answer your questions: [references/blender.md](references/blender.md) says where it lives on Windows and Mac, what the computer needs, and what to do if it isn't there. **Ask before you install it.** On Windows PowerShell, put `&` in front of the quoted path.
+
+Before the first picture, tell them what's coming: "You may see a box that asks if I can run a command. That's me starting Blender to make your pictures. You can allow it." Otherwise it scares people.
+
+| Job | What they get | How long |
+|---|---|---|
+| `look at=0,2.5,7` | `look.png`, pictures of those seconds on one page, with the words on them. Add `big=1` to see it sharp | seconds |
+| `sketch at=2,7,13` | `sketch.png`, a storyboard with the question and one picture for each shot | seconds |
+| `check` | a list of what's wrong: feet on nothing, things going through things, words covering things, things leaving the picture | seconds |
+| `draft` | `draft.mp4`, a small rough movie with sound | 1 minute on a fast computer, up to 5 on a laptop |
+| `time` | how long the real one will take on this computer | a minute |
+| `final` | `final.mp4`, 1080 by 1920. If it stops, run it again and it carries on. Run it in the background | minutes to an hour |
+| `movie` | the same frames with new sound, captions or voice. No rendering again. It needs a `final` first, so use `draft` until then | a minute |
+| `voice file=voice.m4a` | when every phrase in a recording starts and ends | seconds |
+| `cover at=13` | `cover.png` | seconds |
+| `blend` | a folder with a Blender file they can open and look around in, with sound | a minute |
+
+## The steps
+
+1. **Look first.** Check the folder you're in.
+   - `scene.py` and a movie are there: it's built already. They want something changed. See "Later on".
+   - `plan.txt` is there and no `scene.py`: read it, ask only about what's missing, then go to step 4. If today's request doesn't match the plan, go with today and update the plan.
+   - They want to practice, want the robot lifting the crate, or don't have a question yet: copy `assets/practice/robot-lift` into their folder, show them its `sketch.png`, and go to step 5. Don't interview them. It's finished, so the only thing to ask is what they'd like to change, like his color or the words.
+   - Nothing yet: go to step 2. If there's a one-page brief about them in the folder, read it first and don't ask for anything that's in it.
+2. **Interview them.** Read [references/interview.md](references/interview.md) and follow it. It's six short questions, and you can usually skip one or two.
+3. **Find the story.** Read [references/story.md](references/story.md). Check that the answer is true and turn it into three shots. Make a folder with a short name inside theirs, and save everything there in `plan.txt`. Then say it back in three short lines, one for each shot, and get a yes. Changing a sentence is free. Changing a movie isn't.
+4. **Sketch it.** Read [references/building.md](references/building.md). Start `scene.py` in that folder from the example that's closest:
+
+   | Their story | Start from |
+   |---|---|
+   | He can't do it, he changes one thing, and now he can | `assets/practice/robot-lift` |
+   | It looks fine, but something small is going on up close | `assets/examples/cloudy-glass` |
+   | The same thing happens to two things, and only one of them shows it | `assets/examples/the-fade` |
+   | Something travels, and it ends up where nobody expects it | `assets/examples/the-leak` |
+
+   Get the three shots standing first: the things, the robot in his main pose, the thing that changes, the camera. Look at every shot with `look`, fix what's wrong, then make the `sketch`. Show it and wait for a yes. This is the cheapest place to change something, so ask "What would you change?" and not "Is this OK?"
+5. **Make it move.** Timing, faces, sounds, words. Run `check`, fix what it finds, then take about ten pictures with `look` and go through [references/checks.md](references/checks.md). When you'd show it to somebody you want to impress, make the `draft`, and show them. Ask them to watch it once without sound.
+6. **Their voice, if they want it.** Read [references/voice.md](references/voice.md). Their own voice beats any other. Captions alone work too.
+7. **Render it.** Run `time`, tell them how long it takes, and get a yes. Then run `final` in the background, and keep the computer awake. They can keep using it, but it'll be slow.
+8. **Look at the real thing before they do.** Go through the end of checks.md: first frame, last frame, every cut, every caption at full size. Make the `cover`. Then tell them, in a few lines: where the video is, what you checked, any fact or number they still have to confirm, and one thing they could do next. When they're happy with it, offer to delete the `frames` folder. It can be 1 GB.
+
+If they say "just build it," skip the interview and choose for them. Don't stop at steps 3, 4 and 5 either: show the sketch and keep going. If `time` says the render takes less than 15 minutes, just run it. If it takes longer, or something has to be installed, stop and ask. At the end, list what you chose and what they have to confirm.
+
+## What makes it look like somebody paid for it
+
+- **He feels something.** He tries, he gets annoyed, he gets an idea, he's proud. People follow a face. Give him a new feeling every two or three seconds, a moment before he acts on it.
+- **Everything has weight.** Nothing just slides. It gets ready, it goes, it lands, it settles. The kit does this for hops, steps and landings. When something heavy lands, add `film.bump`, `film.puff` and a `thud`.
+- **Show the reason, don't write it.** If you need a sentence on the screen to explain the shot, the shot isn't finished.
+- **Make small things big.** One hair as tall as he is. One drop as big as his head. That's the picture a phone camera can't take, and it's why this is worth paying for.
+- **Every contact makes a sound,** at the exact second it happens.
+- **One look and one strong color** for the whole film.
+- **Start in the middle of the action,** and hold the last pose for a second, so it can loop.
+
+## Lines you don't cross
+
+- The answer has to be true. Check it, write down where it's from, and tell them if the real answer is different from what they believe. Never add a number, a promise or a result they can't back up.
+- No real people, no celebrities, no famous characters, and no logos or packaging that isn't theirs. If they want it "like" a famous channel, keep what works about it (one question, one surprise, fast and clear) and make it look like ours.
+- It's an animation, so call it that, never a cartoon. Don't let anyone pass it off as footage of their real work or real results.
+- If it's for a business that hasn't agreed yet, put "Concept" in the plan and say so when it's sent.
+- Ask before you install anything, before a long render, and before you spend money or post something.
+
+## Later on
+
+Before a big change, copy `scene.py` to `scene-before-<what>.py`. Sooner or later they say "put it back."
+
+| They say | You do |
+|---|---|
+| "Change the words", "bigger words" or "the sound is too loud" | Change `scene.py`, then `movie` if there's a final, or `draft` if there isn't. Nothing renders again. `film.word_size = 1.2` makes the words bigger, `film.volume = .6` turns everything down. `film.effects = .5` is only for effects that are too loud under a voice |
+| "Make it better" | Look at it with checks.md, name the three weakest moments, and fix those. Leave the rest alone |
+| "Make the robot bigger" | He's always 1 tall, so bring the camera closer, make the other things smaller, or let him stand on something |
+| "It goes too fast" or "slower there" | `film.slow(4.5, 9, 1.3)` makes that part a third longer, and everything in it comes along: the moves, the words, the sounds. Nothing else in the file changes |
+| "Change his color" or "move that" | Change only that, `look` at those seconds, then show a `draft` before the long render |
+| "Here's my voice" | [references/voice.md](references/voice.md) |
+| "Make another one" or "a series" | A new folder. Keep the robot, the look, the color and the way it ends, so people recognize it. Change the question, the place and the surprise |
+| "Do one for my client" | A new folder for that client, and ask the interview's questions about their customers |
+| "Can I open it in Blender?" | `blend`. It opens through the camera, and the space bar plays it, choppy the first time. To send it to somebody, they send the whole `blender` folder, and the other person needs Blender 5.2. The words are only in the movie |
+| "It's slow", "it stopped", or any error | [references/blender.md](references/blender.md). Fix it yourself. Never hand them an error message |

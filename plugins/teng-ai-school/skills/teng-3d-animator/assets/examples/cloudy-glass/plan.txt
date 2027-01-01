@@ -1,0 +1,19 @@
+QUESTION:       Why's my shower glass cloudy again two days after I cleaned it?
+ANSWER:         Tap water has minerals in it. The water dries and the minerals stay on the glass.
+THE SURPRISE:   It isn't dirt, and cleaning more often isn't the fix. Keeping it from drying is.
+WHO IT'S FOR:   Customers of a cleaning company
+CHECKED:        (read January 1, 2027)
+                Hard water has calcium and magnesium dissolved in it. US Geological Survey,
+                https://www.usgs.gov/water-science-school/science/hardness-water
+                The spots on glass are those minerals, left behind when the water evaporates. American Water,
+                https://nuance.amwater.com/ilaw/resources/hardness.pdf
+LOOK:           studio        COLOR: #F0876B          ROBOT: blue
+
+WORDS ON TOP:   Why's your shower glass
+                cloudy again?
+
+SHOT 1  (0 to 4.7)      We see:   He rides a squeegee down the cloudy glass. Perfectly clear. Day 2, day 3, and it's cloudy again.
+SHOT 2  (4.7 to 9)      We see:   One drop, as big as his head. The clock runs, the drop shrinks, a ring of white spots stays.
+                        Words:    The water dries. / The minerals stay.
+SHOT 3  (9 to 15)       We see:   Same glass, still wet. He wipes it right away. Day 2, day 3, still clear.
+                        Words:    So don't let it dry. / Still clear on day 3.

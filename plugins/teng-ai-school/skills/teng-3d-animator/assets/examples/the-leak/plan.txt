@@ -1,0 +1,18 @@
+QUESTION:       Why isn't the stain on my ceiling under the hole in my roof?
+ANSWER:         Water gets in at the hole, runs down the wood, and only drops where the wood lets it go. The hole is usually higher up.
+THE SURPRISE:   The stain shows where the water let go, not where it got in.
+WHO IT'S FOR:   Homeowners who call a roofer
+CHECKED:        (read January 1, 2027)
+                Water can follow a seam or the wood sideways before it drops, so a leak can start more than 10 feet from the stain. Boston.com,
+                https://www.boston.com/real-estate/home-improvement/2017/07/26/tips-for-locating-the-source-of-a-roof-leak/
+                This is about a sloped roof. A flat roof leaks differently, and some stains come from a pipe or damp air.
+LOOK:           toy           COLOR: #2F88F8          ROBOT: orange, in a hard hat
+
+WORDS ON TOP:   Why isn't the stain
+                under the hole?
+
+SHOT 1  (0 to 4.6)      We see:   A drip into a bucket on the left, a hole in the roof in the middle, a little rain cloud over it. One drop lands on his hat.
+SHOT 2  (4.6 to 10)     We see:   In the attic the water runs down the beam, and he follows it with his eyes until it drops.
+                        Words:    Rain gets in up here. / It runs down the wood. / Then it drops.
+SHOT 3  (10 to 15)      We see:   He patches the hole, not the stain. The drip stops.
+                        Words:    So look higher up.
