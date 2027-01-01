@@ -1,0 +1,30 @@
+NIGHT COURIER
+A practice game. One street, one letter, three doors. Everything here can be changed.
+
+THE GAME
+Name on the sign: NIGHT COURIER
+You play as: a bike courier in a yellow jacket, with a blue bag
+You pick up: a letter
+In the way: a park bench. It says "Ow! Go around!"
+The three places: three front doors, with a star, a sun and a moon over them
+The hint: there's a little moon on the letter
+
+THE PEOPLE
+1. The lady behind the moon door. Before: "Where's my letter?"   After: "My letter!"
+Don't need it: the guy behind the star. "It's midnight!" and "I was asleep!"
+               the one behind the sun. "Did I order a pizza?" and "Not mine!"
+
+THE LOOK
+Look: sketch. Pencil on paper, on purpose. Try to break it and hand it to somebody first.
+Next: night, sunny, golden or oldschool. Night Lights was made for this one.
+
+THE END
+Winning line: Delivered!
+Button: Play again
+
+WHERE PEOPLE PLAY IT: on this laptop first, then on anybody's phone
+
+IDEAS FOR LATER:
+A second street
+Three letters in a row
+Something that wanders across the road
