@@ -63,13 +63,13 @@ function pieces(lines) {
     const line = lines[i], t = line.trim();
     if (!t) { i++; continue; }
     let m;
-    if ((m = t.match(/^:::\s*([a-z]+)\s*(.*)$/i))) {
+    if ((m = t.match(/^:::\s*([a-z]+)(!?)\s*(.*)$/i))) {
       const inside = []; i++;
       while (i < lines.length && lines[i].trim() !== ':::') inside.push(lines[i++]);
       if (i >= lines.length) problems.push(`A box that starts with "${t}" never ends. Add a line with ::: after it.`);
       i++;
       const kind = m[1].toLowerCase();
-      out.push({ k: 'box', kind: LABELS[kind] ? kind : 'note', label: m[2] || LABELS[kind] || m[1], kids: pieces(inside) });
+      out.push({ k: 'box', kind: LABELS[kind] ? kind : 'note', whole: !!m[2], label: m[3] || LABELS[kind] || m[1], kids: pieces(inside) });
     } else if ((m = t.match(/^(#{1,3})\s+(.+)$/))) { out.push({ k: 'h', n: m[1].length, t: m[2] }); i++; }
     else if (t.startsWith('> ')) { const q = []; while (i < lines.length && lines[i].trim().startsWith('>')) q.push(lines[i++].trim().replace(/^>\s?/, '')); out.push({ k: 'promise', t: q.join(' ') }); }
     else if (/^(-{3,}|\*{3,})$/.test(t)) { out.push({ k: 'hr' }); i++; }
@@ -160,6 +160,7 @@ function size(p, maxW) {
   return [Math.round(w), Math.round(h)];
 }
 function build(b, width) {
+  if (b.k === 'p' && /_{4,}$/.test(b.t)) return make(`<p class="fill">${b.t.split(/_{4,}/).slice(0, -1).map(x => `<span>${inline(x.trim())}</span><i></i>`).join('')}</p>`); // "Doctor ____" turns into a real line to write on
   if (b.k === 'p') { const e = make(`<p>${inline(b.t)}</p>`); if (/:$/.test(b.t)) e.classList.add('keep'); return e; }
   if (b.k === 'h') return make(`<h${b.n === 3 ? 3 : 2} class="keep"><span>${inline(b.t)}</span></h${b.n === 3 ? 3 : 2}>`);
   if (b.k === 'promise') return make(`<p class="aside">${inline(b.t)}</p>`);
@@ -182,7 +183,7 @@ function build(b, width) {
     b.items.forEach((kids, i) => { const li = make(`<li>${b.k === 'ol' ? `<b class="num"><i>${b.from + i}</i></b>` : '<b class="dot"></b>'}<div class="say"></div></li>`); for (const k of kids) li.lastElementChild.append(build(k, width - (b.k === 'ol' ? 52 : 20))); e.append(li); });
     return e;
   }
-  const e = make(`<div class="box ${b.kind}"><div class="label"><span>${inline(b.label)}</span></div><div class="in"></div></div>`);
+  const e = make(`<div class="box ${b.kind}${b.whole ? ' whole' : ''}"><div class="label"><span>${inline(b.label)}</span></div><div class="in"></div></div>`);
   for (const k of b.kids) { const d = build(k, width - 44); if (b.kind === 'need' && k.k === 'ul') { d.className = 'ticks'; if (k.items.length > 4) d.classList.add('two'); } e.lastElementChild.append(d); }
   return e;
 }
@@ -233,7 +234,8 @@ function breakList(list, limit) {
   rest.append(...items.slice(from)); return rest;
 }
 function breakBox(box, limit) {
-  if (box.getBoundingClientRect().height < 3 * IN) return null;
+  const tall = box.getBoundingClientRect().height; if (tall < 3 * IN || (box.matches('.whole') && tall < (TH - TOP - BOTTOM) * IN)) return null; // ::: note! stays on one page, as long as it fits on one
+  if (box.matches('.whole')) { once(problems, `The "${(box.querySelector('.label') || box).textContent.trim().slice(0, 60)}" box is too tall for one page, so it split in two. Cut a few lines from it, or take out the !.`); box.classList.remove('whole'); }
   const pad = 16, inside = box.querySelector('.in'), kids = [...inside.children], i = kids.findIndex(x => x.getBoundingClientRect().bottom > limit - pad);
   if (i < 0) return null;
   const part = kids[i].matches('p') ? breakWords(kids[i], limit - pad) : kids[i].matches('ol,ul') ? breakList(kids[i], limit - pad) : null;
@@ -254,24 +256,22 @@ function shrink(f, limit) { // a picture may give up a third of its size to stay
   return f.getBoundingClientRect().bottom <= limit + .5;
 }
 let squeeze = 1;
-function flow(c) { // when only a few lines spill onto a last page, pull them back with slightly smaller pictures and gaps
-  const from = pages.length, fig = figure, seen = look.length, bad = problems.length, tries = [];
-  for (const k of [1, .9, .8]) {
-    squeeze = k; while (pages.length > from) pages.pop().el.remove(); figure = fig; look.length = seen; problems.length = bad;
-    const last = run(c), used = bottom(last.body) - last.body.getBoundingClientRect().top; tries.push(pages.length - from);
-    if (pages.length - from < 2 || used > 2.2 * IN || (k < 1 && pages.length - from < tries[0])) { squeeze = 1; return; }
-  }
-  squeeze = 1; while (pages.length > from) pages.pop().el.remove(); figure = fig; look.length = seen; problems.length = bad;
-  look.push(`Page ${run(c).n} only has a few lines on it. Add a picture to that chapter, or cut a line or two.`);
+function flow(c) { // when only a few lines spill onto a last page, or onto the page before a +++, pull them back with slightly smaller pictures and gaps
+  const from = pages.length, fig = figure, seen = look.length, bad = problems.length; let first = 0, few = [];
+  const again = k => { squeeze = k; while (pages.length > from) pages.pop().el.remove(); figure = fig; look.length = seen; problems.length = bad; few = run(c); return pages.length - from; };
+  for (const k of [1, .9, .8]) { const n = again(k); first = first || n; if (!few.length || (k < 1 && n < first)) { first = 0; break; } }
+  if (first) again(1);
+  squeeze = 1; for (const n of few) look.push(`Page ${n} only has a few lines on it. Add a picture to that chapter, or cut a line or two.`);
 }
-function run(c) {
-  let p = page(); dress(p, c);
+function run(c) { // gives back the pages that came out nearly empty
+  let p = page(), start = pages.length; dress(p, c); const few = [];
+  const done = asked => { const used = bottom(p.body) - p.body.getBoundingClientRect().top; if (p.n > start ? used <= 2.2 * IN : asked && used < 1.2 * IN) few.push(p.n); start = p.n + 1; };
   const q = c.list.map(b => build(b, textWidth())); let held = [];
   const limit = () => p.body.getBoundingClientRect().bottom;
   const turn = asked => {
     const back = []; while (p.body.children.length > 1 && p.body.lastElementChild.matches('.keep')) { back.unshift(p.body.lastElementChild); p.body.lastElementChild.remove(); }
     q.unshift(...held, ...back); held = [];
-    const gap = (limit() - bottom(p.body)) / IN; if (gap > 2.6 && !asked) look.push(`Page ${p.n} has a big empty space at the bottom (${gap.toFixed(1)} inches). Move a picture, or add a line.`);
+    const gap = (limit() - bottom(p.body)) / IN; if (asked) done(true); else if (gap > 2.6) look.push(`Page ${p.n} has a big empty space at the bottom (${gap.toFixed(1)} inches). Move a picture, or add a line.`);
     p = page(); dress(p, c);
   };
   while (q.length || held.length) {
@@ -287,7 +287,7 @@ function run(c) {
     if (b.matches('figure') && q[0] && q[0].matches('p,ol,ul') && limit() - bottom(p.body) > 1.2 * IN) { held.push(b); continue; }
     q.unshift(b); turn();
   }
-  return p;
+  done(); return few;
 }
 function opener(c) {
   if (pages.length % 2 && (LOOK === 'poster' || spare < 2)) filler(c); // chapters like to start on the right, but more than two spare pages feels like padding
@@ -336,7 +336,8 @@ async function inside() {
   chapters.forEach((c, i) => list[i].lastElementChild.textContent = c.page); if (extra) extra.lastElementChild.textContent = about;
 }
 
-function lettering() { // words inside a drawing have to be big enough to read on paper
+function lettering() { // words inside a drawing have to be big enough to read on paper, and lines thick enough to print
+  for (const d of document.querySelectorAll('.page .drawing')) { const thin = [...d.querySelectorAll('path,line,rect,circle,ellipse,polyline,polygon')].filter(x => !x.closest('defs,clipPath,mask,pattern,symbol')).map(x => { const s = getComputedStyle(x), m = x.getScreenCTM(), w = parseFloat(s.strokeWidth); return s.stroke === 'none' || s.visibility === 'hidden' || !w || !m ? 9 : w * (/non-scaling/.test(s.vectorEffect) ? 1 : Math.sqrt(Math.abs(m.a * m.d - m.b * m.c))) * .75; }); if (Math.min(9, ...thin) < .74) once(problems, `A line in the drawing on page ${pages.findIndex(x => x.el === d.closest('.page')) + 1} prints at ${Math.min(...thin).toFixed(2)} points, and Amazon needs 0.75. Make it at least ${Math.ceil(.8 / Math.max(.02, Math.min(...thin)))} times thicker.`); }
   for (const d of document.querySelectorAll('.page .drawing')) { const g = d.querySelector('svg'), box = g.viewBox.baseVal, k = Math.min(d.offsetWidth / box.width, d.offsetHeight / box.height), sizes = [...d.querySelectorAll('text')].map(x => parseFloat(getComputedStyle(x).fontSize) * k * .75); if (sizes.length && Math.min(...sizes) < 8.9) { const n = pages.findIndex(x => x.el === d.closest('.page')) + 1, want = Math.ceil(9.5 / .75 / k); once(problems, `The words in the drawing on page ${n} print at ${Math.min(...sizes).toFixed(1)} points, which is hard to read. Set font-size to ${want} or more in the drawing.`); } }
 }
 async function develop() { // photos at print size, in gray for black ink, with the sharpness checked
@@ -456,7 +457,7 @@ async function kindle() {
     if (shots.has(src)) return shots.get(src);
     const q = await picture(src); if (q.missing) { shots.set(src, null); return null; }
     const wide = Math.min(1600, q.svg ? 1600 : q.w), c = document.createElement('canvas'); c.width = wide; c.height = Math.round(wide * q.h / q.w); const x = c.getContext('2d');
-    if (q.svg) { const s = q.svg.replace(/var\(--ink\)/g, '#111111').replace(/var\(--tint\)/g, '#e6e6e6').replace(/var\(--mid\)/g, '#bdbdbd').replace(/var\(--paper\)/g, '#ffffff').replace(/var\(--accent\)/g, '#333333').replace(/<svg([^>]*)>/i, `<svg width="${c.width}" height="${c.height}"$1><style>${await lettersFor()}text{font-family:Letters,'Arial Narrow',Arial,sans-serif;font-weight:700}</style>`); const im = new Image(); await open(im, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/xmlns=/.test(s) ? s : s.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"'))); await new Promise(go => setTimeout(go, 120)); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); }
+    if (q.svg) { const s = q.svg.replace(/var\(--ink\)/g, '#111111').replace(/var\(--tint\)/g, '#e6e6e6').replace(/var\(--mid\)/g, '#bdbdbd').replace(/var\(--paper\)/g, '#ffffff').replace(/var\(--accent\)/g, '#333333').replace(/<svg([^>]*)>/i, `<svg width="${c.width}" height="${c.height}"$1><style>${await lettersFor()}text{font-variant-ligatures:none;font-family:Letters,'Arial Narrow',Arial,sans-serif;font-weight:700}</style>`); const im = new Image(); await open(im, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/xmlns=/.test(s) ? s : s.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"'))); await new Promise(go => setTimeout(go, 120)); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); }
     else { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(q.img, 0, 0, c.width, c.height); }
     const r = { name: `images/p${String(shots.size + 1).padStart(2, '0')}.jpg`, data: bytes(c.toDataURL('image/jpeg', .82)) }; shots.set(src, r); return r;
   };
@@ -481,7 +482,7 @@ async function kindle() {
   const list = parts.filter(p => p.title), id = 'urn:uuid:' + [...S.title + S.author].reduce((h, ch) => { for (let i = 0; i < 4; i++) h[i] = Math.imul(h[i] ^ ch.charCodeAt(0) + i, 16777619) >>> 0; return h; }, [1, 2, 3, 4].map(x => 2166136261 ^ x)).map(x => x.toString(16).padStart(8, '0')).join('').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*/, '$1-$2-4$3-a$4-$5');
   const nav = doc('What’s inside', `<nav epub:type="toc" id="toc"><h1>What’s inside</h1><ol>${list.map(p => `<li><a href="${p.name}">${esc(smart(p.title))}</a></li>`).join('')}</ol></nav>`);
   const ncx = `<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${id}"/></head><docTitle><text>${esc(smart(S.title))}</text></docTitle><navMap>${list.map((p, i) => `<navPoint id="n${i}" playOrder="${i + 1}"><navLabel><text>${esc(smart(p.title))}</text></navLabel><content src="${p.name}"/></navPoint>`).join('')}</navMap></ncx>`;
-  const css = 'h1,h2,h3{text-align:left;line-height:1.25}h1{margin:0 0 .6em}h2{margin:1.6em 0 .4em}.n{font-size:.6em;font-weight:normal}p{margin:0 0 .8em}.promise{margin-bottom:1.4em}.c{text-align:center}.top{margin-top:20%}.gap{margin-top:3em}li{margin-bottom:.6em}.box{border:1px solid;padding:.7em .9em .2em;margin:1.3em 0}.label{margin-bottom:.4em}.pic{margin:1.3em 0;text-align:center}.pic img{max-width:100%}.cap{font-size:.85em;margin-top:.3em}table{border-collapse:collapse;margin:1.2em 0;width:100%}th,td{border:1px solid;padding:.4em .5em;text-align:left;vertical-align:top}';
+  const css = 'h1,h2,h3{text-align:left;line-height:1.25}h1{margin:0 0 .6em}h2{margin:1.6em 0 .4em}.n{font-size:.6em;font-weight:normal}p{margin:0 0 .8em}.promise{margin-bottom:1.4em}.c,.c h1,.c h2{text-align:center}.top{margin-top:20%}.gap{margin-top:3em}li{margin-bottom:.6em}.box{border:1px solid;padding:.7em .9em .2em;margin:1.3em 0}.label{margin-bottom:.4em}.pic{margin:1.3em 0;text-align:center}.pic img{max-width:100%}.cap{font-size:.85em;margin-top:.3em}table{border-collapse:collapse;margin:1.2em 0;width:100%}th,td{border:1px solid;padding:.4em .5em;text-align:left;vertical-align:top}';
   const got = [...shots.values()].filter(Boolean);
   const opf = `<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="en"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${esc(smart(S.title))}</dc:title><dc:creator>${esc(smart(S.author))}</dc:creator><dc:language>en</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0, 19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="book.css" media-type="text/css"/>${parts.map(p => `<item id="${p.id}" href="${p.name}" media-type="application/xhtml+xml"/>`).join('')}${got.map((s, i) => `<item id="i${i}" href="${s.name}" media-type="image/jpeg"/>`).join('')}</manifest><spine toc="ncx"><itemref idref="title"/><itemref idref="nav"/>${parts.slice(1).map(p => `<itemref idref="${p.id}"/>`).join('')}</spine></package>`;
   for (const p of [...parts, { name: 'nav.xhtml', text: nav }]) { const bad = new DOMParser().parseFromString(clean(p.text), 'application/xhtml+xml').querySelector('parsererror'); if (bad) problems.push(`The Kindle page ${p.name} has a mistake in it: ${bad.textContent.slice(0, 140)}`); }
@@ -510,6 +511,9 @@ function wordsCheck() {
     if (/^chapters|^\d\d-/.test(file) || /back|about|find-it/.test(file)) for (const x of (line.replace(/^\s*\d+[.)]\s/, '').replace(PIC, '$1').replace(/https?:\S+/g, '').replace(/\b(?:chapters?|steps?|pages?|fig\.?|parts?) \d+(?:(?:,| and| or| to) \d+)*/gi, '').match(/\$?\d[\d,.]*\s?(?:%|percent|years?|hours?|dollars?|degrees|gallons?|litres?|liters?)?/gi) || [])) { const n = (x.match(/\d[\d,.]*/) || [''])[0].replace(/[,.]+$/, '').replace(/,/g, ''); if (n && !nums.has(n)) stray(file, i, x.trim().replace(/[.,]+$/, '')); }
     if (/^\d\d-|back|about/.test(file)) for (const m of line.matchAll(spoken)) if (!nums.has(String(WORD[m[1].toLowerCase()]))) stray(file, i, (line.slice(m.index).match(/^\S+(?: (?:or|to) \S+)? [A-Za-z]+/) || [m[0]])[0]);
   });
+  const typed = all.filter(([file]) => /^\d\d-|find-it|about/.test(file)).flatMap(([file, text]) => [...text.matchAll(/\bpages? (\d+)/gi)].map(m => `"${m[0]}" in ${file}`));
+  if (typed.length) look.push(`Page numbers typed by hand: ${typed.slice(0, 6).join(', ')}${typed.length > 6 ? `, and ${typed.length - 6} more` : ''}. They go wrong as soon as a chapter grows, and a Kindle has no pages. Say the chapter instead, or check every one at the end.`);
+  if (LOOK !== 'field') for (const c of chapters) for (const b of c.list) if (b.kind === 'try' && /_{4}/.test(JSON.stringify(b.kids))) look.push(`The "${b.label}" box in ${c.file} has lines to write on, and ::: try prints black. Use ::: note.`);
   for (const [file, list] of odd) { const all = [...new Set(list)]; look.push(`Numbers in ${file} that aren't in answers.txt or research.txt: ${all.slice(0, 8).join(', ')}${all.length > 8 ? `, and ${all.length - 8} more` : ''}.`); }
   if (skipped) look.push(skipped);
   if (!(read('research.txt') || '').trim()) look.push("There's no research.txt. If a mistake in this book could hurt somebody, like with kids, animals, food, health, tools, electricity or money, look those facts up first.");

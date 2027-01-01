@@ -4,7 +4,7 @@
 
 Run `check` while you're writing, and `all` at the end. Read what it says.
 
-**FIX THESE** means the book isn't ready. A missing photo, a blank somebody forgot, words that run into the barcode, a cover photo that'll print blurry, a book that's too short. `all` won't say it's ready until this list is empty.
+**FIX THESE** means the book isn't ready. A missing photo, a blank somebody forgot, words that run into the barcode, a cover photo that'll print blurry, a line too thin to print, a book that's too short. `all` won't say it's ready until this list is empty.
 
 **LOOK AT THESE** means a person has to decide. It lists:
 
@@ -13,6 +13,7 @@ Run `check` while you're writing, and `all` at the end. Read what it says.
 - **Vague steps,** like "carefully" and "as needed." Run the kitchen test on each one.
 - **Chapters with no steps,** or that don't say what goes wrong, or how to tell it worked.
 - **Big empty spaces, and pages with only a few lines on them.** Move a picture, or add a line they already said.
+- **Page numbers typed by hand.** Say the chapter instead. The page moves as soon as a chapter grows.
 - **Very short chapters.** Fine if it's all there. If it isn't, ask for one more mistake or story.
 - **No `research.txt`.** Could a mistake in this book hurt somebody? Then something has to be looked up.
 

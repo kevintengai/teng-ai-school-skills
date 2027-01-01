@@ -42,10 +42,11 @@ The number in the file name is the chapter's number, like `04-the-filter.md`, so
 | `::: need` | What to have ready. Put a list in it |
 | `::: watch` | What goes wrong |
 | `::: check` | How they know it worked |
-| `::: try` | Something to do right now, in a minute or two |
+| `::: try` | Something to do right now, in a minute or two. It can print as a black box, so lines to write on go in `::: note` |
 | `::: story` | One short true story, two or three lines. It prints "True story" on top, so give it its own name if you like, like `::: story The husband`. In a book by a made-up person, always do |
 | `::: tip` | A small extra, the kind you'd say out loud. Name it if you want, like `::: tip Pete says`. Safety goes in `::: watch`, not here |
-| `::: note` | Anything else that needs its own box |
+| `::: note` | Anything else that needs its own box, like a form to fill in with `____` lines |
+| `::: note! If somebody gets hurt` | A `!` after any kind of box keeps it on one page. Use it for first aid, forms, and anything they'll hang on the fridge. If a page gets torn out, whatever's on the back goes with it |
 | `![Caption](photos/x.jpg)` | A photo, on a line of its own. Add `"small"` after the name, like `(photos/x.jpg "small")`, to make it smaller, or `"opener"` to put it on the chapter's opening page. Drawings work there too |
 | Two photos on one line | Side by side, for before and after |
 | A table with `\|` lines | A table. Keep it to two or three columns |
@@ -107,7 +108,7 @@ If you can't fix a vague step from their answers, don't make up a number. Ask.
 
 Write these last, when you know what's in it.
 
-- **`find-it-fast.md`**, one page that sends people straight to their problem. It goes right after the contents, and it's the page they'll come back to. Start with a title, like `# What do you see?`, then a table with two columns, like "Fish gulping at the top" and "Chapter 4, right now." Six to eight rows, in the words the reader would use. Skip it if the book only works in order.
+- **`find-it-fast.md`**, one page that sends people straight to their problem. It goes right after the contents, and it's the page they'll come back to. Start with a title, like `# What do you see?`, then a table with two columns, like "Fish gulping at the top" and "Chapter 4, right now." Six to eight rows, in the words the reader would use. Say the chapter, here and everywhere else, not the page. Page numbers move when a chapter grows, and a Kindle doesn't have any. Skip it if the book only works in order.
 - **`chapters/00-start-here.md`**, the opening. One or two pages. Start with the moment the reader's stuck in, in the reader's own words from question 3. Then who you are in one line, and how to use the book.
 - **`chapters/99-….md`**, a closing page if the book needs one, like the whole year on one page, or everything to buy in one list. Make it out of what's already in the chapters.
 - **`about.md`**, about them. Short, true, in their voice, and one thing the reader can do next. A website is fine in the printed book. Write it as `[words](https://address)`.
