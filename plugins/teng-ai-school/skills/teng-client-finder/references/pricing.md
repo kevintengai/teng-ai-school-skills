@@ -22,7 +22,7 @@ Don't start with hours. AI made the building faster, and charging by the hour wo
    Often the person helping doesn't know. Don't guess and don't stop. Carry on, and give them this to send: "Quick one, and a rough guess is fine. When you get one new customer, about how much do you keep from them in a year?" You can show the sum with a made-up number if you call it made up.
 2. **Divide.** Price ÷ what they keep = new customers needed to pay for it. A $2,000 homepage for a business that keeps $400 a customer pays for itself after five.
 3. **Is that believable** within a few months for this business? If it takes two hundred customers, lower the scope or walk away.
-4. **The floor.** That's the least they'd take: hours x what they need to earn, plus costs. If they can't name it, ask how many hours the whole job will take and what an hour of their time is worth. It's private and it never goes on the quote. Don't go under it. It's only for this job. A smaller job takes fewer hours, so it gets its own floor.
+4. **The floor.** That's the least they'd take: hours x what they need to earn, plus costs. If they can't name it, ask how many hours the whole job will take and what an hour of their time is worth. It's private and it never goes on the quote. Don't go under it. It's only for this job. A smaller job takes fewer hours, so don't hold a $500 page to the floor for a $2,000 one.
 
 Do the arithmetic carefully and show it to them. Never tell an owner they *will* get those customers.
 
@@ -83,7 +83,11 @@ They open it in their browser, choose Print, and save it as a PDF. That's the on
 
 Before they send it, have them read every number out loud, look up what the hosting costs today so they can answer that question, and check if they have to charge sales tax where they are. If they do, it gets its own line. For anything large or unusual, suggest they get a proper contract looked at.
 
-**When the owner says it's too much,** write a second quote for a smaller job and save it under its own name, like `quote-[business]-one-page.html`. Keep the first one. Keep the same dates. The smaller job only gets what's in that choice, so a one-page quote has no domain, no speed check and one round of changes. If the owner asked for something that's not in it, say so under "Costs extra." Then tell them what you took out, in one line.
+**When the owner says it's too much,** write a second quote for a smaller job. Copy the first quote to its own file, like `quote-[business]-one-page.html`, and change the copy, so the first one stays the way it is. Keep the same dates. If they gave you the new price, write it now. They already decided, so don't ask for a new floor. If they didn't, suggest the one-page choice.
+
+The smaller job only gets what's in that choice. A one-page quote has no domain, no speed check and one round of changes, so take the yearly fee for the web address out of "Costs extra" too. If the owner asked for something that's not in it, say so there, like "Your own web address isn't in this price." If the page is already made, what's on it stays, like their price and hours. Keep that on the quote, and don't offer to cut it.
+
+Then tell them what you took out, in one line. If you know what an hour of their time is worth, say how many hours the new price covers, so they can check it's worth it.
 
 ## When they say yes
 
