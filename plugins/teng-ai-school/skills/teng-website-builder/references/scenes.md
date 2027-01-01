@@ -213,14 +213,14 @@ Add one class to a section:
 
 - `flip`: dark pages turn light, light pages turn dark. Use it once or twice to break up the page.
 - `flip sheet`: the same, with rounded corners that slide up over the section before it.
-- `brand-color`: the whole section in the accent color. Once at most.
+- `brand-color`: the whole section in the accent color. Save it for what counts, like the price and the ending, and never use it twice in a row. After a pattern that fills the screen with that color, use `flip` for the next section.
 - `on-photo`: white words for photos and films.
 
 The top bar changes color by itself, and that includes the moment a pattern fills the screen.
 
 ## Ending
 
-`closing`: the opening line, answered, with the same button. **Never leave it plain.** Put a photo behind it with `on-photo`, an `img` and a `shade`. The opening photo again is perfect, because it feels like coming back. No photos? Use `closing brand-color`.
+`closing`: the opening line, answered, with the same button. **Never leave it plain.** Put a photo behind it with `on-photo`, an `img` and a `shade`. The opening photo again is perfect, because it feels like coming back. No photos? Use `closing brand-color`, or `closing flip` if the section before it is already that color.
 
 ## Small movement
 

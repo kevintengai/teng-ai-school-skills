@@ -155,6 +155,8 @@ Ask one thing first: "Does the owner know you're making this?" If they asked for
 
 They won't know every answer, so ask only what the old website, the listing and the folder don't tell you. Skip the favorite customer and the font. What's left is usually the question people ask, the button, what's still true today, the look, the colors, the photos, how much it moves and anything to avoid. Ask about the look and the colors even when the old website has some, because that's what they're replacing. "I don't know" goes in **Still need**. So does an old price or phone number nobody has checked, and it stays off the page.
 
+**No website at all?** There's nothing to read, so also ask for the name, what they do, where, the prices and the hours. Number 4 below doesn't fit them. Ask "Are these today's prices, or starting prices?" instead.
+
 Build what you can from public facts, and give them these five questions to ask the owner:
 
 1. What does everybody ask you before they buy?
