@@ -17,10 +17,12 @@ const AD = {
   shape: "tall",             // tall, wide or feed
   line: "[[the line people hear]]",
   who: "[[who's watching, and what's going on in their life]]",
+  drawing: "",               // the photo of their own sketch, like "IMG_4471.jpg". Their doodles fill the boxes until the real pictures are made
   shots: [                   // picture stays empty until it's made, then it's the file name, like "pictures/1.png"
-    { seconds: 5, title: "[[the best detail]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" },
-    { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" },
-    { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", picture: "" }
+                             // box is where their sketch of this shot sits in that photo: [left, top, width, height], in percent of the whole photo. [] means no doodle
+    { seconds: 5, title: "[[the best detail]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" },
+    { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" },
+    { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" }
   ],
   voice: "[[whose voice]]",
   music: "[[the music in a few words]]",
@@ -45,6 +47,8 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 .frame.empty{background:linear-gradient(165deg,#3a3f48,#1d2025)}
 .frame.empty b{position:absolute;left:9%;right:9%;bottom:9%;font-size:10.5cqw;line-height:1.1;letter-spacing:-.035em;font-weight:600}
 .wide .frame.empty b{font-size:5cqw}
+.frame.drawn{background:#fff;color:#1b1d21}.frame.drawn img{inset:auto;height:auto;max-width:none;filter:url(#pencil)}.frame.drawn .sec{background:#14161a;color:#fff}
+.frame.drawn .end{text-shadow:none}.frame.drawn .end strong{color:#1b1d21}.frame.drawn .clear{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#fff 49%,rgba(255,255,255,0) 54%)}
 .sec{position:absolute;z-index:3;top:14px;right:14px;background:rgba(10,12,16,.6);backdrop-filter:blur(8px);border-radius:40px;padding:5px 13px;font-size:14px;font-weight:600}
 .end{position:absolute;left:7%;top:16%;right:7%;z-index:2;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .wide .end{top:28%;right:50%}
@@ -70,6 +74,9 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0" result="gray"/><feGaussianBlur in="gray" stdDeviation="16" result="soft"/><feComponentTransfer in="soft" result="turned"><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer>
+<feBlend in="turned" in2="gray" mode="color-dodge" result="flat"/><feComponentTransfer in="flat"><feFuncR type="linear" slope="3.2" intercept="-2.02"/><feFuncG type="linear" slope="3.2" intercept="-2.02"/><feFuncB type="linear" slope="3.2" intercept="-2.02"/></feComponentTransfer></filter></svg>
 <header><small id="top"></small><h1 id="line"></h1><p id="who"></p></header>
 <main id="main"><div class="shots" id="shots"></div><dl class="facts" id="facts"></dl></main>
 <script>
@@ -84,6 +91,19 @@ $("top").textContent = AD.name + "  ·  " + total + " seconds"; $("line").textCo
 AD.shots.forEach((s, i) => {
   const box = el("section"), f = el("div", "frame " + AD.look), last = i === AD.shots.length - 1;
   if (s.picture) { const im = el("img"); im.src = s.picture; im.alt = s.see; f.append(im); if (last) f.classList.add("dim"); }
+  else if (AD.drawing && (s.box || []).length === 4) {
+    /* their doodle, cut out of the photo a little inside the lines they drew. In the last box it moves down, so the name has room */
+    const im = el("img"), [a, t] = { tall: [9, 16], feed: [4, 5], wide: [16, 9] }[AD.shape] || [9, 16], down = last && AD.shape !== "wide" ? .8 : 1;
+    f.classList.add("drawn"); im.alt = s.see;
+    im.onload = () => {
+      const W = im.naturalWidth / 100, H = im.naturalHeight / 100, [x, y, w, h] = [s.box[0] + s.box[2] * .045, s.box[1] + s.box[3] * .025, s.box[2] * .91, s.box[3] * .95];
+      const k = Math.max(a / (w * W), t / (h * H)) * down;
+      im.style.width = W * 100 * k / a * 100 + "%"; im.style.left = ((a - w * W * k) / 2 - x * W * k) / a * 100 + "%"; im.style.top = ((t - h * H * k) * (down < 1 ? 1 : .5) - y * H * k) / t * 100 + "%";
+      if (down < 1) im.style.clipPath = `inset(${y}% ${100 - x - w}% ${100 - y - h}% ${x}%)`;
+    };
+    im.onerror = () => { im.remove(); f.classList.remove("drawn"); f.classList.add("empty"); f.append(el("b", "", s.title)); };
+    im.src = AD.drawing; f.append(im); if (last && AD.shape !== "wide") f.append(el("div", "clear"));
+  }
   else { f.classList.add("empty"); f.append(el("b", "", s.title)); }
   f.append(el("span", "sec", s.seconds + " sec"));
   if (last) { const e = el("div", "end"); e.append(el("strong", "", AD.name), el("span", "", AD.button)); if (AD.under) e.append(el("em", "", AD.under)); f.append(e); }

@@ -26,6 +26,8 @@ Fill it in from their plan and keep it to one screen, so they can take a photo o
 
 Elbows against your ribs, or the phone on a stack of books. Slow is better than smooth.
 
+**A night look?** Swap the daylight line for this one: "Film after dark, with one strong light close by, like a porch light or a street lamp. Turn the others off." Phones get grainy in the dark, so have them send you one test shot first.
+
 **Somebody else in the picture?** That includes a customer, their kid, their dog and their house. Get a yes in a text first. Keep faces, house numbers and license plates out unless they said yes. With an animal or a hot stove, somebody else holds the phone.
 
 ## Getting the clips to the computer
