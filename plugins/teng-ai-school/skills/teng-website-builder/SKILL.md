@@ -19,8 +19,8 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
 ## The steps
 
 1. **Look first.** Check the folder you're working in.
-   - `facts.txt`, `look.txt` and `page-plan.txt` are there: read them and every photo, ask only about what's missing, then go to step 4.
-   - `index.html` made with this skill is there: they want a change. See "Later on" below.
+   - `index.html` made with this skill is there: the page is already built, so don't build it again. They want something checked, changed or put online. See "Later on" below.
+   - `facts.txt`, `look.txt` and `page-plan.txt` are there and there's no page yet: read them and every photo, ask only about what's missing, then go to step 4.
    - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/everyday-pack` into their folder and go straight to step 4. Don't interview them. It's a made-up backpack brand with its facts, look, plan, pictures and film ready to use.
    - Nothing yet: go to step 2.
 2. **Interview them.** Read [references/interview.md](references/interview.md) and follow it. It takes about five minutes and ten questions, fewer if they have a website, a menu or a listing you can read.
@@ -71,6 +71,7 @@ Write like the owner talks: short sentences, "you" and "I" or "we", numbers inst
 |---|---|
 | "Look at it like a customer" or "make it better" | [references/checks.md](references/checks.md), the customer tests. Fix the three biggest problems and leave the rest alone. |
 | "Make it move" or "I made a film" | [references/film.md](references/film.md) |
-| "Put it online", "it's slow" or "they have their own domain" | [references/launch.md](references/launch.md) |
+| "Put it online", "get it ready to put online", "here's my link", "it's slow" or "they have their own domain" | [references/launch.md](references/launch.md) |
+| "Change my hours" or any other fact | Change it everywhere it shows up: the page, `facts.txt` and `page-plan.txt`. If the page is already online, make `publish` again and give them the steps in [references/launch.md](references/launch.md). |
 | "Change the colors, the font or the feel" | [references/looks.md](references/looks.md), then change only the brand block and `data-look`. |
 | "Do one for my client" | A new folder for that client. Offer the owner's questions from the interview file so they can ask in person. |

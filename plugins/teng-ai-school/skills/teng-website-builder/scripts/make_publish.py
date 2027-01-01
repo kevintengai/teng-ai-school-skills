@@ -26,6 +26,11 @@ def main():
             where, count = re.search(folder + r'="([^"]+)"', tag), re.search(frames + r'="(\d+)"', tag) or re.search(r'data-frames="(\d+)"', tag)
             if where and count:
                 wanted |= {f"{where[1].rstrip('/')}/{i:03d}.{kind}" for i in range(1, int(count[1]) + 1)}
+    # Once the page is online, og:image is a full web address. The photo it points to still has to be in the folder.
+    share = re.search(r'property="og:image" content="([^"]+)"', page)
+    photo = re.sub(r"^https?://[^/]+/", "", re.split(r"[?#]", share[1])[0]) if share else ""
+    if photo and (root / photo).is_file():
+        wanted.add(photo)
     out = root / "publish"
     if out.exists():
         shutil.rmtree(out)
@@ -45,7 +50,8 @@ def main():
     if missing:
         print("MISSING, so the page will look broken:", ", ".join(missing[:6]))
         sys.exit(1)
-    share = re.search(r'property="og:image" content="([^"]+)"', page)
+    if photo and not (out / photo).is_file():
+        print(f"The photo for texted links isn't in this folder: {photo}. Put it back, or point og:image at one that's here.")
     if share and not share[1].startswith("http"):
         print("After it's online, change og:image to the full web address of that photo, so links you text show the picture.")
 

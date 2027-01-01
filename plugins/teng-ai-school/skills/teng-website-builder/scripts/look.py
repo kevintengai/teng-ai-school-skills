@@ -160,7 +160,7 @@ def main():
     browser = find_browser()
     if not browser:
         sys.exit("I couldn't find Chrome, Edge, Brave or Chromium. Use your own browser tool, or ask them to look at the page.")
-    out = root / "checks"
+    out = (root.parent if root.name == "publish" else root) / "checks"  # never leave pictures in the folder that goes online
     out.mkdir(exist_ok=True)
     server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()

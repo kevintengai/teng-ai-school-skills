@@ -12,7 +12,7 @@ Before you make one, finish this sentence with them: *"By the end of the film, t
 
 1. Pick a start photo and, if you can, an end photo from the same spot: closed and open, before and after, far and close. With only one, use it as the start and describe the ending.
 2. Read the video tool's own instructions, because models and settings change. You need one that accepts a start image, and an end image if you have two. Ask for 5 to 8 seconds, 16:9, 1080p, and **no sound**.
-3. Get the price with the estimate tool. Tell them what it costs and what you'll make, and **wait for a yes**. It's their credits.
+3. Get the price with the estimate tool. Tell them what it costs and what you'll make, and **wait for a yes**. It's their credits. If there's a cheaper setting that still does the job, show both prices and suggest starting with the cheaper one. It's usually plenty for a scroll film, and they can always try the other one after.
 4. Upload the photos, make the video, wait for it to finish, and show it to them. If something changed that shouldn't have (a logo, a strap, a face), say so and offer another take with the price.
 5. Download it into `film/` with a clear name.
 

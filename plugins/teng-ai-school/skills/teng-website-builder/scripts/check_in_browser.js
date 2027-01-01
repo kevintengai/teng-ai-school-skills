@@ -9,6 +9,16 @@
   }
   for (const img of document.images) if (img.complete && !img.naturalWidth) found.push(`A picture didn't load: ${img.getAttribute('src')}`);
   for (const e of document.querySelectorAll('h1, h2, h3, .giant, .line, .button, .price')) if (seen(e) && e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).display !== 'inline') found.push(`Cut off or too wide: ${name(e)}`);
+  for (const e of document.querySelectorAll('h1, h2, h3, .giant, .line, .button')) {
+    if (!seen(e)) continue;
+    const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let text; (text = texts.nextNode());) for (const word of text.data.matchAll(/[^\s\-–—/]+/g)) {
+      const range = document.createRange();
+      range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length);
+      const rows = new Set([...range.getClientRects()].filter(box => box.width > 1).map(box => Math.round(box.top)));
+      if (rows.size > 1) found.push(`The word “${word[0]}” breaks in the middle, in ${name(e)}. Make that line smaller at this size in the brand block, like @media (max-width: 734px) { .hero-type h1 { font-size: 12vw } }`);
+    }
+  }
   for (const e of document.querySelectorAll('a.button, button, summary, .bar a, .footer a')) { const h = e.getBoundingClientRect().height; if (seen(e) && h && h < (e.closest('.footer') ? 20 : 40)) found.push(`Hard to tap (${Math.round(h)}px tall): ${name(e)}`); }
   const menu = document.querySelector('.menu');
   if (menu && seen(menu)) {
