@@ -76,15 +76,18 @@
 </section>
 
 <!-- SCENE 3. The price and the facts, then the one thing to tap. -->
-<section class="section" id="buy">
+<section class="section money brand-color sheet" id="buy">
   <div class="wrap">
-    <h2 class="price" data-rise>[[price with currency]]</h2>
+    <div data-rise>
+      <p class="price giant">[[price with currency]]</p>
+      <p class="lead">[[one line from facts.txt, or delete this]]</p>
+      <div class="actions"><a class="button" href="[[action link]]">[[Order yours]]</a></div>
+    </div>
     <dl class="facts" data-rise>
-      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
-      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
-      <div><dt>[[fact name]]</dt><dd>[[fact]]</dd></div>
+      <div><dt>[[label]]</dt><dd>[[number and unit]]</dd></div>
+      <div><dt>[[label]]</dt><dd>[[number and unit]]</dd></div>
+      <div><dt>[[label]]</dt><dd>[[number and unit]]</dd></div>
     </dl>
-    <div class="actions" data-rise><a class="button" href="[[action link]]">[[Order yours]]</a></div>
   </div>
 </section>
 

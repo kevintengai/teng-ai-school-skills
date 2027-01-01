@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+  :root { --ink: #0b0d14; --paper: #f3f4f7; --hot: #ff4a1c; --warm: #ffb31a; --cool: #c9ced8; --go: #b9f24b }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { background: var(--paper); -webkit-text-size-adjust: 100% }
+  body { color: var(--ink); font: 400 17px/1.45 "Inter Tight", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased }
+  a { color: inherit }
+  .wrap { width: min(100% - 2 * clamp(20px, 4.6vw, 76px), 1440px); margin-inline: auto }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -.045em; line-height: 1; text-wrap: balance }
+
+  /* The news: how many need help */
+  header { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(34px, 5vw, 76px) clamp(150px, 17vw, 260px); background: var(--ink); color: #fff }
+  header::before { content: ""; position: absolute; z-index: -1; left: -14vw; top: -22vw; width: 66vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #ff4a1c66, transparent) }
+  header .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4.5vw, 72px); align-items: center }
+  header b { font-weight: 600; font-size: clamp(170px, 29vw, 460px); line-height: .78; letter-spacing: -.08em; color: var(--hot) }
+  h1 { font-size: clamp(38px, 5.5vw, 92px) }
+  .hide { position: absolute; right: clamp(20px, 4.6vw, 76px); top: 26px; padding: 11px 18px; border: 0; border-radius: 99px; background: #ffffff1f; color: #fff; font: 600 15px/1 "Inter Tight", Arial, sans-serif; cursor: pointer }
+  .hide:hover { background: #ffffff38 } .hide:focus-visible { outline: 3px solid var(--go); outline-offset: 3px }
+  header p { margin-top: 20px; max-width: 24em; color: #b6bcca; font-size: clamp(18px, 1.5vw, 23px) }
+
+  /* Start here: three phones */
+  .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(18px, 2vw, 32px); margin-top: calc(-1 * clamp(104px, 11vw, 176px)); position: relative }
+  .pick { display: flex; flex-direction: column; padding: clamp(20px, 1.8vw, 30px); border-radius: 34px; background: #fff; box-shadow: 0 30px 70px -34px #0b0d1480; animation: up .8s cubic-bezier(.2, .7, .2, 1) backwards }
+  .pick:nth-child(2) { animation-delay: .1s } .pick:nth-child(3) { animation-delay: .2s }
+  @keyframes up { from { opacity: 0; transform: translateY(60px) } }
+  .phone { position: relative; width: min(100%, 268px); aspect-ratio: 390 / 800; margin: 0 auto 26px; padding: 8px; border-radius: 40px; background: #07080b; overflow: clip; box-shadow: 0 24px 46px -18px #0b0d1499 }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: 32px; background: #fff }
+  .phone .none { display: grid; place-content: center; height: 100%; padding: 20px; border-radius: 32px; background: #1a1e29; color: #8d95a6; text-align: center; font-size: 15px }
+  .phone .none strong { display: block; margin-bottom: 8px; color: #fff; font-size: 46px; line-height: 1; letter-spacing: -.05em }
+  .tag { align-self: flex-start; padding: 6px 14px; border-radius: 99px; background: var(--cool); font-weight: 600; font-size: 14px }
+  .tag.high { background: var(--hot); color: #fff } .tag.medium { background: var(--warm) } .tag.go { background: var(--go) }
+  .pick h2 { margin-top: 14px; font-size: clamp(27px, 2.3vw, 38px) }
+  .thing { margin-top: 10px; font-size: 19px; line-height: 1.35; color: #3d4453 }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 20px }
+  .links a, .links span { padding: 11px 18px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none }
+  .links a + a, .links span { background: var(--paper); color: var(--ink) }
+
+  section { padding-top: clamp(64px, 7vw, 116px) }
+  section > h2 { font-size: clamp(34px, 4vw, 64px) }
+  .rows { margin-top: 26px; border-top: 2px solid var(--ink) }
+  .row { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: clamp(14px, 2vw, 34px); align-items: center; padding: 18px 0; border-bottom: 1px solid #0b0d1420 }
+  .row .phone { width: 84px; margin: 0; padding: 3px; border-radius: 15px; box-shadow: none } .row .phone img, .row .phone .none { border-radius: 12px }
+  .row .phone .none { padding: 4px; font-size: 0 } .row .phone .none strong { margin: 0; font-size: 20px }
+  .row h3 { font-size: clamp(23px, 1.9vw, 31px) }
+  .row small { display: block; margin-top: 6px; color: #687083; font-size: 15px }
+  .row p { font-size: 18px; color: #3d4453 }
+  .row .tag { align-self: center; justify-self: start; white-space: nowrap }
+  .moving { margin-top: clamp(64px, 7vw, 116px); padding-block: clamp(50px, 5.4vw, 92px); background: var(--go) }
+  .moving h2 { font-size: clamp(34px, 4vw, 64px) }
+  .moving .rows { border-color: var(--ink) } .moving .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; border-color: #0b0d1433 }
+  .dates { display: flex; flex-wrap: wrap; gap: 8px } .dates b { padding: 10px 16px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; font-size: 16px } .dates b i { display: block; font-style: normal; font-weight: 400; font-size: 13px; opacity: .72 }
+  footer { padding-block: 60px 50px; color: #687083; font-size: 15px }
+  .dead { display: grid; place-content: center; width: 84px; aspect-ratio: 1; border-radius: 20px; background: var(--hot); color: #fff; font-weight: 600; font-size: 27px; letter-spacing: -.04em }
+
+  /* Hide names, for sharing your screen. Click a card to show only that one */
+  .hidden :is(.pick, .row):not(.show) { cursor: pointer }
+  .hidden :is(.pick, .row):not(.show) :is(h2, h3, small, .phone img, .links a + a, .links span) { filter: blur(13px); user-select: none }
+  .hidden :is(.pick, .row):not(.show) .phone img { filter: blur(9px); clip-path: inset(0 round 30px) } .hidden .row:not(.show) .phone img { clip-path: inset(0 round 12px) } .hidden :is(.pick, .row):not(.show) .links a { pointer-events: none }
+  @media (max-width: 760px) {
+    header .wrap { grid-template-columns: minmax(0, 1fr) }
+    .row, .moving .row { grid-template-columns: 64px minmax(0, 1fr); align-items: start } .moving .row { grid-template-columns: minmax(0, 1fr) }
+    .row .phone, .dead { width: 64px; grid-row: span 3 } .dead { font-size: 21px }
+    header .wrap { padding-top: 46px }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+</style>
+</head>
+<body>
+<!-- scripts/make_leads.py fills this in from clients.csv and the phones folder. No Python? Copy this file into their folder and fill it in by hand, without the pictures. -->
+<!--PAGE-->
+<script>
+  // Sharing your screen? These are real people with real shops.
+  const button = document.querySelector('.hide')
+  if (button) button.onclick = () => { button.textContent = document.body.classList.toggle('hidden') ? 'Show names' : 'Hide names'; document.querySelectorAll('.show').forEach(e => e.classList.remove('show')) }
+  addEventListener('click', e => { const card = e.target.closest('.pick, .row'); if (card && document.body.classList.contains('hidden')) card.classList.toggle('show') })
+</script>
+</body>
+</html>

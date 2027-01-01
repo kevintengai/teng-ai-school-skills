@@ -20,7 +20,7 @@ After a walk-in, the follow-ups only go out if the owner said yes to the text. N
 
 A stranger, and they picked text, DM or email? Say that walking in or calling works better, and give the one line about the rules for where that business is (at the bottom of this page). Then write what they asked for.
 
-Put the business, the link and both dates in `clients.csv`. Fill in "message sent" after they tell you they sent it.
+Put the business, the link and both dates in `clients.csv`, and make `leads.html` again (finding.md) so the dates show up on it. Fill in "message sent" after they tell you they sent it.
 
 ## The first one
 
@@ -54,7 +54,7 @@ Subject lines for email: "your website on my phone", "quick idea for [business]"
 Fit it to where it's going:
 - **Text or DM:** the three lines.
 - **Email:** the three lines, name, town, phone number and address, and "If you'd rather not hear from me, just say so."
-- **In person:** "Hi, are you [name]? I'm [your name], I'm from around here. I looked you up on my phone and had a hard time finding [the one thing], so I made you something. Can I show you? It takes a minute." Then hand over the phone and don't talk while they scroll.
+- **In person:** "Hi, are you [name]? I'm [your name], I'm from around here. I looked you up on my phone and [couldn't find or couldn't tell the one thing, in their words], so I made you something. Can I show you? It takes a minute." Then hand over the phone and don't talk while they scroll.
 - **The text after you walk in,** once they say yes to getting it: "Hi [name], it's [your name]. Here's the page I showed you: [link]"
 
 ## Following up

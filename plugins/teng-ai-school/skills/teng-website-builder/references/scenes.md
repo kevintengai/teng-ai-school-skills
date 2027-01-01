@@ -18,7 +18,7 @@ Where words sit: `at left`, `at right`, `at bottom`, `at top`, `at middle`, plus
 
 On phones the words move to the bottom by themselves. If the important part of the picture ends up behind them, add `above` to the media (`<div class="media above" ...>`): on phones the picture keeps the top of the screen and the words get the bottom. `closing` takes `right` and `above` as well.
 
-`style="--focus: 60% 40%"` on `.media` or an image picks what stays in view when a screen crops it.
+`style="--focus: 60% 40%"` on `.media` or an image picks what stays in view when a screen crops it. When two photos melt into each other, it goes on `.media` and counts for both.
 
 Everything still works with animation switched off or JavaScript blocked: scenes turn into normal sections. Keep it that way by never putting words inside a picture.
 
@@ -167,7 +167,25 @@ Nothing fits, like a lawyer or an accountant? Use `class="hero hero-type brand-c
 
 **The question, answered on the page**: `section answer`. The button says what they'll find out ("Check the fit"), and `data-answer` names the block that appears. If the first screen already gives the answer away, leave the button out and show the answer, like the place template does.
 
-**Price and facts**: `.price` and `dl.facts`.
+**The price, as big as it gets.** On their color, with the facts beside it. Use it whenever there's a price, because a small number in a gray box looks like nobody cared.
+```html
+<section class="section money brand-color sheet" id="price">
+  <div class="wrap">
+    <div data-rise>
+      <p class="lead">A visit is</p>
+      <p class="price giant">$120</p>
+      <p class="lead">What they get for that, in one line.</p>
+    </div>
+    <dl class="facts" data-rise>
+      <div><dt>Hours</dt><dd>Monday to Saturday, 8 to 6</dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+15550142">555-0142</a></dd></div>
+    </dl>
+  </div>
+</section>
+```
+Don't know what the price covers? Leave that line out. Never guess it. If the page already opens on a pattern and the price is on the color screen, don't say it twice.
+
+**Facts**: `dl.facts`, big enough to read across the room. Two to four of them, said the way people talk: "Experience, nine years" and not "Years, 9".
 
 **Big numbers**: `dl.numbers`. Only real ones. Skip it if there aren't at least two.
 
@@ -202,7 +220,7 @@ The top bar changes color by itself, and that includes the moment a pattern fill
 
 ## Ending
 
-`closing`: the opening line, answered, with the same button. Put a photo behind it with `on-photo`, an `img` and a `shade`, or leave it plain.
+`closing`: the opening line, answered, with the same button. **Never leave it plain.** Put a photo behind it with `on-photo`, an `img` and a `shade`. The opening photo again is perfect, because it feels like coming back. No photos? Use `closing brand-color`.
 
 ## Small movement
 

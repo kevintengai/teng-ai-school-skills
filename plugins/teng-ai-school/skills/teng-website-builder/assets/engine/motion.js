@@ -38,14 +38,19 @@
     const upright = innerWidth < innerHeight * 0.8;
     for (const words of giants) {
       words.style.fontSize = '';
-      const size = parseFloat(getComputedStyle(words).fontSize);
+      let size = parseFloat(getComputedStyle(words).fontSize);
       const inline = Object.assign(document.createElement('span'), { style: 'display:inline-block' });
       inline.append(...words.childNodes);
       words.append(inline);
-      const ratio = words.clientWidth / Math.max(1, inline.offsetWidth);
+      // Some fonts get wider as they get smaller, so measure again after each change.
+      for (let turn = 0; turn < 3; turn++) {
+        const ratio = words.clientWidth / Math.max(1, inline.offsetWidth);
+        if (ratio >= 1 && (turn || !upright)) break;
+        size *= Math.min(ratio, 1.6) * 0.995;
+        words.style.fontSize = `${size.toFixed(1)}px`;
+      }
       words.append(...inline.childNodes);
       inline.remove();
-      if (ratio < 1 || upright) words.style.fontSize = `${(size * Math.min(ratio, 1.6) * 0.995).toFixed(1)}px`;
     }
   }
   if (giants.length) {

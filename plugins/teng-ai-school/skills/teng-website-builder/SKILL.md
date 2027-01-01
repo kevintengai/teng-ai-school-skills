@@ -21,10 +21,10 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
 1. **Look first.** Check the folder you're working in.
    - `index.html` made with this skill is there: the page is already built, so don't build it again. They want something checked, changed or put online. See "Later on" below.
    - `facts.txt`, `look.txt` and `page-plan.txt` are there and there's no page yet: read them and every photo, ask only about what's missing, then go to step 4. If what they ask for today is different from the saved plan, go with today and update the file.
-   - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/everyday-pack` into their folder and go straight to step 4. Don't interview them. It's a made-up backpack brand with its facts, look, plan, pictures and film ready to use.
+   - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/everyday-pack` into their folder, tell them to double-click `plan.html` to see the plan, and go straight to step 4. Don't interview them or wait for a yes. It's a made-up backpack brand with its facts, look, plan, pictures and film ready to use.
    - Nothing yet: go to step 2. If they think there's a plan in there, tell them the folder's empty, and that you can make the plan together right now.
 2. **Interview them.** Read [references/interview.md](references/interview.md) and follow it. It takes about five minutes and ten questions, fewer if they have a website, a menu or a listing you can read.
-3. **Save what they said** as `facts.txt`, `look.txt` and `page-plan.txt` (formats are in the interview file). Show a short summary and the plan for the page, and get a yes before you build. Changing a sentence now is easier than changing a page. If they've already said "just build it", build it from what they gave you, leave out what you don't know, and list your choices for them to approve afterwards.
+3. **Save what they said** as `facts.txt`, `look.txt` and `page-plan.txt`, and make `plan.html`, the page they look at (both are in the interview file). Tell them to open it, show a short summary, and get a yes before you build. Changing a sentence now is easier than changing a page. If they've already said "just build it", build it from what they gave you, leave out what you don't know, and list your choices for them to approve afterwards.
 4. **Build.**
    - Copy `assets/engine/style.css` and `assets/engine/motion.js` next to `index.html`. Leave both files as they are.
    - Copy the template that fits into `index.html`:
@@ -37,13 +37,13 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
      | Themselves (coach, consultant, freelancer, creator) | `assets/templates/person.html` |
 
    - Set the look and the brand block using [references/looks.md](references/looks.md).
-   - Fill every `[[blank]]` from their files. If `page-plan.txt` and the template disagree, the plan wins. Delete sections you have no facts for. A shorter page that's all true beats a long one with filler.
+   - Fill every `[[blank]]` from their files. If `page-plan.txt` and the template disagree, the plan wins. Delete sections you have no facts for, and their links in the menu. A shorter page that's all true beats a long one with filler.
    - Swap or add scenes using [references/scenes.md](references/scenes.md). Read it before you change how anything moves.
    - Small style changes go in the `<style id="brand">` block, so the engine can be replaced later without losing them.
 5. **Add the film, if they want one.** Read [references/film.md](references/film.md). If Higgsfield is connected you can make it for them from their photos. Ask before spending their credits.
 6. **No photos?** Make the picture that shows up when somebody texts the link: `python scripts/look.py path/to/folder share`. Do it last, and again if the first screen changes.
 7. **Check it yourself before they see it.** Read [references/checks.md](references/checks.md). Run the checker, then take the two sheets of screenshots and really look at them. Fix what you find.
-8. **Show them.** Open the page if you can. Then tell them, in a few lines: how to open it, any line you wrote that they didn't say (so they can approve it), what you left off and why, what's still needed from them, and one thing they could do next.
+8. **Show them.** Open the page if you can. Then tell them, in a few lines: how to open it, any line you wrote that they didn't say (so they can approve it), what you left off and why, what's still needed from them (only what you asked for and didn't get), and one thing they could do next, like "Look at it like a customer."
 
 ## What makes these pages feel expensive
 
@@ -73,6 +73,6 @@ Write like the owner talks: short sentences, "you" and "I" or "we", numbers inst
 | "Look at it like a customer" or "make it better" | [references/checks.md](references/checks.md), the customer tests. Fix the three biggest problems and leave the rest alone. |
 | "Make it move" or "I made a film" | [references/film.md](references/film.md) |
 | "Put it online", "get it ready to put online", "here's my link", "it's slow" or "they have their own domain" | [references/launch.md](references/launch.md) |
-| "Change my hours" or any other fact | Change it everywhere it shows up: the page, `facts.txt` and `page-plan.txt`. If the page is already online, make `publish` again and give them the steps in [references/launch.md](references/launch.md). |
+| "Change my hours" or any other fact | Change it everywhere it shows up: the page, `facts.txt`, `page-plan.txt` and `plan.html`. If the page is already online, make `publish` again and give them the steps in [references/launch.md](references/launch.md). |
 | "Change the colors, the font or the feel" | [references/looks.md](references/looks.md), then change only the brand block and `data-look`. |
 | "Do one for my client" | A new folder for that client. Offer the owner's questions from the interview file so they can ask in person. |

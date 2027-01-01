@@ -25,7 +25,7 @@ One real person is more useful than "everyone aged 25 to 55."
 This is the most important question here, because the page is built around it. If they're stuck, offer two or three guesses from their line of work ("How much?", "Do you come to my area?", "Will it fit?") and let them pick or correct you.
 
 **4. "When somebody's ready, what's the one thing you want them to tap?"**
-Call, text, email, book, order or get directions. Get the exact number, address or link. Text buttons don't do anything on most computers, so put the number in the button's words too.
+Call, text, email, book, order or get directions. Get the exact number, address or link. Call and text buttons don't do anything on most computers, so show the number in words on the page too.
 
 **5. "What can you prove? Prices, sizes, hours, years, licences, guarantees, or a review somebody said you could use."**
 Tell them: "Skip anything you're not sure about. If it's not true, it doesn't go on the page."
@@ -49,11 +49,12 @@ If not, keep the fonts that come with the look. They were picked to go together.
 ## Their pictures
 
 **9. "What photos do you have?"**
-Ask them to put the files in a folder called `photos`. Look at every one. Tell them which ones you'd use and why. If something important is missing, ask for that exact shot: a clean one of the product, one of it being used or made, and one of the person behind it. Phone photos in daylight are fine.
+Ask them to put the files in a folder called `photos`. Look at every one. Tell them which ones you'd use and why. If any look like AI made them, say which and ask. That's fine to use, but the page can't pass them off as real jobs or real results. If something important is missing, ask for that exact shot: a clean one of the product, one of it being used or made, and one of the person behind it. Phone photos in daylight are fine.
 
 **10. "How much should it move?"**
 - **A scroll film**: a short video that plays as people scroll. They can bring one, or you can make one with Higgsfield (film.md).
 - **Photos that change**: two photos where one dissolves into the other, like before and after. No video needed.
+- **A pattern**: no photos or film needed. Something from their trade, like a barber pole, an awning or waves. It moves by itself, and it takes over the screen when people scroll. Suggest this one when there are no photos.
 - **Calm**: gentle movement only. No held scenes. With no photos, use the `calm` pattern. Keep the headings rising in, the steps lighting up and the photos drifting.
 
 **Last: "Anything you never want to see on it?"**
@@ -112,14 +113,39 @@ Template: (product, service, place or person)
 Then: (any other sections, only if there are facts for them)
 ```
 
-Then show a summary like this and wait for a yes:
+## Make the plan page
+
+Those three files are for you. **This is the one they look at.** Copy `assets/plan.html` into their folder as `plan.html` and fill in every `[[blank]]` from the three files. It shows the three boxes on three phones, in their colors and their font, with what's true, what you left off, what's still missing and the last line of the page. They can show it to a client before anything's built.
+
+- **The brand block.** `--deep` is the darkest color they use, `--accent` is the bright one. Then the headline settings for their look:
+
+  | Look | `--weight` | `--track` | `--case` | `--corner` |
+  |---|---|---|---|---|
+  | liftoff | 600 | -.052em | none | 99cqw |
+  | daylight | 600 | -.045em | none | 99cqw |
+  | loud | 400 | -.008em | uppercase | 99cqw |
+  | hearth | 500 | -.034em | none | 99cqw |
+  | sturdy | 800 | -.042em | none | 3cqw |
+
+- **The phones** use the real headline, the real photos and the real button. No photos? Use the pattern.
+- **Left off** is the fun part. Put in what they bragged about or what can't be proven, with a reason in a few words.
+- **Still need** is only what you asked for and they didn't have, like a photo, a logo or a yes from the owner. Don't add questions you never asked. Those come up when you look at the finished page like a customer.
+- **Ask [name]** is only for somebody else's business.
+- Delete what has nothing in it. Never leave a `[[blank]]`.
+- It's never part of the website, so it doesn't go in `publish`. If the plan changes later, change this page too.
+
+Practicing with the backpack? Its `plan.html` is already in the folder.
+
+Then tell them to double-click `plan.html`, show a short summary like this in the chat, and wait for a yes:
 
 > **Pete's Pond Care.** For people whose pond keeps turning green.
 > **The question we answer:** Why is your pond green?
 > **The button:** Call Pete, 555-0142
 > **The look:** Liftoff, black with bright green
-> **The page:** green water, down to what's feeding it, three steps, what you do, hours, call
-> **Still need from you:** a price or a "starting at," and one photo of you
+> **The page:** green water, down to what's feeding it, the price, your hours, call
+> **The last line:** Get your pond back.
+> **Left off:** "best in town," because we can't prove it
+> **Still need from you:** one photo of you at a pond
 >
 > Good to build?
 
@@ -127,7 +153,9 @@ Then show a summary like this and wait for a yes:
 
 Ask one thing first: "Does the owner know you're making this?" If they asked for it, like a sister with a bakery, it isn't a concept. Just have the owner read every line before it goes online. If they don't know yet, mark the page "Concept" until they say yes.
 
-They won't know every answer. Build what you can from public facts, and give them these five questions to ask the owner:
+They won't know every answer, so ask only what the old website, the listing and the folder don't tell you. Skip the favorite customer and the font. What's left is usually the question people ask, the button, what's still true today, the look, the colors, the photos, how much it moves and anything to avoid. Ask about the look and the colors even when the old website has some, because that's what they're replacing. "I don't know" goes in **Still need**. So does an old price or phone number nobody has checked, and it stays off the page.
+
+Build what you can from public facts, and give them these five questions to ask the owner:
 
 1. What does everybody ask you before they buy?
 2. What do you tell them?

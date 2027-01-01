@@ -5,7 +5,8 @@
   python phone_check.py folder --file sites.txt          one address per line
 
 Opens each homepage once at phone size in a hidden browser, prints what's really there, and saves
-phones.jpg in the folder: every website side by side, numbered. Usually under a minute for 15 websites.
+phones.jpg in the folder: every website side by side, numbered. Each picture also goes in a phones folder, for leads.html.
+Usually under a minute for 15 websites.
 Needs Python, and Chrome, Edge, Brave or Chromium on this computer. Nothing is sent anywhere, and nothing is clicked.
 """
 import base64, http.client, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time
@@ -13,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
+sys.dont_write_bytecode = True  # leave no extra files in the skill's folder
 sys.path.insert(0, str(Path(__file__).parent))
 from look_at_site import PARKED  # the words that show up on parked and suspended addresses
 
@@ -29,7 +31,7 @@ READ = r"""(() => {
     const call = /^(tel|sms):/i.test(href), book = /\b(book(ing)?s?|call|text us|appointments?|quote|contact|directions|order|reserv\w*|schedule)\b/i.test(text) || /^mailto:/i.test(href);
     return (call || book) && { call, text: text || href, top: Math.max(0, (e.getBoundingClientRect().top + scrollY) / tall), pinned: ['fixed', 'sticky'].includes(getComputedStyle(e).position) };
   }).filter(Boolean);
-  const number = words.match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/);
+  const number = words.match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/) || words.match(/\(?\d{3}\)?[\s.-]+(?:\d{3}[\s.-]?[A-Z]{4}|[A-Z]{3}[\s.-]?\d{4}|[A-Z]{3}[.-][A-Z]{4}|[A-Z]{7})\b/);
   const sizes = [...document.querySelectorAll('p, li, span, td, a')].filter(e => shown(e) && (e.innerText || '').trim().length > 30).slice(0, 40).map(e => parseFloat(getComputedStyle(e).fontSize) / scale).sort((a, b) => a - b);
   const year = [...words.matchAll(/(?:©|\(c\)|copyright)[^<\d]{0,30}(?:\d{4}\s*[-–]\s*)?((?:19|20)\d{2})/gi)].map(m => +m[1]);
   return { status: (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0, title: document.title.trim().slice(0, 80), at: location.href, words: words.length, start: words.slice(0, 160), scale: +scale.toFixed(2),
@@ -73,7 +75,7 @@ class Browser:
         as_root = ["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
         self.program = subprocess.Popen(
             [program, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--disable-gpu", "--hide-scrollbars", "--mute-audio", "--no-first-run",
-             "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic", *as_root, "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+             "--no-default-browser-check", "--disable-features=HttpsFirstBalancedModeAutoEnable,HttpsFirstBalancedMode,HttpsFirstModeV2,HttpsUpgrades", "--use-mock-keychain", "--password-store=basic", *as_root, "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.port = wait_for(lambda: int((Path(profile) / "DevToolsActivePort").read_text().split("\n", 1)[0]), 40, "the browser didn't start")
 
     def tab(self):
@@ -148,7 +150,8 @@ def settle(tab):
 
 def visit(browser, address):
     """Open one website, wait for it to settle, measure it and take one picture of the first screen."""
-    tries = [address] if re.match(r"https?://", address) else ["https://" + address, "http://" + address]
+    bare = re.sub(r"^https?://", "", address, flags=re.I)
+    tries = [address, "http://" + bare] if address.lower().startswith("https://") else [address] if address.lower().startswith("http://") else ["https://" + bare, "http://" + bare]
     tab = browser.tab()
     try:
         tab.ask("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=1, mobile=True)
@@ -169,7 +172,10 @@ def visit(browser, address):
         loaded = time.time() - began
         settle(tab)
         found = tab.run(READ)
+        if found["at"].startswith(("chrome-error:", "about:")):
+            return {"error": "the browser showed its own warning page"}
         found["seconds"] = round(loaded, 1)
+        found["no lock"] = found["at"].startswith("http://")
         found["picture"] = tab.ask("Page.captureScreenshot", format="jpeg", quality=72)["data"]
         return found
     except Exception as problem:
@@ -185,7 +191,7 @@ def report(number, address, r):
     """Say only what was measured. Claude looks at the picture before it decides anything."""
     print(f"\n{number}. {address}")
     if r.get("error"):
-        print(f"   DIDN'T OPEN: {r['error']}. Don't rate it. Check that the address is really theirs, and try again another day.")
+        print(f"   DIDN'T OPEN, tried twice: {r['error']}. Don't rate it. Check that the address is really theirs, and try again another day.")
         return
     wants, got = (urlparse(a if "//" in a else "//" + a).netloc.replace("www.", "") for a in (address, r["at"]))
     if r["status"] in (401, 403, 406, 429, 503) or (r["words"] < 900 and BLOCKED.search(r["title"] + " " + r["start"])):
@@ -201,13 +207,15 @@ def report(number, address, r):
     if r["words"] < 1500 and PARKED.search(r["title"] + " " + r["start"]):
         print("   LOOKS PARKED, FOR SALE OR SUSPENDED. Not a working website, so don't call it a bad one.")
         return
+    if r.get("no lock"):
+        print("   No secure lock: it only opens on http, so some phones warn people before they see it.")
     if r["scale"] > 1.15:
         print(f"   Too wide for a phone: it shows up {r['scale']:.1f} times smaller than it should, so people have to zoom.")
     if r["text"] and r["text"] < 11:
         print(f"   Small words: about {r['text']:.0f} pixels on a phone. 16 is normal.")
     call, other = r["call"], r["other"]
     where = lambda x: "on the first screen" if x["top"] < 0.97 or x["pinned"] else "about a screen down" if x["top"] < 1.5 else f"about {x['top']:.0f} screens down"
-    print("   Tap to call or text: " + (f"{where(call)} (“{call['text']}”)" if call else f"the number {r['number']} is there, but it isn't set up as a link. Some phones call it anyway, so tap it on a real phone before you say anything" if r["number"] else "no number found on this page"))
+    print("   Tap to call or text: " + (f"{where(call)} (“{call['text']}”)" if call else f"the number {r['number']} is there, but it isn't set up as a link. Some phones call it anyway, so tap it on a real phone before you say anything" if r["number"] else "no number found in the words on this page. Look at the picture, because it might be part of an image"))
     print("   Other button: " + (f"“{other['text']}”, {where(other)}" if other else "none to book, call, write or get directions"))
     if r["year"] and r["year"] <= time.localtime().tm_year - 3:
         print(f"   Year at the bottom: {r['year']}. That alone doesn't mean much.")
@@ -234,10 +242,17 @@ def main():
         try:
             with ThreadPoolExecutor(LANES) as pool:
                 results = list(pool.map(lambda s: visit(browser, s), sites))
+                again = [i for i, r in enumerate(results) if r.get("error")]  # a slow website isn't a dead one, so try those once more
+                for i, r in zip(again, pool.map(lambda i: visit(browser, sites[i]), again)):
+                    results[i] = r
             for i, (site, r) in enumerate(zip(sites, results), 1):
                 report(i, site, r)
             seen = [(i, s, r) for i, (s, r) in enumerate(zip(sites, results), 1) if r.get("picture")]
             if seen:
+                (folder / "phones").mkdir(parents=True, exist_ok=True)
+                for _, s, r in seen:
+                    name = re.sub(r"[^a-z0-9.-]", "", re.sub(r"^(https?://)?(www[.])?", "", s.lower()).split("/")[0])
+                    (folder / "phones" / f"{name}.jpg").write_bytes(base64.b64decode(r["picture"]))
                 across = min(5, len(seen))
                 w, h = 250, 541
                 cards = "".join(f"<figure><figcaption>{i}. {re.sub(r'^(https?://)?(www[.])?', '', s).split('/')[0][:30]}</figcaption><img src='data:image/jpeg;base64,{r['picture']}'></figure>" for i, s, r in seen)

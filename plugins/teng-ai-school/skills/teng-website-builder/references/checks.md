@@ -39,6 +39,11 @@ For "make it better" or "is it good enough to sell?":
 - **Still wondering.** What would a buyer still want to know after reading it? Usually it's the price, the area, how long it takes, or what happens after they call. Answer from `facts.txt`, or ask.
 - **One job.** Is there one clear thing to do on every screen?
 
-Fix the three biggest problems. Don't add new sections unless one of the fixes needs it, and leave what already works alone. Then show them each change and why, in one line each.
+Do it in this order:
+
+1. Tell them what a customer would still be wondering, most important first, in three short lines.
+2. If one of those needs a fact you don't have, ask for it now, in one question, before you change anything. Never fill it in yourself.
+3. Fix the three biggest problems. Don't add new sections unless one of the fixes needs it, and leave what already works alone. Put any new fact in `facts.txt` and `plan.html` too.
+4. Show them each change and why, in one line each, and tell them to refresh the page.
 
 Suggest they show it to one person on a phone, say nothing, and watch where they get stuck. That's worth more than another round from you.

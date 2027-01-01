@@ -88,6 +88,7 @@ h2 + .lead, h3 + p { margin-top: 20px }
 
 /* ---------- Buttons ---------- */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(24px, 3.6vh, 38px) }
+.actions + .lead { margin-top: clamp(20px, 2.6vh, 28px) }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: var(--button-radius); background: var(--accent); color: var(--on-accent); font-weight: 600; letter-spacing: -.01em; text-align: center; transition: filter .25s, transform .25s var(--ease) }
 .button::after { content: ""; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .25s var(--ease) }
 .button.plain::after { display: none }
@@ -257,10 +258,15 @@ html:not(.live) .scene .shade { display: none }
 
 /* ---------- Price and facts ---------- */
 .price { font-size: calc(clamp(56px, 8.4vw, 140px) * var(--size)); line-height: .95; letter-spacing: var(--track) }
-.facts { margin-top: clamp(28px, 5vh, 52px); border-top: 1px solid var(--line) }
-.facts div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line) }
+.facts { margin-top: clamp(28px, 5vh, 52px); border-top: 2px solid var(--ink) }
+.facts div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 16px; align-items: baseline; padding: clamp(17px, 2.5vh, 28px) 0; border-bottom: 1px solid var(--line) }
 .facts dt { color: var(--ink-2) }
-.facts dd { font-weight: 600 }
+.facts dd { font-family: var(--display); font-weight: var(--weight); text-transform: var(--case); font-size: calc(clamp(25px, 2.5vw, 44px) * var(--size)); line-height: 1.06; letter-spacing: calc(var(--track) * .7); text-wrap: balance }
+/* The price, as big as it gets, on their color */
+.money .wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: end }
+.money .giant { margin: .04em 0 .1em -.035em; font-size: calc(clamp(112px, 24vw, 440px) * var(--size)); line-height: .84 }
+.money .facts { margin-top: 0 }
+.money .lead { color: inherit }
 
 /* ---------- Big numbers (only real ones) ---------- */
 .numbers { display: flex; flex-wrap: wrap; gap: 36px clamp(40px, 8vw, 130px); margin-top: clamp(36px, 6vh, 64px) }
@@ -322,7 +328,7 @@ html:not(.live) .scene .shade { display: none }
 
 /* ---------- Phones and upright screens ---------- */
 @media (max-width: 860px) {
-  .row, .row:nth-child(even), .answer .wrap, .visit .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr) }
+  .row, .row:nth-child(even), .answer .wrap, .visit .wrap, .faq .wrap, .money .wrap { grid-template-columns: minmax(0, 1fr) }
   .row:nth-child(even) .row-photo { order: 0 }
   .row { gap: 26px }
 }
@@ -351,7 +357,7 @@ html:not(.live) .scene .shade { display: none }
   .live .cue { display: none }
   .live .scene[data-scene="pin"] .media.fits { inset: var(--room-phone, 17svh 0 28svh) }
   .live .grow .media { clip-path: inset(calc((1 - var(--p)) * 25%) calc((1 - var(--p)) * 8%) round calc((1 - var(--p)) * var(--radius) + 1px)) }
-  .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 5px }
   .steps li { padding-left: 80px }
 }
 /* Short, wide screens such as a phone on its side */

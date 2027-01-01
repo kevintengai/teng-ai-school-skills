@@ -49,7 +49,7 @@ The camera doesn't move. [The before] slowly becomes [the after]. The building, 
 python scripts/film_to_frames.py film/their-video.mp4
 ```
 
-- `--focus 0.7` if the important part is right of the middle. Phones only show an upright slice.
+- `--focus 0.7` if the important part is right of the middle. Phones only show an upright slice. After that, leave `--focus` on the page at the center, or phones crop it twice.
 - `--start 0.5 --end 6` to trim a slow start.
 - `--cut` makes a solid background see-through, for giant words behind a product. It's made for green screen. A dark product on a dark background won't cut cleanly, and the script tells you when that happens.
 

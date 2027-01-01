@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The plan for [[name]]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="[[fonts link from references/looks.md]]">
+<style id="brand">
+/* From look.txt */
+:root {
+  --deep: [[their darkest color]];  --on-deep: [[the words on it]];
+  --accent: [[accent hex]];         --on-accent: [[on-accent hex]];
+  --second: [[a third color]];      --on-second: [[the words on it]];   /* only two colors? Use the accent here, and delete the third circle below */
+  --light: #fff;                    /* the page color, for screens with a light background */
+  --corner: 99cqw;                  /* button corners. 3cqw for sturdy */
+  --display: "[[headline font]]";   --body: "[[body font]]";
+  --weight: 600;  --track: -.045em;  --case: none;   /* from the look in looks.md */
+}
+</style>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { background: #fff; -webkit-text-size-adjust: 100% }
+  body { color: #10151c; font: 400 18px/1.5 var(--body), "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip }
+  h1, h2, h3, .big { font-family: var(--display), sans-serif; font-weight: var(--weight); letter-spacing: var(--track); text-transform: var(--case); line-height: .98; text-wrap: balance }
+  .wrap { width: min(100% - 2 * clamp(22px, 5vw, 84px), 1400px); margin-inline: auto }
+
+  /* The one question */
+  .top { position: relative; isolation: isolate; overflow: clip; background: var(--deep); color: var(--on-deep); padding-block: 34px clamp(150px, 21vw, 300px) }
+  .top::before { content: ""; position: absolute; z-index: -1; right: -16vw; top: -24vw; width: 74vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 42%, transparent), transparent) }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-weight: 600 }
+  .tag { padding: 9px 18px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 15px }
+  .top p { margin-top: clamp(54px, 9vh, 120px); color: color-mix(in srgb, var(--accent) 55%, var(--on-deep)); font-weight: 600 }
+  h1 { margin-top: 14px; max-width: 11em; font-size: min(clamp(50px, 9.2vw, 158px), 12.4vw) }
+  .kit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; margin-top: clamp(28px, 4vw, 54px) }
+  .kit span { display: flex; align-items: center; gap: 12px }
+  .kit i { width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #ffffff3d }
+  .kit i + i { margin-left: -22px }
+  .kit b { font: var(--weight) 46px/1 var(--display), sans-serif; letter-spacing: var(--track) }
+
+  /* The three boxes, as phones */
+  .boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4.4vw, 76px); margin-top: calc(-1 * clamp(110px, 16vw, 236px)); position: relative }
+  .box { animation: up .9s cubic-bezier(.2, .7, .2, 1) backwards }
+  .box:nth-child(2) { animation-delay: .12s } .box:nth-child(3) { animation-delay: .24s }
+  @keyframes up { from { opacity: 0; transform: translateY(70px) } }
+  .phone { container-type: inline-size; aspect-ratio: 390 / 800; max-width: 390px; margin-inline: auto; padding: 3.2%; border-radius: 15% / 7.4%; background: #07080b; box-shadow: 0 40px 80px -24px #0000008c }
+  .screen { position: relative; isolation: isolate; height: 100%; overflow: clip; border-radius: 12% / 5.9%; background: var(--deep); color: var(--on-deep); display: flex; flex-direction: column; justify-content: flex-end; padding: 8cqw 7cqw 9cqw }
+  .screen.accent { background: var(--accent); color: var(--on-accent); justify-content: center }
+  .screen.second { background: var(--second); color: var(--on-second) }
+  .screen.light { background: var(--light); color: var(--deep) }
+  .screen > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .screen > img.cutout { inset: 24% 8% auto; width: 84%; height: 50%; object-fit: contain }
+  .screen > img.cutout.high { inset: 9% 8% auto; height: 46% }
+  .screen > img:not(.cutout) + * { --over: 1 }
+  .screen:has(> img:not(.cutout))::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 34%, color-mix(in srgb, var(--deep) 92%, transparent) 78%) }
+  .screen h3 { font-size: 13cqw }
+  .screen .back { position: absolute; z-index: -3; left: 0; right: 0; top: 11%; text-align: center; font-size: 30cqw; line-height: .9 }
+  .screen .huge { font-size: 36cqw; line-height: .9; white-space: nowrap }
+  .screen p { margin-top: 3.4cqw; font-size: 4.9cqw; line-height: 1.35; opacity: .86 }
+  .screen em { align-self: stretch; margin-top: 6cqw; padding: 4.4cqw; border-radius: var(--corner); background: var(--accent); color: var(--on-accent); font: 600 5cqw/1 var(--body), sans-serif; text-align: center }
+  .screen.accent em { background: var(--on-accent); color: var(--accent) }
+  .box > h2 { margin-top: 30px; font-size: clamp(19px, 1.9vw, 30px); text-align: center }
+  .box > h2 span { margin-right: .45em; color: color-mix(in srgb, var(--accent) 82%, #000) }
+
+  /* A pattern from their trade, standing still or drifting */
+  .pattern { position: absolute; z-index: -2; inset: 8% 7% 46% 46%; border-radius: 99cqw; overflow: clip; background: #fff }
+  .pattern::before { content: ""; position: absolute; inset: -40cqw; animation: drift 7s linear infinite; --u: 6.4cqw }
+  .pattern.pole::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .46), rgb(0 0 0 / .05) 25%, rgb(255 255 255 / .36) 38%, rgb(255 255 255 / 0) 56%, rgb(0 0 0 / .5)) }
+  .pattern.stripes::before { background: repeating-linear-gradient(-45deg, var(--accent) 0 var(--u), #fff 0 calc(2 * var(--u)), var(--deep) 0 calc(3 * var(--u)), #fff 0 calc(4 * var(--u))); --move: 36.2cqw }
+  .pattern.awning { inset: 0 0 56%; border-radius: 0 0 8cqw 8cqw } .pattern.awning::before { inset: 0; animation: none; background: repeating-linear-gradient(90deg, var(--accent) 0 12.5%, #fff 0 25%) }
+  .pattern.checks::before { background: conic-gradient(var(--accent) 25%, #fff 0 50%, var(--accent) 0 75%, #fff 0) 0 0 / 14cqw 14cqw; --move: 14cqw }
+  .pattern.dots::before { background: radial-gradient(circle, var(--accent) 2.4cqw, transparent 2.5cqw) 0 0 / 10cqw 10cqw, color-mix(in srgb, var(--accent) 14%, #fff); --move: 10cqw }
+  .pattern.rays::before { background: repeating-conic-gradient(var(--accent) 0 7.5deg, color-mix(in srgb, var(--accent) 16%, #fff) 0 15deg); --move: 0px }
+  .pattern.waves { inset: 56% 0 0; border-radius: 0; background: var(--accent) } .pattern.waves::before { display: none }
+  @keyframes drift { to { transform: translateY(var(--move)) } }
+
+  /* What's true, what's left off */
+  .truth { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(40px, 7vw, 120px); padding-block: clamp(90px, 11vw, 170px) }
+  .truth h2, .ask h2 { font-size: clamp(36px, 4.8vw, 78px) }
+  ul, ol { list-style: none }
+  .true { margin-top: 30px }
+  .true li { display: flex; gap: 18px; align-items: center; padding: 17px 0; border-bottom: 1.5px solid #10151c1a; font: var(--weight) clamp(22px, 2.2vw, 34px)/1.15 var(--display), sans-serif; letter-spacing: calc(var(--track) * .6) }
+  .true li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 19px/1 Arial, sans-serif; letter-spacing: 0 }
+  .card { padding: clamp(26px, 2.8vw, 42px); border-radius: 30px }
+  .card + .card { margin-top: 20px }
+  .card h3 { margin-bottom: 16px; font-size: clamp(26px, 2.4vw, 38px) }
+  .off { background: var(--deep); color: var(--on-deep) }
+  .off li + li { margin-top: 14px }
+  .off s { font: var(--weight) clamp(20px, 1.8vw, 27px)/1.2 var(--display), sans-serif; text-decoration: line-through 2px color-mix(in srgb, var(--accent) 88%, transparent); letter-spacing: calc(var(--track) * .5) }
+  .off small { display: block; margin-top: 3px; font-size: 16px; opacity: .74 }
+  .need { background: #f0f2f5 }
+  .need li { padding: 9px 0 } .need li + li { border-top: 1.5px solid #10151c17 }
+
+  /* The last line of the page */
+  .last { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center; min-height: clamp(380px, 62vh, 680px); padding-block: clamp(80px, 9vw, 150px); background: var(--deep); color: var(--on-deep) }
+  .last > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .last > img + .wrap::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--deep) 86%, transparent), color-mix(in srgb, var(--deep) 30%, transparent)) }
+  .last p { font-weight: 600; opacity: .86 }
+  .last h2 { margin-top: 14px; max-width: 10em; font-size: clamp(46px, 7.6vw, 130px) }
+
+  /* Five questions for the owner. Only when it's for somebody else */
+  .ask { background: var(--accent); color: var(--on-accent); padding-block: clamp(80px, 9vw, 140px) }
+  .ask ol { counter-reset: q; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 0 clamp(30px, 5vw, 80px); margin-top: 34px }
+  .ask li { counter-increment: q; display: flex; gap: 20px; align-items: baseline; padding: 20px 0; border-top: 2px solid color-mix(in srgb, var(--on-accent) 28%, transparent); font: var(--weight) clamp(21px, 1.9vw, 30px)/1.2 var(--display), sans-serif; letter-spacing: calc(var(--track) * .5) }
+  .ask li::before { content: counter(q); opacity: .6 }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 40px; padding-block: 34px; color: #59626f; font-size: 16px }
+
+  @media (max-width: 820px) {
+    .wrap.boxes { width: 100%; margin-inline: 0 }
+    .boxes { grid-template-columns: repeat(3, 74vw); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 13vw 46px; scrollbar-width: none }
+    .phone { box-shadow: none }
+    .box { scroll-snap-align: center }
+    .truth { grid-template-columns: minmax(0, 1fr) }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+  @media print { html { -webkit-print-color-adjust: exact; print-color-adjust: exact } .box { animation: none } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar"><span>[[name]]</span><span class="tag">The plan</span></div>
+    <p>The one question this page answers</p>
+    <h1>[[The question, the way people ask it]]</h1>
+    <div class="kit">
+      <span><i style="background:var(--deep)"></i><i style="background:var(--accent)"></i><i style="background:var(--second)"></i></span>
+      <span><b>Aa</b> [[look name]], [[headline font]]</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap boxes">
+  <!-- If a headline takes three lines, add style="font-size: 11cqw" to it. Two phones next to each other never have the same background. If the photo cuts off the subject, add style="object-position: 70% 50%" -->
+  <!-- Box 1. A photo: <img src="photos/name.jpg" alt="">. A cut-out product: add class="cutout", and the giant words go in <b class="back big">. No giant words: class="cutout high". No photo: class="screen light" and <div class="pattern stripes pole"></div>, or awning, waves, checks, dots, rays -->
+  <div class="box">
+    <div class="phone"><div class="screen">
+      <img src="[[photo for the first screen]]" alt="">
+      <h3>[[headline]]</h3><p>[[line]]</p><em>[[button]]</em>
+    </div></div>
+    <h2><span>1</span>What they see first</h2>
+  </div>
+
+  <!-- Box 2. A photo again, or class="screen accent" with the answer in <p> and <b class="huge big"> -->
+  <div class="box">
+    <div class="phone"><div class="screen">
+      <img src="[[photo for the scroll]]" alt="">
+      <h3>[[what the scroll says]]</h3>
+    </div></div>
+    <h2><span>2</span>What the scroll shows</h2>
+  </div>
+
+  <!-- Box 3. The answer, the price and the button. class="screen second" if box 2 is already the accent -->
+  <div class="box">
+    <div class="phone"><div class="screen accent">
+      <p>[[A visit is]]</p><b class="huge big">[[$120]]</b><p>[[hours, or one more fact]]</p><em>[[button]]</em>
+    </div></div>
+    <h2><span>3</span>What they tap</h2>
+  </div>
+</section>
+
+<section class="wrap truth">
+  <div>
+    <h2>What’s true.</h2>
+    <ul class="true">
+      <li>[[fact 1, from FACTS I CAN PROVE]]</li>
+      <li>[[fact 2]]</li>
+      <li>[[fact 3]]</li>
+    </ul>
+  </div>
+  <div>
+    <!-- Delete a card that has nothing in it -->
+    <div class="card off"><h3>Left off.</h3><ul><li><s>[[something from DON'T SAY]]</s><small>[[why, in a few words]]</small></li></ul></div>
+    <div class="card need"><h3>Still need.</h3><ul><li>[[something from STILL NEEDED]]</li></ul></div>
+  </div>
+</section>
+
+<!-- The last line of the page, with the opening photo behind it. No photos? Delete the img -->
+<section class="last"><img src="[[the opening photo]]" alt=""><div class="wrap">
+  <p>The last thing they read</p>
+  <h2>[[closing line]]</h2>
+</div></section>
+
+<!-- Only when it's for somebody else's business. No name yet? Write "Ask the owner." Swap any question they've already answered for a better one -->
+<section class="ask"><div class="wrap">
+  <h2>Ask [[the owner's first name]].</h2>
+  <ol>
+    <li>What does everybody ask you before they buy?</li>
+    <li>What do you tell them?</li>
+    <li>What should people do first? Call, text, book or come in?</li>
+    <li>What’s changed since your website was made?</li>
+    <li>Can I use your photos, and do you have the originals?</li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="wrap end"><span>Nothing goes on the page that isn’t on this plan.</span><span>[[name]]</span></footer>
+<script>
+  // A long price shrinks until it fits the phone
+  const fit = () => document.querySelectorAll('.screen .huge').forEach(price => {
+    price.style.fontSize = ''
+    const box = getComputedStyle(price.parentElement), room = price.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), words = document.createRange()
+    words.selectNodeContents(price)
+    for (let turn = 0; turn < 3; turn++) {
+      const wide = words.getBoundingClientRect().width
+      if (wide <= room) break
+      price.style.fontSize = parseFloat(getComputedStyle(price).fontSize) * room / wide * .99 + 'px'
+    }
+  })
+  fit()
+  addEventListener('resize', fit)
+  document.fonts.ready.then(fit)
+</script>
+</body>
+</html>

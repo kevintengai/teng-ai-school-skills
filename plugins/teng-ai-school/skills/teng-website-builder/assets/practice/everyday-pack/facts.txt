@@ -21,6 +21,10 @@ WHAT I WANT THEM TO DO NEXT
 Tap "Check the fit" to see the answer, then tap "Order yours"
 "Order yours" opens an email to orders@example.com for now
 
+DON'T SAY
+Free shipping. Nobody said that.
+30-day returns. Nobody said that either.
+
 NOTES
 Everyday is a made-up brand for practice. The bag, the pictures and the film were made on a computer. They aren't photos of a real bag.
 The film pictures are ready to use: 72 in film/large (1200 x 849) and 40 in film/small. They have a see-through background.

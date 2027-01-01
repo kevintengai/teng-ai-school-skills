@@ -7,14 +7,14 @@ You need web search. If you don't have it, say so and ask them to paste a list f
 If they already named the kind of business and the town, don't ask anything first. Start.
 
 1. Run six searches at once, because the ones who need help are rarely at the top: `[type of business] [town]`, page two of it, `[type of business] near [neighborhood]`, and "best [type of business] in [town]" lists.
-2. Open two or three directory pages that link to real websites, like a local list, the chamber of commerce or a market's vendor page.
+2. Open three or four directory pages at once that link to real websites, like Yellow Pages, a local list, the chamber of commerce or a market's vendor page. Yellow Pages usually has the most website links. The phone number and street address a directory shows are fine for the contact column.
 3. Still short of 15? One more round of up to five searches, at the same time. Then stop, even if it's only ten. Don't look up names one at a time, because that takes longer than everything else together.
 
-Look for independent businesses, not chains or franchises. A town next door is fine if it's a short drive. Say where it is.
+Look for independent businesses, not chains or franchises. A town next door is fine if it's a short drive. Say where it is. **Check the town before it counts.** Plenty of cities share a name, so the address or the area code has to match, or it stays out.
 
 **Only check an address you actually saw** in a search result, a directory, a map listing or on something the person gave you. Never guess one from the business name. A guessed address can belong to somebody else, and then everything you say about it is wrong.
 
-Leave these out: businesses that have clearly closed, and directories or services that sell leads ("get free quotes from local pros"). Businesses with only a social page go on a separate line, because they may want a first website.
+Leave these out: businesses that have clearly closed or say they aren't taking new customers, and directories or services that sell leads ("get free quotes from local pros"). Businesses with only a social page go on a separate line, because they may want a first website.
 
 Think about the season. If the work is seasonal, say when owners are likely to be around, and whether they do something else in the off months.
 
@@ -49,7 +49,7 @@ Some sites block tools like the script. That's not a broken website. List them a
 
 This can be the best lead on the list, or a business that's gone. Don't rate it. Put it under **"Site isn't working"** with exactly what you saw, then:
 1. Make sure the address is really theirs (it's on their map listing, their van or their social page).
-2. Look for a sign they're still open, like a recent review or post.
+2. Look for a sign they're still open, like a recent review or post. One round of searches for all of them at once is enough.
 3. Try again another day before anybody contacts them.
 
 ## The list
@@ -63,7 +63,13 @@ Start with the count in one line, because that's the news: "I looked at 15. Six 
 
 Most towns don't have 15 bad websites, and that's okay. Never pad the list. If there are fewer than three good ones, offer another town or another kind of business.
 
-Tell them to open `phones.jpg` to see them all next to each other, and to open your three picks on their own phone.
+Then make the page they'll really look at:
+```
+python "<this skill's folder>/scripts/make_leads.py" . "dog groomers in Hamilton, Ontario" 15
+```
+Put in what they searched for and how many websites you looked at, counting the ones that don't open. It makes `leads.html` from `clients.csv` and the phone pictures. Tell them to double-click it, and to open your three picks on their own phone. No Python? Copy `assets/leads.html` into their folder and fill in the three picks by hand, without the pictures.
+
+Run it again every time `clients.csv` changes, with only the folder (`make_leads.py" .`), because it remembers the search. The **notes** column shows on the page, so write notes they'd want to read. **Hide names** at the top blurs every business, for when they share their screen. Tell them about it once.
 
 ## Looking at one site
 
