@@ -54,7 +54,7 @@ Ask them to put the files in a folder called `photos`. Look at every one. Tell t
 **10. "How much should it move?"**
 - **A scroll film**: a short video that plays as people scroll. They can bring one, or you can make one with Higgsfield (film.md).
 - **Photos that change**: two photos where one dissolves into the other, like before and after. No video needed.
-- **Calm**: gentle movement only. No held scenes. Keep the headings rising in, the steps lighting up and the photos drifting.
+- **Calm**: gentle movement only. No held scenes. With no photos, use the `calm` pattern. Keep the headings rising in, the steps lighting up and the photos drifting.
 
 **Last: "Anything you never want to see on it?"**
 
@@ -94,7 +94,7 @@ Look: (liftoff, daylight, loud, hearth or sturdy)
 Accent color:            Words on the accent:
 Background:              Main text:
 Headline font:           Everything else:
-Movement: (film, changing photos or calm)
+Movement: (film, changing photos, pattern or calm)
 Never use:
 ```
 

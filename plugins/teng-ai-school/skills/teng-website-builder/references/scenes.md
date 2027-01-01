@@ -64,7 +64,47 @@ Everything still works with animation switched off or JavaScript blocked: scenes
 
 **A person or product beside the words**: `hero hero-side`, in the person template. The photo's background has to be close to the page color, because it fades into it. If it isn't, use a cut-out (`class="cutout"`) or the photo opening above.
 
-**Words only** (no photos yet)
+**A pattern from their trade** (no photos yet)
+
+Use this whenever there are no photos, like a page for a business that hasn't said yes. A shape on the first screen keeps moving by itself. As they scroll, it grows until the brand color fills the whole screen, and the answer shows up on it.
+```html
+<section class="scene patterned" id="top" data-scene="pin" style="--length: 340">
+  <div class="stage">
+    <div class="media"><div class="pattern stripes pole" aria-hidden="true"></div></div>
+    <div class="safe">
+      <div class="at left" data-show="0 0 .1 .2">
+        <h1>No appointment?<br>Walk in.</h1>
+        <p class="lead">Who they are and where.</p>
+        <div class="actions"><a class="button" href="#">...</a></div>
+      </div>
+      <div class="at left filled" data-show=".52 .6 .71 .77"><p class="lead">Do I need an appointment?</p><p class="line huge">No.</p></div>
+      <div class="at left filled" data-show=".79 .87"><p class="lead">Men’s cut</p><p class="line huge">$25.</p></div>
+    </div>
+    <div class="cue"><i></i></div>
+  </div>
+</section>
+```
+Swap `stripes pole` for the one people already connect with that trade:
+
+| Class | Good for |
+|---|---|
+| `stripes pole` | Barbers |
+| `stripes` | Gyms, movers, candy, sports |
+| `awning` | Bakeries, cafes, butchers, ice cream, flowers, corner shops |
+| `waves` | Pools, ponds, plumbers, car washes, cleaners |
+| `checks` | Garages, diners, pizza, tile and bathrooms |
+| `dots` | Pets, kids, donuts, toys |
+| `rays` | Solar, farms, breakfast spots, yoga |
+
+Nothing fits, like a lawyer or an accountant? Use `class="hero hero-type brand-color"` from "Words only" below, so the first screen is one big block of their color.
+
+- **Colors.** The accent is the one that fills the screen. `--pattern-2` is the color next to it, usually white or cream. `--pattern-3` is a third one, only for stripes. Put them in the brand block. With the other patterns, a second brand color goes on the words and the hours section (`--ink`, `--flip-page`).
+- **The color screen is the plan's second part,** so don't build that part again underneath. In `place.html`, that's the `answer` section. Keep each line to two to four words, from `facts.txt`. `huge` fits four characters, like "No." or "$25." Leave it off for anything longer. Only one fact? Use one `filled` block with `data-show=".52 .62"`.
+- **The headline** breaks after about 12 letters on a phone. If that looks odd, make it smaller in the brand block, like `@media (max-aspect-ratio: 4/5) { .live .patterned[data-scene="pin"] .at.left h1 { font-size: 11.2vw } }`.
+- **They asked for calm, and nothing since about it moving?** Add `calm` after `patterned`, set `--length: 100`, use `data-show="0 0"` and leave out the `filled` lines. The pattern drifts and nothing grows.
+- It's a decoration, so don't call it their pole or their awning. Swap in real photos as soon as they have some.
+
+**Words only**
 ```html
 <section class="hero hero-type" id="top">
   <div class="hero-copy wrap">
@@ -158,7 +198,7 @@ Add one class to a section:
 - `brand-color`: the whole section in the accent color. Once at most.
 - `on-photo`: white words for photos and films.
 
-The top bar changes color by itself.
+The top bar changes color by itself, and that includes the moment a pattern fills the screen.
 
 ## Ending
 

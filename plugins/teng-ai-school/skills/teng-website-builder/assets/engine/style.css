@@ -127,6 +127,7 @@ h2 + .lead, h3 + p { margin-top: 20px }
 }
 @media (min-width: 961px) { .menu nav { display: none } }
 @media (max-width: 480px) { :root { --bar: 58px } .bar .button.small { padding-inline: 16px } .bar .button.small::after { display: none } .brand { font-size: calc(18px * var(--size)) } }
+@media (min-width: 340px) and (max-width: 376px) { .bar .button.small { padding-inline: 13px; font-size: 14px; white-space: nowrap } .brand { font-size: calc(16.5px * var(--size)) } }
 
 /* ---------- Openings ---------- */
 .hero { position: relative; isolation: isolate; background: var(--page); color: var(--ink); min-height: max(100svh, 600px); display: flex; align-items: flex-end; overflow: clip }
@@ -358,4 +359,73 @@ html:not(.live) .scene .shade { display: none }
   h1 { font-size: calc(clamp(38px, 13vh, 72px) * var(--size)) }
   .hero-copy { padding-bottom: 24px }
   .actions .button { min-height: 46px }
+}
+
+
+/* ---------- No photos yet: a pattern from their trade ----------
+   A shape on the first screen that keeps moving, then grows until the brand color fills the screen.
+   --t --r --b --l say how far the shape sits from each edge. --unit is the size of one stripe, square or dot. */
+.patterned {
+  --grow: clamp(0, (var(--p, 0) - .05) / .34, 1); --open: calc(var(--grow) * var(--grow) * (3 - 2 * var(--grow))); --shut: calc(1 - var(--open));
+  --fill: clamp(0, (var(--p, 0) - .3) / .28, 1); --zoom: calc(var(--fill) * var(--fill) * var(--fill)); --slide: calc(min(1, var(--p, 0) / .58) - 1);
+  --t: 13svh; --r: 8vw; --b: 9svh; --l: 68vw; --round: 12vw; --unit: 8vmin;
+}
+.pattern { --one: var(--accent); --two: var(--pattern-2, var(--raised)); --three: var(--pattern-3, var(--ink)); --cell: calc(var(--unit) * (1 + var(--zoom) * 44)); --drift: calc(1 - min(1, var(--zoom) * 9)); position: absolute; inset: 0; overflow: clip; background: var(--two) }
+.pattern::before { content: ""; position: absolute; inset: calc(-12 * var(--unit)); animation: 7s linear infinite }
+.live .patterned .media { clip-path: inset(calc(var(--shut) * var(--t)) calc(var(--shut) * var(--r)) calc(var(--shut) * var(--b)) calc(var(--shut) * var(--l)) round calc(var(--shut) * var(--round))) }
+/* stripes, and pole to make them round like a barber pole */
+.stripes::before { transform: translateY(calc(var(--slide) * 11.3137 * var(--unit))); animation-name: fall; background: repeating-linear-gradient(-45deg, var(--one) calc(50% - .5 * var(--cell)) calc(50% + .5 * var(--cell)), var(--two) 0 calc(50% + 1.5 * var(--cell)), var(--three) 0 calc(50% + 2.5 * var(--cell)), var(--two) 0 calc(50% + 3.5 * var(--cell))) }
+.pole::after { content: ""; position: absolute; inset: calc(var(--shut) * var(--t)) calc(var(--shut) * var(--r)) calc(var(--shut) * var(--b)) calc(var(--shut) * var(--l)); opacity: calc(1 - min(1, var(--open) * 1.7)); background: linear-gradient(rgb(0 0 0 / .2), rgb(0 0 0 / 0) 13%, rgb(0 0 0 / 0) 86%, rgb(0 0 0 / .24)), linear-gradient(90deg, rgb(0 0 0 / .46), rgb(0 0 0 / .05) 25%, rgb(255 255 255 / .36) 38%, rgb(255 255 255 / 0) 56%, rgb(0 0 0 / .5)) }
+@keyframes fall { from { translate: 0 calc(var(--drift) * 5.65685 * var(--unit)) } to { translate: 0 0 } }
+/* checks */
+.checks::before { transform: translate(calc(var(--slide) * 4 * var(--unit)), calc(var(--slide) * 4 * var(--unit))); animation-name: pass; background: conic-gradient(var(--one) 25%, var(--two) 0 50%, var(--one) 0 75%, var(--two) 0) calc(50% - .5 * var(--cell)) calc(50% + .5 * var(--cell)) / calc(2 * var(--cell)) calc(2 * var(--cell)) }
+@keyframes pass { from { translate: calc(var(--drift) * -2 * var(--unit)) 0 } to { translate: 0 0 } }
+/* dots */
+.dots::before { --dot: radial-gradient(circle, var(--one) calc(.3 * var(--cell)), transparent calc(.3 * var(--cell) + 1px)); transform: translateY(calc(var(--slide) * 4 * var(--unit))); animation-name: rise; background: var(--dot) 50% 50% / calc(2 * var(--unit)) calc(2 * var(--unit)), var(--dot) calc(50% + var(--unit)) calc(50% + var(--unit)) / calc(2 * var(--unit)) calc(2 * var(--unit)) }
+@keyframes rise { from { translate: 0 calc(var(--drift) * 2 * var(--unit)) } to { translate: 0 0 } }
+/* rays */
+.rays::before { inset: -75vmax; translate: calc(var(--shut) * (var(--l) - var(--r)) / 2) calc(var(--shut) * (var(--t) - var(--b)) / 2); animation: turn 70s linear infinite; background: repeating-conic-gradient(var(--one) 0 calc(7.5deg + var(--zoom) * 7.6deg), var(--two) 0 15deg) }
+@keyframes turn { to { rotate: 360deg } }
+/* awning: hangs under the top bar and rolls down */
+.patterned:has(.awning) { --unit: max(8.3333vw, 46px) }
+.live .patterned:has(.awning) .media { --edge: calc(var(--unit) / 2); clip-path: none; inset: calc(var(--shut) * var(--bar)) 0 auto; height: calc(40svh + var(--open) * 68svh); -webkit-mask: radial-gradient(circle at 50% calc(100% - var(--edge)), #000 calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / var(--unit) 100%, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--edge)) no-repeat; mask: radial-gradient(circle at 50% calc(100% - var(--edge)), #000 calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / var(--unit) 100%, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--edge)) no-repeat }
+.awning::before { inset: 0; animation: none; background: repeating-linear-gradient(90deg, var(--one) calc(50% - .5 * var(--cell)) calc(50% + .5 * var(--cell)), var(--two) 0 calc(50% + 1.5 * var(--cell))) }
+.awning::after { content: ""; position: absolute; inset: 0; opacity: var(--shut); background: linear-gradient(rgb(0 0 0 / .2), rgb(0 0 0 / 0) 62%, rgb(0 0 0 / .1) calc(100% - 46px), rgb(0 0 0 / .22)) }
+/* waves: the water rises */
+.live .patterned:has(.waves) .media { clip-path: none; inset: auto 0 0; height: calc(40svh + var(--open) * 76svh) }
+.waves { background: none; overflow: visible }
+.waves::before, .waves::after { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30C40 0 80 0 120 30S200 60 240 30V60H0Z'/%3E%3C/svg%3E"); content: ""; position: absolute; inset: 0 -240px 0 0; background: var(--one); -webkit-mask: var(--wave) 0 0 / 240px 60px repeat-x, linear-gradient(#000 0 0) 0 58px / 100% 100% no-repeat; mask: var(--wave) 0 0 / 240px 60px repeat-x, linear-gradient(#000 0 0) 0 58px / 100% 100% no-repeat; animation: swim 9s linear infinite }
+.waves::before { top: -34px; opacity: .38; animation: swim 14s linear infinite reverse }
+@keyframes swim { to { transform: translateX(-240px) } }
+/* the words: filled is for the lines that show once the color has filled the screen */
+.live .patterned[data-scene="pin"] .at.left { max-width: 58vw }
+.live .patterned[data-scene="pin"] .at.left h1 { font-size: calc(clamp(44px, 6.6vw, 124px) * var(--size)) }
+.live .patterned .filled { color: var(--on-accent) }
+.live .patterned[data-scene="pin"] .at.left.filled { max-width: 84vw }
+.live .patterned .filled .line { font-size: calc(clamp(50px, 11vw, 200px) * var(--size)); line-height: var(--lead) }
+.live .patterned .filled .huge { font-size: calc(clamp(130px, 25vw, 460px) * var(--size)); line-height: .88 }
+.live .patterned .filled .lead { color: inherit; font-size: clamp(21px, 2.3vw, 34px) }
+.live .patterned .filled .lead + .line { margin-top: .12em }
+.live .patterned:has(.awning)[data-scene="pin"] .at.left:not(.filled) { top: auto; bottom: clamp(30px, 6vh, 72px); translate: none; max-width: 78vw }
+.live .patterned:has(.waves)[data-scene="pin"] .at.left:not(.filled) { top: calc(var(--bar) + 5vh); bottom: auto; translate: none; max-width: 78vw }
+.live .patterned:is(:has(.awning), :has(.waves))[data-scene="pin"] .at.left h1 { font-size: calc(clamp(44px, min(7.4vw, 12vh), 120px) * var(--size)) }
+/* calm: the pattern keeps drifting, and nothing grows */
+.live .patterned.calm { --open: 0; --shut: 1; --zoom: 0; --slide: 0 }
+/* no movement: the pattern sits above the words */
+html:not(.live) .patterned .media { height: 44vh; margin: calc(var(--bar) + 16px) var(--gutter) 0; border-radius: var(--radius); overflow: clip }
+html:not(.live) .pole::after { display: none }
+html:not(.live) .waves::before { top: 0 }
+@media (max-aspect-ratio: 4/5), (max-width: 640px) {
+  .patterned { --t: calc(var(--bar) + 20px); --b: calc(38vw + 176px + 11svh); --l: 47vw; --r: 20px; --round: 24vw; --unit: 25px }
+  .live .patterned[data-scene="pin"] .at.left, .live .patterned:is(:has(.awning), :has(.waves))[data-scene="pin"] .at.left:not(.filled) { max-width: none }
+  .live .patterned[data-scene="pin"] .at.left h1, .live .patterned:is(:has(.awning), :has(.waves))[data-scene="pin"] .at.left h1 { font-size: calc(clamp(40px, 13.2vw, 104px) * var(--size)) }
+  .live .patterned[data-scene="pin"] .at.left.filled { top: 50%; bottom: auto; translate: 0 -50%; max-width: none }
+  .live .patterned .filled .line { font-size: calc(clamp(50px, 17.4vw, 140px) * var(--size)) }
+  .live .patterned .filled .huge { font-size: calc(clamp(112px, 38vw, 320px) * var(--size)) }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 4/5) {
+  .live .patterned[data-scene="pin"] .at.left h1, .live .patterned:is(:has(.awning), :has(.waves))[data-scene="pin"] .at.left h1, .live .patterned .filled .line { font-size: calc(clamp(34px, 11vh, 64px) * var(--size)) }
+  .live .patterned .filled .huge { font-size: calc(46vh * var(--size)) }
+  .live .patterned:has(.awning) .media { height: calc(22svh + var(--open) * 88svh) }
+  .live .patterned:has(.waves) .media { height: calc(20svh + var(--open) * 96svh) }
 }

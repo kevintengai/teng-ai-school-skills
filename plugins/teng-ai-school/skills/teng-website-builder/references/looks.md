@@ -34,6 +34,7 @@ You can also set:
 | `--display`, `--body` | Headline font, everything else |
 | `--weight`, `--track`, `--lead`, `--case`, `--size` | Headline thickness, letter spacing, line height, capitals, overall size |
 | `--radius`, `--button-radius` | Corner roundness |
+| `--pattern-2`, `--pattern-3` | The other colors in a pattern (see scenes.md). The accent is always the first one |
 
 If you change `--page`, change `--ink` with it, and check the quieter text can still be read.
 

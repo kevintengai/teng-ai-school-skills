@@ -20,9 +20,9 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
 
 1. **Look first.** Check the folder you're working in.
    - `index.html` made with this skill is there: the page is already built, so don't build it again. They want something checked, changed or put online. See "Later on" below.
-   - `facts.txt`, `look.txt` and `page-plan.txt` are there and there's no page yet: read them and every photo, ask only about what's missing, then go to step 4.
+   - `facts.txt`, `look.txt` and `page-plan.txt` are there and there's no page yet: read them and every photo, ask only about what's missing, then go to step 4. If what they ask for today is different from the saved plan, go with today and update the file.
    - They want to practice, or don't have a business in mind: copy everything inside `assets/practice/everyday-pack` into their folder and go straight to step 4. Don't interview them. It's a made-up backpack brand with its facts, look, plan, pictures and film ready to use.
-   - Nothing yet: go to step 2.
+   - Nothing yet: go to step 2. If they think there's a plan in there, tell them the folder's empty, and that you can make the plan together right now.
 2. **Interview them.** Read [references/interview.md](references/interview.md) and follow it. It takes about five minutes and ten questions, fewer if they have a website, a menu or a listing you can read.
 3. **Save what they said** as `facts.txt`, `look.txt` and `page-plan.txt` (formats are in the interview file). Show a short summary and the plan for the page, and get a yes before you build. Changing a sentence now is easier than changing a page. If they've already said "just build it", build it from what they gave you, leave out what you don't know, and list your choices for them to approve afterwards.
 4. **Build.**
@@ -41,8 +41,9 @@ Run the helper scripts with the full path to this skill's folder (`python "<this
    - Swap or add scenes using [references/scenes.md](references/scenes.md). Read it before you change how anything moves.
    - Small style changes go in the `<style id="brand">` block, so the engine can be replaced later without losing them.
 5. **Add the film, if they want one.** Read [references/film.md](references/film.md). If Higgsfield is connected you can make it for them from their photos. Ask before spending their credits.
-6. **Check it yourself before they see it.** Read [references/checks.md](references/checks.md). Run the checker, then take the two sheets of screenshots and really look at them. Fix what you find.
-7. **Show them.** Open the page if you can. Then tell them, in a few lines: how to open it, any line you wrote that they didn't say (so they can approve it), what you left off and why, what's still needed from them, and one thing they could do next.
+6. **No photos?** Make the picture that shows up when somebody texts the link: `python scripts/look.py path/to/folder share`. Do it last, and again if the first screen changes.
+7. **Check it yourself before they see it.** Read [references/checks.md](references/checks.md). Run the checker, then take the two sheets of screenshots and really look at them. Fix what you find.
+8. **Show them.** Open the page if you can. Then tell them, in a few lines: how to open it, any line you wrote that they didn't say (so they can approve it), what you left off and why, what's still needed from them, and one thing they could do next.
 
 ## What makes these pages feel expensive
 
@@ -53,7 +54,7 @@ Keep these when you write the words and pick the photos. They matter more than a
 - **One accent color,** used for the button, the steps and small marks. If everything is bright, nothing is.
 - **Movement has a job.** Each scene shows the customer something: what's inside, what changed, what happens next. If a photo says it faster, use the photo.
 - **The same button all the way down.** One action, same words, every time.
-- **Real pictures of the real thing.** No stock photos and no icons in rows of three. With no photos yet, build with words only (`hero-type` in the scenes file) and list the three shots to take. If somebody doesn't want to be shown, that's fine: words, their hands at work, or the finished result all do the job.
+- **Real pictures of the real thing.** No stock photos and no icons in rows of three. With no photos yet, open with a pattern from their trade, like a barber pole, an awning or waves (`patterned` in the scenes file), and list the three shots to take. Words on a plain white screen look unfinished. If somebody doesn't want to be shown, that's fine: words, their hands at work, or the finished result all do the job.
 
 Write like the owner talks: short sentences, "you" and "I" or "we", numbers instead of adjectives. Skip words like premium, seamless, elevate, solutions, passionate and world-class.
 

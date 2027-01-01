@@ -1,5 +1,27 @@
 # Messages
 
+## Before you write it
+
+You need four things. Look in `clients.csv`, `facts.txt` and the example page first. Then ask only for what's missing, one at a time, in this order:
+
+1. The owner's first name. If they don't know it, write "Hi there."
+2. What they had a hard time finding on that website, on their own phone.
+3. How they know the owner: friend, customer, neighbor or stranger. If the owner wouldn't recognize them, that's a stranger, even if they walk past the shop every day.
+4. How it's getting there: in person, text, DM or email.
+
+Don't ask who they are. If you don't know it, leave [Your Name] in, and tell them to fill it in.
+
+Then write it. Nothing else, no tips and no extra versions:
+- **Text, DM or email:** the three lines below.
+- **In person:** what to say when they walk in, then the text with the link. Tell them to ask, "Want me to text you the link?" before they leave. That gets them the number, and a yes to hearing from them again.
+- **Both:** the day 3 and day 10 follow-ups, with the real dates. Count from today unless they say another day.
+
+After a walk-in, the follow-ups only go out if the owner said yes to the text. No number? Stop by one more time, and that's it. If they end up going on a different day, move the dates.
+
+A stranger, and they picked text, DM or email? Say that walking in or calling works better, and give the one line about the rules for where that business is (at the bottom of this page). Then write what they asked for.
+
+Put the business, the link and both dates in `clients.csv`. Fill in "message sent" after they tell you they sent it.
+
 ## The first one
 
 Three lines. What you saw, what you made, one easy question.
@@ -32,7 +54,8 @@ Subject lines for email: "your website on my phone", "quick idea for [business]"
 Fit it to where it's going:
 - **Text or DM:** the three lines.
 - **Email:** the three lines, name, town, phone number and address, and "If you'd rather not hear from me, just say so."
-- **In person or on the phone:** "Hi, I'm [name] from [place]. I was looking for your number on my phone and couldn't find it, so I made you a quick example. Can I show you? It takes a minute." Then hand over the phone and don't talk while they scroll.
+- **In person:** "Hi, are you [name]? I'm [your name], I'm from around here. I looked you up on my phone and had a hard time finding [the one thing], so I made you something. Can I show you? It takes a minute." Then hand over the phone and don't talk while they scroll.
+- **The text after you walk in,** once they say yes to getting it: "Hi [name], it's [your name]. Here's the page I showed you: [link]"
 
 ## Following up
 
@@ -50,6 +73,8 @@ Hi [name], last note from me on this. If the timing's off, no problem at all.
 
 Keep it to a sentence or two, and move to a short talk.
 
+For "[price]", use the one-page price in [pricing.md](pricing.md), unless they've set their own. Leave out a town nobody gave you. Once an owner answers, clear the day 3 and day 10 dates and change the status.
+
 | They say | You say |
 |---|---|
 | "How much?" | "It depends on what you need, and it starts around [price]. Can I ask you three quick questions so I don't guess?" |
@@ -63,7 +88,7 @@ Keep it to a sentence or two, and move to a short talk.
 In the talk, ask three things and listen:
 1. "What does everybody ask you before they buy?"
 2. "Who changes your website when something's wrong?"
-3. "What's one new customer worth to you?"
+3. "When you get one new customer, about how much do you keep from them in a year?"
 
 Write down their exact words. They go in the quote.
 

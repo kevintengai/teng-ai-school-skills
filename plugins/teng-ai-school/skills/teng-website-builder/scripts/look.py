@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """See the page the way a visitor does. Scrolls it at phone size and at computer size and saves one sheet for each.
 
-  python look.py path/to/folder
+  python look.py path/to/folder          saves checks/phone.png and checks/computer.png, in about 20 seconds
+  python look.py path/to/folder share    saves photos/share.jpg, a picture of the first screen for texted links
 
-Saves checks/phone.png and checks/computer.png. Takes about 20 seconds, longer on a busy computer.
 Needs Python, and Chrome, Edge, Brave or Chromium on this computer. Nothing is sent anywhere.
 """
 import base64, functools, http.client, json, os, shutil, socket, struct, subprocess, sys, tempfile, threading, time
@@ -140,6 +140,24 @@ def look(browser, here, out, size):
             tab.close()
 
 
+def share(browser, here, root):
+    """The first screen at the size a text message shows, for pages with no photo of their own."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        tab = Tab(browser, profile)
+        try:
+            tab.open(f"{here}/index.html", 1200, 630)
+            tab.run("""(() => {
+              document.querySelectorAll('.cue, .menu, .bar-links, .bar > .button').forEach(e => e.style.display = 'none');
+              const tag = (document.querySelector('.footer')?.innerText.match(/Concept|Practice page/i) || [])[0];
+              if (tag) document.body.insertAdjacentHTML('beforeend', `<b style="position:fixed;z-index:99;right:26px;bottom:14px;padding:7px 16px;border-radius:99px;background:#111;color:#fff;font:600 20px system-ui">${tag}</b>`);
+            })()""")
+            time.sleep(1.8)
+            (root / "photos").mkdir(exist_ok=True)
+            (root / "photos" / "share.jpg").write_bytes(base64.b64decode(tab.ask("Page.captureScreenshot", format="jpeg", quality=90)["data"]))
+        finally:
+            tab.close()
+
+
 class Server(ThreadingHTTPServer):
     request_queue_size = 256  # a page with a film asks for a hundred pictures at once
     daemon_threads = True
@@ -164,6 +182,11 @@ def main():
     out.mkdir(exist_ok=True)
     server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    if "share" in sys.argv[2:]:
+        share(browser, f"http://127.0.0.1:{server.server_port}", root)
+        server.shutdown()
+        print("photos/share.jpg is ready, 1200 x 630. Point og:image at it.")
+        return
 
     def job(size):
         (out / f"{size[0]}.png").unlink(missing_ok=True)

@@ -73,7 +73,8 @@
     bar.toggleAttribute('data-top', scrollY <= 24);
     const at = bar.offsetHeight / 2;
     const under = sections.filter(el => { const box = el.getBoundingClientRect(); return box.top <= at && box.bottom > at; }).pop();
-    for (const tone of tones) bar.classList.toggle(tone, Boolean(under && under.classList.contains(tone)));
+    const wears = tone => under && (under.classList.contains(tone) || (tone === 'brand-color' && under.hasAttribute('data-filled')));
+    for (const tone of tones) bar.classList.toggle(tone, Boolean(wears(tone)));
   }
   dressBar();
   addEventListener('scroll', dressBar, { passive: true });
@@ -334,6 +335,7 @@
     const pair = el.querySelector('[data-dissolve]');
     const track = el.querySelector('.reel-track');
     const cue = el.querySelector('.cue');
+    const fills = el.matches('.patterned:not(.calm)');
     const player = film && createFilm(film, el);
     const melt = pair && createDissolve(pair);
     const [meltFrom = 0.16, meltTo = 0.74] = numbers(pair?.dataset.dissolve);
@@ -358,6 +360,7 @@
         line.style.pointerEvents = amount < 0.5 ? 'none' : '';
       }
       if (cue) cue.style.opacity = (1 - span(p, 0, 0.04)).toFixed(3);
+      if (fills && el.hasAttribute('data-filled') !== p > 0.5) { el.toggleAttribute('data-filled', p > 0.5); dressBar(); }
       if (track) track.style.transform = `translate3d(${(-travel * span(p, 0.05, 0.95)).toFixed(1)}px, 0, 0)`;
       player?.update(p, scene?.dirty);
       melt?.(span(p, meltFrom, meltTo));

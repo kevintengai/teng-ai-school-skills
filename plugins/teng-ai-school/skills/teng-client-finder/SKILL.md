@@ -24,12 +24,14 @@ If there's a `clients.csv` in the folder, read it first so you don't suggest som
 
 ## Find
 
+**If they already named a kind of business and a town, go straight to step 3.** They've thought about it. Don't ask, and don't send them back to step 1.
+
 1. **Start with people they know.** Ask: "Who do you know that owns a business, works in one, or buys from one every week?" Get up to ten names. These people open the message, so they come before any stranger.
 2. **Pick one kind of business and one town.** Ask what kind of business they understand or walk past every day. If they're not sure, suggest three where one new customer is worth a lot: trades, clinics, salons, landscapers, event venues.
-3. **Search and check.** Read [references/finding.md](references/finding.md) and follow it. Aim for 15 independent businesses with a website. Open every one at phone size before it goes on the list, and only use addresses you found, never ones you guessed. If there are fewer good ones, stop there and say so.
-4. **Show the list** with the ones that need the most help first: name, website, what you saw on a phone, how hard it is to reach them, what's out of date, the one thing. Sites that are down go in their own group.
-5. **Pick three together.** For each, name *the one thing*: the single problem that most likely costs them customers. Ask them to open those three on their own phone and confirm it before you write anything.
-6. **Save it** to `clients.csv` (format in finding.md).
+3. **Search and check.** Read [references/finding.md](references/finding.md) and follow it. Look at about 15 independent businesses with a website, all of them at phone size, and only use addresses you found, never ones you guessed.
+4. **Show the list.** The count first, then the ones that need the most help, with what you saw on a phone, how hard it is to reach them, what's out of date and the one thing. Sites that don't open go in their own group.
+5. **Save it** to `clients.csv` right away (format in finding.md).
+6. **Pick three.** For each, name *the one thing*: the single problem that most likely costs them customers. Ask them to open those three on their own phone and confirm it before you write anything.
 
 ## After they pick one
 

@@ -34,7 +34,7 @@ If you have a hosting tool connected, offer to do it for them, and ask before yo
 
 ## When they send you the link
 
-Change `og:image` to the full web address of the share photo and add `<meta property="og:url" content="their link">`. Then a text shows the photo instead of a plain gray box. The photo should be at least 900 pixels wide and under 600 KB. Use a solid JPG or PNG if you can, because a see-through picture can land on a plain black or white box. Make `publish` again and give them the steps below.
+Change `og:image` to the full web address of the share photo and add `<meta property="og:url" content="their link">`. Then a text shows the photo instead of a plain gray box. The photo should be at least 900 pixels wide and under 600 KB. Use a solid JPG or PNG if you can, because a see-through picture can land on a plain black or white box. No photos on the page? Run `python scripts/look.py path/to/folder share`. It takes a picture of the first screen and saves it as `photos/share.jpg`, so the text still shows something good. Make `publish` again and give them the steps below.
 
 ## Put up a new version
 
