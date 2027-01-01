@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500">
+<ellipse cx="300" cy="260" rx="260" ry="170" fill="var(--paper)" stroke="var(--ink)" stroke-width="6"/>
+<path d="M300 90 C156 90 40 166 40 260 C40 354 156 430 300 430 Z" fill="var(--mid)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+<text x="170" y="250" font-size="40" text-anchor="middle" fill="var(--ink)">This</text>
+<text x="170" y="296" font-size="40" text-anchor="middle" fill="var(--ink)">Saturday</text>
+<text x="430" y="250" font-size="40" text-anchor="middle" fill="var(--ink)">Next</text>
+<text x="430" y="296" font-size="40" text-anchor="middle" fill="var(--ink)">weekend</text>
+<rect x="620" y="150" width="230" height="220" fill="var(--tint)" stroke="var(--ink)" stroke-width="6"/>
+<path d="M660 300 C680 250 710 270 730 245 C755 220 790 260 810 300 Z" fill="var(--mid)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<text x="735" y="420" font-size="38" text-anchor="middle" fill="var(--ink)">Tarp, close</text>
+<text x="300" y="56" font-size="38" text-anchor="middle" fill="var(--ink)">Seen from above</text>
+</svg>

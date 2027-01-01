@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430">
+<path d="M170 130 L570 130 L690 50 L290 50 Z" fill="var(--tint)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M170 130 L570 130 L570 330 L170 330 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M570 130 L690 50 L690 250 L570 330 Z" fill="var(--mid)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+<text x="370" y="250" font-size="60" text-anchor="middle" fill="var(--ink)">900 gallons</text>
+<text x="370" y="392" font-size="40" text-anchor="middle" fill="var(--ink)">10 feet long</text>
+<text x="650" y="336" font-size="40" fill="var(--ink)">6 feet wide</text>
+<text x="146" y="226" font-size="40" text-anchor="end" fill="var(--ink)">2 feet</text>
+<text x="146" y="268" font-size="40" text-anchor="end" fill="var(--ink)">deep</text>
+</svg>

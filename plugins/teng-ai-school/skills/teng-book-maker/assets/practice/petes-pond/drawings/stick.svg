@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500">
+<path d="M40 150 C70 330 130 420 300 420 C470 420 540 330 560 150 Z" fill="var(--tint)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M88 320 C140 392 200 420 300 420 C400 420 466 392 512 320 Z" fill="var(--mid)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<rect x="289" y="44" width="22" height="368" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="6"/>
+<path d="M340 60 L340 128 M326 110 L340 130 L354 110" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<text x="372" y="84" font-size="36" fill="var(--ink)">Easy, there's</text>
+<text x="372" y="124" font-size="36" fill="var(--ink)">a liner</text>
+<rect x="640" y="44" width="22" height="368" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="6"/>
+<path d="M640 318 C648 310 654 326 662 314 L662 404 Q662 412 654 412 L648 412 Q640 412 640 404 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="6"/>
+<path d="M686 314 L708 314 L708 414 L686 414" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<text x="726" y="358" font-size="36" fill="var(--ink)">The black</text>
+<text x="726" y="398" font-size="36" fill="var(--ink)">part</text>
+<text x="300" y="476" font-size="36" text-anchor="middle" fill="var(--ink)">In the pond</text>
+<text x="651" y="476" font-size="36" text-anchor="middle" fill="var(--ink)">Pulled out</text>
+</svg>

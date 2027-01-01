@@ -1,0 +1,27 @@
+TITLE: Why Is My Pond Green?
+SUBTITLE: It's not the algae. It's what's feeding it.
+AUTHOR: Pete, the Pond Guy
+LOOK: field guide
+INK: black and white
+PAPER: white
+SIZE: 6 x 9
+YEAR: 2027
+
+COVER TITLE: WHY IS MY POND / *GREEN?*
+COVER COLOR: #14493a
+SECOND COLOR: #b9e04a
+COVER PICTURE: photos/fridge-cover.jpg
+COVER PICTURE SPOT: 50% 100%
+PATTERN: waves
+
+CHAPTERS
+00-start-here.md
+01-find-it.md
+02-clean-out-the-fridge.md
+03-close-the-fridge.md
+04-give-it-air.md
+05-the-filter.md
+06-give-your-pond-a-hat.md
+07-brand-new-pond.md
+08-fall-and-winter.md
+99-the-whole-year.md

@@ -1,0 +1,5 @@
+TEXT: Written by Claude from my answers. (Amazon counts this as AI-generated.)
+PICTURES: everything in photos is one picture made with AI in Higgsfield, cut four ways. Everything in drawings was made by Claude.
+COVER: photos/fridge-cover.jpg, made with AI. The layout was made by Claude.
+TRANSLATION: none
+FACTS LOOKED UP: see research.txt

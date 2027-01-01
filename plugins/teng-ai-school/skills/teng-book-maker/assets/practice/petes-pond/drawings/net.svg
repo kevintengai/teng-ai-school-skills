@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460">
+<path d="M150 250 C170 380 280 420 450 420 C620 420 730 380 750 250" fill="none" stroke="var(--ink)" stroke-width="7"/>
+<path d="M162 290 C196 386 300 414 450 414 C600 414 704 386 738 290 Z" fill="var(--tint)" stroke="var(--ink)" stroke-width="4"/>
+<line x1="40" y1="250" x2="150" y2="250" stroke="var(--ink)" stroke-width="7"/>
+<line x1="750" y1="250" x2="860" y2="250" stroke="var(--ink)" stroke-width="7"/>
+<path d="M70 222 L450 200 L830 222" fill="none" stroke="var(--ink)" stroke-width="5" stroke-dasharray="16 10"/>
+<rect x="60" y="218" width="80" height="30" fill="var(--mid)" stroke="var(--ink)" stroke-width="5"/>
+<rect x="760" y="218" width="80" height="30" fill="var(--mid)" stroke="var(--ink)" stroke-width="5"/>
+<path d="M250 168 C280 130 330 150 325 180 C300 195 265 190 250 168 Z M520 150 C550 112 600 132 595 166 C570 181 535 172 520 150 Z" fill="var(--mid)" stroke="var(--ink)" stroke-width="5"/>
+<text x="450" y="70" font-size="40" text-anchor="middle" fill="var(--ink)">Leaves land on the net</text>
+<text x="450" y="356" font-size="40" text-anchor="middle" fill="var(--ink)">Water</text>
+<text x="90" y="310" font-size="38" text-anchor="middle" fill="var(--ink)">Brick</text>
+</svg>
