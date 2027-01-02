@@ -30,6 +30,17 @@ def listen(path):
     return P
 
 
+def left_out(left):
+    """tells which pieces of the recording aren't in the film, and why"""
+    twice, other = [x for x in left if x[2] > .5], [x for x in left if x[2] <= .5]
+    if twice:
+        say('Said again after that, so the first try is left out: ' + ', '.join(f'{s:.2f} to {e:.2f}' for s, e, _ in twice))
+    if other:
+        say('Not one of the lines, so it is left out: ' + ', '.join(f'{s:.2f} to {e:.2f}' for s, e, _ in other))
+    if any(e - s > 1 for s, e, _ in other):
+        say('One of those is longer than a second. Ask them what they say there, in case it is a line that is missing from the list')
+
+
 def lines_of(text, most=19):
     """long words on the screen become two even lines"""
     if '\n' in text or len(text) <= most:
@@ -72,6 +83,20 @@ def chunks(text, start, end, longest=17):
     return res
 
 
+def timed(text, pieces):
+    """the captions of one line, in seconds of the recording. When somebody takes a breath in the middle, the words wait for it"""
+    w, out = text.split(), []
+    while len(pieces) > 1 and len(w) > 1:
+        (s, e), after = pieces[0], pieces[1][0]
+        size = [len(x) + 1.5 for x in w]
+        share = (e - s) / sum(b - a for a, b in pieces)
+        k = min(range(1, len(w)), key=lambda i: abs(sum(size[:i]) / sum(size) - share) - (.25 if re.search(r'[.,!?;:…]$', w[i - 1]) else 0))
+        c = chunks(' '.join(w[:k]), s + .04, e)
+        out += c[:-1] + [(c[-1][0], min(after, e + .3), c[-1][2])]
+        w, pieces = w[k:], pieces[1:]
+    return out + chunks(' '.join(w), pieces[0][0] + .04, pieces[-1][1])
+
+
 def spoken(film, length):
     """(the voice in pieces, every caption), in seconds of the finished film"""
     R = film.real
@@ -89,14 +114,17 @@ def spoken(film, length):
             a = sounds.read(path)
             P = cuts
             if not P:
-                found = sounds.match(a, [text for _, text in lines])
+                found, left = sounds.match(a, [text for _, text in lines], more=True) or (None, [])
                 if not found:
                     listen(path)
                     raise SystemExit(f'>> The film has {len(lines)} lines, and I hear fewer pieces than that. Ask for a new recording with a full second of quiet between the lines, or give the times yourself: film.voice("{file}", lines=[...], cuts=[(start, end), ...])')
-                P = [(s, e) for s, e, _ in found]
-                if any(len(k) > 1 for _, _, k in found):
+                P, Q = [(s, e) for s, e, _ in found], [x for _, _, k in found for x in k]
+                left_out(left)
+                if left or any(len(k) > 1 for _, _, k in found):
                     for (s, e, k), (_, text) in zip(found, lines):
                         say(f'"{text[:38]}" is {s:.2f} to {e:.2f} in the recording' + (f', {len(k)} pieces put together' if len(k) > 1 else ''))
+            else:
+                Q = sounds.phrases(a)
             if len(P) != len(lines):
                 raise SystemExit(f'>> There are {len(P)} cuts and {len(lines)} lines. Every line needs its own (start, end)')
             a = sounds.level(a)
@@ -112,9 +140,11 @@ def spoken(film, length):
                 f = int(.012 * sounds.RATE)
                 q[:f] *= np.linspace(0, 1, f); q[-f:] *= np.linspace(1, 0, f)
                 voice.append((t, q))
-                words += chunks(text, t + .04, t + e - s)
+                inside = [(max(s, x), min(e, y)) for x, y in Q if min(e, y) - max(s, x) > .1]
+                words += [(t + x - s, t + y - s, c) for x, y, c in timed(text, inside or [(s, e)])]
                 last = t + e - s
-    return voice, sorted(words)
+    words.sort()
+    return voice, [(s, min(e, words[i + 1][0]) if i + 1 < len(words) and words[i + 1][0] > s else e, c) for i, (s, e, c) in enumerate(words)]      # two captions never sit on top of each other
 
 
 def track_of(film, fps, n):

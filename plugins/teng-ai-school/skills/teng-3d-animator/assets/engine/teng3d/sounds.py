@@ -1,5 +1,5 @@
 """Sound effects made from nothing but numbers, so there's nothing to download and nobody to credit. Also reads, trims and levels a voice recording."""
-import math, os, wave
+import math, os, re, wave
 import numpy as np
 
 RATE = 48000
@@ -161,37 +161,112 @@ def phrases(a, gap=.32, pad=.06):
     return out
 
 
-def match(a, texts):
-    """which piece of a recording belongs to which line: [(start, end, [phrase numbers]), ...], or None when it can't tell.
-    People pause in the middle of a line, so pieces are put together until the lengths fit the words"""
-    for gap in (.32, .22, .15):                                                            # fewer pieces than lines? Listen for shorter pauses
+def shape(a):
+    """what a piece of talking sounds like: 12 numbers for every 1/50 second. Two takes of the same words look alike"""
+    h, n = RATE // 50, RATE // 25
+    a = np.pad(a, (0, max(0, n + h - len(a))))
+    w = a[np.arange(n)[None] + h * np.arange((len(a) - n) // h + 1)[:, None]] * np.hanning(n)
+    m = 1127 * np.log(1 + np.fft.rfftfreq(n, 1 / RATE) / 700)[None]
+    edge = np.linspace(1127 * math.log(1 + 120 / 700), 1127 * math.log(1 + 6500 / 700), 26)
+    bands = np.clip(np.minimum((m - edge[:-2, None]) / (edge[1:-1] - edge[:-2])[:, None], (edge[2:, None] - m) / (edge[2:] - edge[1:-1])[:, None]), 0, None)
+    return np.log(np.abs(np.fft.rfft(w)) ** 2 @ bands.T + 1e-7) @ np.cos(np.pi * np.outer(np.arange(24) + .5, np.arange(1, 13)) / 24)
+
+
+def far(A, B):
+    """how different A is from the beginning of B. One of them may be faster. The end counts extra, or "same robot" would be the start of "same crate" """
+    n = len(A)
+    B = B[:int(n * 1.7) + 6]
+    m = len(B)
+    if n < 6 or m < n * .6:
+        return 9.
+    D = np.sqrt(((A[:, None] - B[None]) ** 2).sum(-1))
+    cost, came = np.full((n, m), 1e9), np.zeros((n, m), int)
+    cost[0, :6] = D[0, :6]
+    for i in range(1, n):
+        way = np.full((3, m), 1e9)                                                         # both move on, B skips one, A skips one
+        way[0, 1:] = cost[i - 1, :-1]
+        way[1, 2:] = cost[i - 1, :-2] + .15
+        if i > 1:
+            way[2, 1:] = cost[i - 2, :-1] + D[i - 1, 1:] + .15
+        came[i] = way.argmin(0)
+        cost[i] = way.min(0) + D[i]
+    j, i, h = int(cost[-1].argmin()), n - 1, n // 2
+    whole = float(cost[-1, j])
+    if whole > 1e8:
+        return 9.
+    while i > h:                                                                           # walk back to the middle
+        i, j = (i - 2, j - 1) if came[i, j] == 2 else (i - 1, j - 1 - came[i, j])
+    first = float(cost[i, j])
+    return max(whole / n, .5 * whole / n + .5 * (whole - first) / (n - 1 - i))
+
+
+def again(a, P):
+    """for every phrase, 0 to 1: are these the words that come again later? Then they started over, that line or the whole thing"""
+    F = [shape(a[int(s * RATE):int(e * RATE)]) for s, e in P]
+    n = len(F)
+    if n < 4:
+        return [0.] * n
+    every = np.concatenate(F)
+    F = [(f - every.mean(0)) / (every.std(0) + 1e-6) for f in F]
+    like = np.zeros((n, n))
+    for i, f in enumerate(F):
+        d = {j: far(f, g) for j, g in enumerate(F) if j != i}
+        other = sorted(v for v in d.values() if v < 9)
+        usual = float(np.median(other[len(other) // 3:])) if len(other) > 2 else 0.        # what two different sentences are like in this voice
+        for j in range(i + 1, n if usual else 0):
+            like[i, j] = min(1., max(0., (.84 - d[j] / usual) / .16))
+    def both(i, j):                                                                        # further away, it only counts when a phrase next to it comes again next to it, too
+        side = [(i + x, j + y) for x, y in ((1, 1), (1, 2), (2, 1), (2, 2), (-1, -1), (-1, -2), (-2, -1), (-2, -2))]
+        return min(like[i, j], max(like[x, y] for x, y in side if 0 <= x < y < n) if any(0 <= x < y < n for x, y in side) else 0.)
+    return [max([0.] + [like[i, j] if j < i + 4 else both(i, j) for j in range(i + 1, n)]) for i in range(n)]
+
+
+def match(a, texts, more=False):
+    """which piece of a recording belongs to which line: [(start, end, [its pieces]), ...], or None when it can't tell.
+    People pause in the middle of a line, talk before the first one, and start a line over. So pieces get put together, and pieces get left out.
+    It goes by how long and how alike they are. It doesn't know the words. more=True also gives the ones it left out: [(start, end, how sure we are that it's said again), ...]"""
+    m, top = len(texts), None
+    say = [sum(3.5 if c.isdigit() else 1 for c in t) or 1 for t in texts]                  # numbers take longer to say than they look
+    echo = [w[:1] and w[0] in w[1:] for w in (re.findall(r"[^\W_]+", t.lower()) for t in texts)]       # "Same robot. Same crate." sounds like starting over, and it isn't
+    stops = [len(re.findall(r'[.!?,;:]\s+\S', t)) for t in texts]                         # where people take a breath, and some of them take a long one
+    for round_, gap in enumerate((.32, .22, .15)):                                         # two lines stuck together? Listen for shorter pauses
         P = phrases(a, gap)
-        if len(P) >= len(texts):
-            break
-    n, m = len(P), len(texts)
-    if n < m or not m:
-        return None
-    say = [max(1, len(t)) for t in texts]
-    speed = sum(e - s for s, e in P) / sum(say)
-    INF = 1e9
-    best = [[(INF, 0)] * (m + 1) for _ in range(n + 1)]
-    best[0][0] = (0., 0)
-    for j in range(1, m + 1):
-        want = speed * say[j - 1]
-        for i in range(j, n + 1):
-            for k in range(j - 1, i):                                                      # phrases k to i-1 are line j
-                if best[k][j - 1][0] >= INF:
-                    continue
-                talk, inside = sum(e - s for s, e in P[k:i]), sum(P[q + 1][0] - P[q][1] for q in range(k, i - 1))
-                c = best[k][j - 1][0] + ((talk - want) / (want + .3)) ** 2 + .9 * inside
-                if c < best[i][j][0]:
-                    best[i][j] = (c, k)
-    out, i = [], n
-    for j in range(m, 0, -1):
-        k = best[i][j][1]
-        out.append((P[k][0], P[i - 1][1], list(range(k + 1, i + 1))))
-        i = k
-    return out[::-1]
+        n = len(P)
+        if not m or n < m or n > 80:
+            continue
+        rep = again(a, P)
+        plain = [.55 if e - s < .7 else .75 for s, e in P]                                  # leaving a piece out costs something, and a lot less when it's said again
+        drop = [[(p - (p - .1) * r * (0 if j == m else .4 if echo[j] else 1)) * (.7 if j in (0, m) else 1) for j in range(m + 1)] for p, r in zip(plain, rep)]       # people chat before the first line and after the last one
+        talk = np.concatenate([[0.], np.cumsum([e - s for s, e in P])])
+        rest = np.array([.5 * ((P[q + 1][0] - P[q][1]) / .6) ** 2 for q in range(n - 1)] + [0.])
+        breath, rest = (np.concatenate([[0.], np.cumsum(x)]) for x in (np.minimum(rest / 2, .45), rest))
+        for speed in np.geomspace(9, 24, 14):                                              # letters a second
+            best = [[(1e9, 0, True)] * (m + 1) for _ in range(n + 1)]
+            best[0][0] = (0., 0, True)
+            for i in range(1, n + 1):
+                best[i][0] = (best[i - 1][0][0] + drop[i - 1][0], i - 1, True)
+                for j in range(1, min(i, m) + 1):
+                    want = .22 + say[j - 1] / speed
+                    b = (best[i - 1][j][0] + drop[i - 1][j], i - 1, True)
+                    for k in range(max(j - 1, i - 6), i):                                  # phrases k to i-1 are line j
+                        quiet = breath if i - 1 - k <= stops[j - 1] else rest
+                        c = best[k][j - 1][0] + ((talk[i] - talk[k] - want) / (.2 + .25 * want)) ** 2 + quiet[i - 1] - quiet[k] + .1 * (i - 1 - k) + (.7 * max(rep[k:i]) if i - k < 2 or not echo[j - 1] else 0)
+                        if c < b[0]:
+                            b = (c, k, False)
+                    best[i][j] = b
+            c = best[n][m][0] + .5 * (math.log(speed / 15) / .3) ** 2 + .25 * round_
+            if top is None or c < top[0]:
+                out, left, i, j = [], [], n, m
+                while i:
+                    _, k, gone = best[i][j]
+                    if gone:
+                        left.append((*P[k], rep[k]))
+                    else:
+                        out.append((P[k][0], P[i - 1][1], P[k:i]))
+                        j -= 1
+                    i = k
+                top = (c, out[::-1], left[::-1])
+    return None if top is None else top[1:] if more else top[1]
 
 
 def level(a, target=-17.):

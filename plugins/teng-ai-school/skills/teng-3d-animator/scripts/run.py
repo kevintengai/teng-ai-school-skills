@@ -242,6 +242,21 @@ def render_all(film, path, folder, kind, percent, fps, first=None, last=None):
     return n
 
 
+def stay_awake():
+    """the computer doesn't fall asleep while a long job runs. Nothing in its settings changes, and it's back to normal the moment the job is done"""
+    try:
+        if sys.platform == 'win32':
+            import ctypes
+            return bool(ctypes.windll.kernel32.SetThreadExecutionState(0x80000001))
+        if sys.platform == 'darwin':
+            import subprocess
+            subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def moments(film):
     """what happens when, in seconds of the movie, so they can point at one"""
     rows = [(q['t0'], f'shot {i + 1}: {q["name"]}') for i, q in enumerate(film.shots)]
@@ -250,6 +265,12 @@ def moments(film):
     rows += [(t, 'voice: ' + text) for t, text in (film.voice_[1] if film.voice_ else [])]
     rows += [(t, 'sound: ' + kind) for t, kind, *_ in film.sounds if kind in ('thud', 'ding', 'creak', 'splash', 'boing', 'sad', 'sparkle')]
     return [(film.real(t), what + (f'   ({t:.1f} in scene.py)' if abs(film.real(t) - t) > .05 else '')) for t, what in sorted(rows, key=lambda q: q[0]) if 0 <= t < film.length]
+
+
+def both_clocks(film):
+    """film.slow and film.hold move things, so a second of the movie is another second in scene.py"""
+    if film.slows:
+        say('To move something, use the seconds of scene.py. Second of the movie = second in scene.py: ' + ', '.join(f'{T} = {film.story(T):.2f}' for T in range(1, int(film.real(film.length)))))
 
 
 def main():
@@ -266,10 +287,14 @@ def main():
     if job == 'voice':
         rec = path if not path.endswith('.py') else os.path.join(here, opt.get('file', 'voice.m4a'))
         cut.listen(rec)
-        lines = load(path).voice_ if path.endswith('.py') and os.path.exists(path) else None
-        found = sounds.match(sounds.read(rec), [text for _, text in lines[1]]) if lines else None
-        for (s, e, k), (t, text) in zip(found or [], lines[1] if lines else []):
-            say(f'  phrase {" and ".join(map(str, k))} is the line "{text[:46]}", at second {t:g}')
+        film = load(path) if path.endswith('.py') and os.path.exists(path) else None
+        lines = film.voice_ if film else None
+        found, left = (sounds.match(sounds.read(rec), [text for _, text in lines[1]], more=True) if lines else None) or ([], [])
+        for (s, e, k), (t, text) in zip(found, lines[1] if lines else []):
+            say(f'  {s:.2f} to {e:.2f} is the line "{text[:46]}", at second {film.real(t):.1f} of the movie' + (f'. {len(k)} pieces put together' if len(k) > 1 else ''))
+        cut.left_out(left)
+        if lines:
+            both_clocks(film)
         return
     film = load(path)
     film.folder = here
@@ -300,6 +325,7 @@ def main():
         say(f'{name} is ready, {n / 12:.1f} seconds long. It took {time.time() - began:.0f} seconds to make. What happens when, in seconds of this movie:')
         for t, what in moments(film):
             say(f'  {t:5.1f}  {what}')
+        both_clocks(film)
     elif job == 'time':
         still(film, [film.length * .1], 100, 'final')                                      # the first one is always slow, so it doesn't count
         spots = [film.length * (k + .5) / 6 for k in range(6)]
@@ -316,6 +342,7 @@ def main():
         folder = os.path.join(here, 'frames')
         fps = int(opt.get('fps', film.fps))
         if job == 'final':
+            say('The computer stays awake until this is done. Keep it plugged in, with the lid open' if stay_awake() else 'Turn sleep off on this computer until this is done, and keep it plugged in')
             n = render_all(film, path, folder, 'final', percent, fps, int(opt['first']) if 'first' in opt else None, int(opt['last']) if 'last' in opt else None)
             if 'first' in opt or 'last' in opt:
                 return say('This part is done')

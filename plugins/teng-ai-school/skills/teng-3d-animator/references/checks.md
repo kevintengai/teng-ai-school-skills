@@ -53,7 +53,7 @@ You can't hear it, so say that. Ask them to listen once with the sound on and te
 
 - The first frame works as a picture by itself. People see it before they see anything else.
 - Look at the frame right before and right after every cut.
-- Look at every caption at full size: nothing behind it that makes it hard to read, no word on top of his feet or on top of another word.
+- Look at every caption with `big=1`: nothing behind it that makes it hard to read, no word on top of his feet or on top of another word.
 - The last frame is calm enough to be the cover.
 - It's 1080 by 1920, as long as you planned, and the file opens.
 - Every claim in it is in `plan.txt` with where it's from.

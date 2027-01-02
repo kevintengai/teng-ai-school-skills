@@ -37,8 +37,8 @@ Before your first command, tell them what's coming: "You may see a few boxes tha
 | `time` | how long the real one will take on this computer | a minute |
 | `final` | `final.mp4`, 1080 by 1920. If it stops, run it again and it carries on. Run it in the background | minutes to an hour |
 | `movie` | the same frames with new sound, captions or voice. No rendering again. It needs a `final` first, so use `draft` until then | a minute |
-| `voice file=voice.m4a` | when every phrase in a recording starts and ends | seconds |
-| `cover at=13` | `cover.png`, one big picture, 1080 by 1920, without the words. `name=blue` saves it as `blue.png` | seconds |
+| `voice file=voice.m4a` | when every phrase in a recording starts and ends. Once the lines are in `scene.py`, also which phrase is which line, and what it left out | seconds |
+| `cover at=13` | `cover.png`, one big picture, 1080 by 1920, without the words. `name=blue` saves it as `blue.png`. They want a face that isn't in the film? [voice.md](references/voice.md) has a recipe | seconds |
 | `hello at=5.8` | `hello.png`, a big picture of him up close. He stops what he's doing at that second, looks at you, grins and waves, in the color and the clothes from `scene.py`. Nothing in the film changes. It's the picture to show somebody before there's a movie. `name=` works here too | seconds |
 | `blend` | a folder with a Blender file they can open and look around in, with sound | a minute |
 
@@ -67,8 +67,8 @@ Before your first command, tell them what's coming: "You may see a few boxes tha
    Get the three shots standing first: the things, the robot in his main pose, the thing that changes, the camera. Look at every shot with `look`, fix what's wrong, then make the `sketch`. Show it and wait for a yes. This is the cheapest place to change something, so ask "What would you change?" and not "Is this OK?"
 5. **Make it move.** Timing, faces, sounds, words. Run `check`, fix what it finds, then take about ten pictures with `look` and go through [references/checks.md](references/checks.md). When you'd show it to somebody you want to impress, make the `draft`, and show them. Give them the five or six big moments with their seconds, in plain words, like "Second 7, he gets to 3 and it wobbles." Then they can point at one. Ask them to watch it once without sound.
 6. **Their voice, if they want it.** Read [references/voice.md](references/voice.md). Their own voice beats any other. Captions alone work too.
-7. **Render it.** Run `time`, tell them how long it takes, and get a yes. Then run `final` in the background, and keep the computer awake. They can keep using it, but it'll be slow.
-8. **Look at the real thing before they do.** Go through the end of checks.md: first frame, last frame, every cut, every caption at full size. Make the `cover`. Then tell them, in a few lines: where the video is, what you checked, any fact or number they still have to confirm, and one thing they could do next. When they're happy with it, offer to delete the `frames` folder. It can be 1 GB.
+7. **Render it.** Run `time`, tell them how long it takes, and get a yes. Then run `final` in the background. It keeps the computer awake by itself, as long as it's plugged in and the lid is open. They can keep using it, but it'll be slow.
+8. **Look at the real thing before they do.** Go through the end of checks.md: first frame, last frame, every cut, every caption with `big=1`. Make the `cover`. Then tell them, in a few lines: where the video is, what you checked, any fact or number they still have to confirm, and one thing they could do next. When they're happy with it, offer to delete the `frames` folder. It can be 1 GB.
 
 If they say "just build it," skip the interview and choose for them. Don't stop at steps 3, 4 and 5 either: show the sketch and keep going. If `time` says the render takes less than 15 minutes, just run it. If it takes longer, or something has to be installed, stop and ask. At the end, list what you chose and what they have to confirm.
 
