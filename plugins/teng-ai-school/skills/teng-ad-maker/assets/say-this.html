@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Say this</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Fill this in. Nothing below it needs to change. */
+const PLAN = {
+  price: "$500",
+  start: "$250",     // the first half
+  people: [   // three at the most, in the order they gave you
+    {
+      name: "[[Lou's Barber Shop]]",
+      first: "[[Get the haircut first.]]",              // what they buy, so they walk in as a customer
+      say: "[[Hey Lou, thanks for the haircut. I made you a commercial. It's fifteen seconds. Want to see it?]]",
+      then: "",   // only for a friend: what they say when it's over, instead of "Want one?"
+      text: "[[Hi Lou, it's [Your Name]. Here's the commercial I showed you. It's only an idea until you say yes, so I haven't posted it.]]",
+      day3: ["[[Tue, Jan 5]]", "[[Hi Lou, did you get a chance to show it to anybody? I'm happy to change anything in it.]]"],
+      day10: ["[[Tue, Jan 12]]", "[[Hi Lou, last note from me on this. If the timing's off, no problem at all.]]"]
+    }
+  ]
+};
+</script>
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--ink:#14161a;--soft:#5b6168;--paper:#f4f2ee}
+body{font:400 18px/1.5 Geist,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+header{background:#111316;color:#fff;padding:clamp(28px,5vh,54px) clamp(20px,5vw,80px) clamp(104px,17vh,170px)}
+h1{font-weight:600;font-size:clamp(38px,5.8vw,92px);line-height:1;letter-spacing:-.055em;text-wrap:balance}
+main{padding:0 clamp(20px,5vw,80px) 64px;margin-top:clamp(-124px,-11vh,-70px)}
+.cards{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:clamp(14px,1.5vw,24px)}
+.card{display:flex;flex-direction:column;border-radius:28px;padding:clamp(22px,2vw,32px);color:#fff;box-shadow:0 26px 60px -30px rgba(10,12,16,.6);min-height:clamp(320px,46vh,470px)}
+.card:nth-child(1){background:#b92c20}.card:nth-child(2){background:#FFC341;color:#14161a}.card:nth-child(3){background:#1f4b3f}
+.card h2{font-size:clamp(17px,1.35vw,21px);font-weight:600;letter-spacing:-.02em}
+.card p.first{margin-top:3px;font-size:clamp(16px,1.2vw,19px);opacity:.86}
+.card blockquote{margin-top:auto;padding-top:26px;font-weight:600;font-size:clamp(25px,2.1vw,35px);line-height:1.16;letter-spacing:-.04em;text-wrap:pretty}
+.one .card blockquote{font-size:clamp(28px,3.7vw,62px);line-height:1.06;letter-spacing:-.05em;max-width:26ch}.one .card p.then{font-size:clamp(18px,1.6vw,26px)}
+.card p.then{margin-top:18px;padding-top:16px;border-top:1.5px solid currentColor;font-size:clamp(17px,1.25vw,20px);font-weight:500;line-height:1.35;letter-spacing:-.015em}.card p.then b{display:block;font-weight:600}
+.next{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(14px,1.7vw,28px);margin-top:clamp(36px,6vh,64px);list-style:none;padding:0;counter-reset:n}
+.next li{border-top:3px solid var(--ink);padding-top:14px;color:var(--soft);font-size:clamp(16px,1.2vw,18px);line-height:1.42}
+.next b{display:block;margin-bottom:5px;color:var(--ink);font-weight:600;font-size:clamp(20px,1.65vw,26px);line-height:1.18;letter-spacing:-.035em}
+h3{margin-top:clamp(44px,7vh,76px);font-size:clamp(26px,2.4vw,38px);font-weight:600;letter-spacing:-.045em;line-height:1.1}
+.after{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:clamp(14px,1.5vw,24px);margin-top:18px}
+.after section{background:#fff;border-radius:22px;padding:clamp(18px,1.7vw,26px)}
+.after h4{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.after dt{margin-top:16px;font-weight:600;font-size:16px}.after dd{margin:3px 0 0;color:#3c4148;font-size:17px;line-height:1.45}
+@media (max-width:860px){.cards,.after,.next{grid-template-columns:1fr}.card{min-height:0}.card blockquote{padding-top:20px;font-size:27px}}
+@media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none;min-height:3.1in}body{background:#fff;font-size:13px}@page{size:landscape;margin:8mm}}
+</style>
+</head>
+<body>
+<header><h1 id="top"></h1></header>
+<main>
+<div class="cards" id="cards"></div>
+<ol class="next">
+<li><b>Hand them the phone.</b>Go when it’s quiet. Press play, and don’t talk until it’s over.</li>
+<li><b>“When’s it slow?”</b>Write down exactly what they say. It goes on your quote.</li>
+<li><b id="price"></b>Say the number, then stop talking.</li>
+<li><b>“Want one?”</b><span id="start"></span></li>
+<li><b>“Want me to text it to you?”</b>That’s for “maybe.” Now you have their number, and a yes to send it.</li>
+</ol>
+<h3>When you get home</h3>
+<div class="after" id="after"></div>
+</main>
+<script>
+const nice = t => t.replace(/(^|[\s("“])"/g, "$1“").replace(/"/g, "”").replace(/'/g, "’"), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = nice(text); if (cls) e.className = cls; return e; }, $ = id => document.getElementById(id);
+const n = PLAN.people.length; document.body.style.setProperty("--n", n); if (n === 1) document.body.className = "one";
+$("top").textContent = n === 1 ? "One person. Fifteen seconds." : ["", "", "Two", "Three"][n] + " people. Fifteen seconds each.";
+$("price").textContent = nice(`"How much?" "It's ${PLAN.price}."`); $("start").textContent = nice(`Ask for it. It's ${PLAN.start} to start, and the rest when it's done.`);
+PLAN.people.forEach(p => {
+  const c = el("div", "", "card"); c.append(el("h2", p.name), el("p", p.first, "first"), el("blockquote", `"${p.say}"`)); if (p.then) { const t = el("p", `"${p.then}"`, "then"); t.prepend(el("b", "When it's over")); c.append(t); } $("cards").append(c);
+  const s = document.createElement("section"), dl = document.createElement("dl"); s.append(el("h4", p.name));
+  [["Today, if they said yes to the text", p.text], [p.day3[0], p.day3[1]], [p.day10[0] + ", then stop", p.day10[1]]].forEach(([a, b]) => dl.append(el("dt", a), el("dd", b))); s.append(dl); $("after").append(s);
+});
+</script>
+</body>
+</html>

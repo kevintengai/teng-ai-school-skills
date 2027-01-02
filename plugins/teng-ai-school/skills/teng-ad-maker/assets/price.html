@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Fill this in. Nothing below it needs to change. */
+const PRICE = {
+  what: "[[Lou's Barber Shop, one 15-second ad]]",
+  money: "$",
+  credits: 0,        // what costs.txt comes to, in dollars, like 2.16
+  aside: 40,         // put aside for credits and do-overs. The credits are inside it
+  hours: 0,          // their hours, plus one to talk to the owner and one for a round of changes
+  hour: 0,           // what an hour of their time is worth
+  price: 0,          // what goes on the quote
+  studio: 1500,      // one studio's list price for a 15-second AI ad, always in US dollars. null when you couldn't check it
+  studioNote: "Magic Motion Studio, in US dollars, January 1, 2027"
+};
+</script>
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--ink:#14161a;--soft:#5b6168;--paper:#f4f2ee;--credits:#d9382b;--aside:#e0a100;--you:#2b5cd9}
+body{font:400 18px/1.5 Geist,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;min-height:100vh}
+header{background:#111316;color:#fff;padding:clamp(26px,5vh,54px) clamp(22px,6vw,96px) clamp(120px,20vh,200px)}
+header small{display:block;font-size:clamp(15px,1.2vw,19px);font-weight:500;opacity:.66;margin-bottom:clamp(14px,2.6vh,28px)}
+h1{font-weight:600;font-size:clamp(38px,6.6vw,108px);line-height:.98;letter-spacing:-.055em;text-wrap:balance}
+main{padding:0 clamp(22px,6vw,96px) 54px;margin-top:clamp(-150px,-15vh,-92px)}
+.bar{display:flex;gap:3px;height:clamp(92px,17vh,170px)}
+.bar i{display:block;min-width:4px;border-radius:5px;transform-origin:left;animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
+.bar i:first-child{background:var(--credits);border-radius:14px 3px 3px 14px}.bar i:nth-child(2){background:var(--aside);animation-delay:.45s}.bar i:nth-child(3){background:var(--you);border-radius:5px 22px 22px 5px;animation-duration:1.7s;animation-delay:.9s}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.parts{display:flex;flex-wrap:wrap;gap:8px clamp(22px,3.4vw,56px);margin-top:18px;list-style:none;padding:0;font-size:clamp(17px,1.5vw,23px);letter-spacing:-.015em;color:var(--soft)}
+.parts li{display:flex;align-items:center;gap:11px}.parts li::before{content:"";width:15px;height:15px;border-radius:4px;background:var(--c)}.parts b{color:var(--ink);font-weight:600}
+.nums{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:clamp(14px,1.8vw,28px);margin-top:clamp(30px,5.4vh,58px);align-items:stretch}
+.nums div{padding:clamp(20px,2.2vw,34px);border-radius:26px;background:#fff;display:flex;flex-direction:column}
+.nums p{font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.nums strong{display:block;margin:.1em 0 .12em -.04em;font-weight:600;font-size:clamp(50px,6.2vw,100px);line-height:1;letter-spacing:-.06em}
+.nums span{margin-top:auto;color:var(--soft);font-size:clamp(15px,1.15vw,18px);line-height:1.4}
+.nums .mine{background:#FFC341}.nums .mine span{color:#4a3a10}
+@media (max-width:760px){.nums{grid-template-columns:1fr}.nums .mine{order:-1}.bar{height:84px}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+</style>
+</head>
+<body>
+<header><small id="what"></small><h1 id="top"></h1></header>
+<main>
+<div class="bar" id="bar" role="img"><i></i><i></i><i></i></div>
+<ul class="parts" id="parts"></ul>
+<section class="nums" id="nums"></section>
+</main>
+<script>
+const P = PRICE, $ = id => document.getElementById(id), nice = t => t.replace(/'/g, "’");
+const m = (n, cents) => P.money + n.toLocaleString("en-US", { minimumFractionDigits: cents && n % 1 ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+const time = P.hours * P.hour, floor = P.aside + time, pays = (P.price - P.aside) / P.hours, left = Math.max(0, P.aside - P.credits);
+$("what").textContent = nice(P.what) + ". Only for you, so don’t send this page to anybody.";
+$("top").textContent = `The credits cost ${m(P.credits, true)}. The rest is you.`;
+const parts = [["Credits", P.credits, "--credits", true], ["Room for do-overs", left, "--aside", true], [`You, ${P.hours} hours at ${m(P.hour, true)}`, time, "--you", true]];
+[...$("bar").children].forEach((e, i) => { e.style.flex = `${parts[i][1]} 1 0`; e.title = `${parts[i][0]}: ${m(parts[i][1], true)}`; });
+$("bar").setAttribute("aria-label", parts.map(p => `${p[0]} ${m(p[1], true)}`).join(", "));
+$("parts").innerHTML = parts.map(p => `<li style="--c:var(${p[2]})"><span>${p[0]}</span> <b>${m(p[1], true)}</b></li>`).join("");
+const box = (cls, a, b, c) => `<div class="${cls}"><p>${a}</p><strong>${b}</strong><span>${c}</span></div>`;
+$("nums").innerHTML = box("", "Don’t go under", m(floor), "That’s everything in the bar, added up. It’s private.")
+  + box("mine", "Your price", m(P.price), pays > 0 ? `That’s ${m(pays, true)} an hour for you, before taxes.` : "That’s less than it costs you. Ask for more, or do less.")
+  + (P.studio ? box("", "What one studio charges", "$" + P.studio.toLocaleString("en-US"), `For a 15-second AI ad. ${nice(P.studioNote)}.`) : "");
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=880">
+<meta name="robots" content="noindex">
+<title>Quote for [Business Name]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Anton&amp;display=swap"> <!-- or the font of their look -->
+<style id="brand">
+  /* Colors from the ad, and the font its name is set in */
+  :root {
+    --deep: #1e120b;       /* the darkest color in the ad, for the top of the page */
+    --on-deep: #fff6e6;    /* the words on it */
+    --accent: #d9382b;     /* the color of the button */
+    --on-accent: #ffffff;  /* the words on that. Black or white, whichever reads better */
+    --display: "Geist";    /* their words, big. Keep Geist unless the ad's own font reads well in a whole sentence */
+    --body: "Geist";
+  }
+</style>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { background: #d9dada; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body { color: #14161a; font: 400 14px/1.45 var(--body), "Helvetica Neue", Arial, sans-serif }
+  .page { width: 8.5in; min-height: 11in; margin: 28px auto; background: #fff; display: flex; flex-direction: column; overflow: hidden }
+
+  /* The top. Their words, and their ad on a phone */
+  .hero { position: relative; display: flex; flex-direction: column; height: 4.72in; padding: .46in .6in .5in; overflow: hidden; background: var(--deep); color: var(--on-deep) }
+  .hero::before { content: ""; position: absolute; right: -1.2in; top: -.5in; width: 5.6in; height: 5.6in; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 46%, transparent), transparent) }
+  .bar { position: relative; display: flex; flex-wrap: wrap; gap: 4px 20px; width: 4.75in; font-size: 13px; color: color-mix(in srgb, var(--on-deep) 74%, transparent) }
+  .bar b { color: var(--on-deep); font-weight: 600 }
+  .told { position: relative; margin-top: auto; width: 4.6in }
+  .told p { margin-bottom: 12px; color: color-mix(in srgb, var(--accent) 40%, var(--on-deep)); font-weight: 600; font-size: 13px }
+  blockquote { font: 600 46px/1.03 var(--display), sans-serif; letter-spacing: -.045em; text-wrap: balance }
+  .phone { position: absolute; right: .62in; top: .36in; width: 218px; padding: 7px; border-radius: 32px; background: #000; box-shadow: 0 0 0 1.5px #ffffff2e, 0 30px 60px #000b }
+  .phone div { position: relative; width: 204px; aspect-ratio: 9/16; border-radius: 26px; overflow: hidden; background: var(--deep) }
+  .phone video, .phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .phone canvas { display: none }
+  .sample { position: absolute; z-index: 2; right: .62in; top: 4.37in; width: 218px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--on-deep) }
+  .hero.words .told { width: 100% }
+
+  /* Everything under it. The script at the bottom shrinks this part a little if there's a lot to say */
+  .rest { flex: 1; display: flex; flex-direction: column; font-size: 14px }
+  .offer { display: grid; grid-template-columns: 1fr 2.95in; gap: .42in; padding: 2.3em .6in 1.6em }
+  h1 { margin-bottom: .44em; font: 600 2.1em/1.05 var(--display), sans-serif; letter-spacing: -.04em; text-wrap: balance }
+  ul { list-style: none }
+  li { position: relative; padding: .54em 0 .54em 1.95em; border-top: 1px solid #e6e3dd; font-size: 1.03em; line-height: 1.38 }
+  li::before { content: ""; position: absolute; left: 1px; top: .76em; width: 15px; height: 15px; border-radius: 50%; background: var(--accent) }
+  li::after { content: ""; position: absolute; left: 5.4px; top: calc(.76em + 4.6px); width: 5.5px; height: 3px; border: solid var(--on-accent); border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg) }
+  .price { display: flex; flex-direction: column; padding: 1.4em; border-radius: 22px; background: var(--accent); color: var(--on-accent) }
+  .price p { font-weight: 600; font-size: .93em }
+  .price strong { margin: auto 0 auto -.04em; padding: .18em 0; font: 600 4.9em/1 var(--display), sans-serif; letter-spacing: -.06em }
+  .half { display: grid; grid-template-columns: 5fr 6.4fr; gap: 6px }
+  .half span { padding: .75em .8em; border: 1.5px solid var(--on-accent); border-radius: 12px; font-size: .86em; line-height: 1.25 }
+  .half span:first-child { background: var(--on-accent); color: var(--accent) }
+  .half b { display: block; font-size: 1.36em; letter-spacing: -.02em }
+  .small { display: grid; grid-template-columns: 1fr 1fr; gap: 1.05em .42in; padding: 0 .6in 1.7em; color: #50565d; font-size: .93em }
+  .small h2 { margin-bottom: .1em; color: #14161a; font-size: 1em; font-weight: 600 }
+  .yes { display: grid; grid-template-columns: 2.55in 1fr 1.5in; gap: 0 .35in; align-items: end; margin-top: auto; padding: 1.4em .6in 1.7em; background: #f4f2ee; color: #50565d; font-size: .93em }
+  .yes b { display: block; margin-bottom: .2em; color: #14161a; font: 600 1.5em/1.1 var(--display), sans-serif; letter-spacing: -.03em }
+  .yes div { padding-top: .35em; border-top: 1.5px solid #14161a }
+  .blank { border-bottom: 1.5px dashed currentColor; white-space: nowrap }
+
+  @page { margin: 0 }
+  @media print { html { background: #f4f2ee } .page { width: 100%; min-height: 10.95in; margin: 0 } .still video { display: none } .still canvas { display: block } }
+</style>
+</head>
+<body>
+<main class="page">
+  <!-- No ad to show yet? Delete the phone and use class="hero words" -->
+  <header class="hero">
+    <div class="bar"><b class="blank">[Your Name]</b><span class="blank">[Phone Number]</span><span class="blank">[Email]</span><span class="blank">[Date]</span></div>
+    <!-- The ad is for somebody else's business? Keep this line and say what it is. It's for them? Delete it -->
+    <p class="sample">An example I made</p>
+    <div class="phone"><div><video src="[[the finished tall ad, like lous-barber-ad.mp4]]" autoplay muted loop playsinline></video><canvas></canvas></div></div>
+    <div class="told">
+      <p>What you told me</p>
+      <blockquote>“<span class="blank">[Their Words]</span>”</blockquote>
+    </div>
+  </header>
+
+  <div class="rest">
+  <section class="offer">
+    <div>
+      <h1>A commercial for <span class="blank">[Business Name]</span></h1>
+      <ul>
+        <li>A 15-second ad, tall, for Reels, TikTok and Stories</li>
+        <li>The same ad for your feed</li>
+        <li>Your real name, price and address on it, with captions and music</li>
+        <li>One round of changes</li>
+      </ul>
+    </div>
+    <div class="price">
+      <p>Your price, in <span class="blank">[US Dollars]</span></p>
+      <strong>[Price]</strong>
+      <div class="half"><span><b>[Half]</b>to start</span><span><b>[Half]</b>after your changes</span></div>
+    </div>
+  </section>
+
+  <section class="small">
+    <div><h2>When it’s ready</h2><p><span class="blank">[One Week]</span> after I get the first half and your photo.</p></div>
+    <div><h2>What I need from you</h2><p><span class="blank">[A Photo Of Something You Really Made]</span>, your okay to use it, and one person who says “go.”</p></div>
+    <div><h2>One round of changes</h2><p>You send me one list within 7 days of getting the ad, and I change it all at once. Then it’s done, and the second half is due. No list? It’s due after the 7 days. Anything more, and I’ll tell you the price first.</p></div>
+    <div><h2>Not in this price</h2><p>What you pay Instagram, Facebook or Google to show it to people. You pay them yourself, and you pick how much.</p></div>
+    <div><h2>If you change your mind</h2><p>Before I start, you get the first half back. After that, it covers the work I’ve done. If I can’t finish it, you get it all back.</p></div>
+    <div><h2>When it’s yours</h2><p>Once it’s paid for. That’s when “Concept” comes off. <span class="ai">I make the scenes with AI, so turn on the AI label when you post it.</span></p></div>
+  </section>
+
+  <footer class="yes">
+    <p><b>Sound good?</b>Reply “yes” or sign here. This price is good for <span class="blank">[30 Days]</span>, until <span class="blank">[Date]</span>.</p>
+    <div>Name</div><div>Date</div>
+  </footer>
+  </div>
+</main>
+<script>
+  // Always one page. Their words get as big as the top allows, and the rest gets as big as the page allows.
+  const page = document.querySelector(".page"), rest = document.querySelector(".rest"), told = document.querySelector(".told"), words = document.querySelector("blockquote");
+  const fit = () => {
+    words.style.fontSize = "";
+    for (let size = parseFloat(getComputedStyle(words).fontSize); size > 19 && told.offsetTop < 92; size--) words.style.fontSize = size - 1 + "px";
+    page.style.minHeight = 0;
+    for (let size = 15.25; size >= 10; size -= .25) { rest.style.fontSize = size + "px"; if (page.offsetHeight <= 1046) break; }
+    page.style.minHeight = "";
+  };
+  fit(); document.fonts.ready.then(fit);
+  // Paper can't play a video, so the PDF gets the last picture of the ad, with the name and the button on it.
+  const phone = document.querySelector(".phone div");
+  if (phone) {
+    const ad = phone.querySelector("video"), still = phone.querySelector("canvas"), last = document.createElement("video");
+    last.muted = true; last.preload = "auto"; last.src = ad.src;
+    last.onloadedmetadata = () => { last.currentTime = Math.max(0, last.duration - 1); };
+    last.onseeked = () => { still.width = last.videoWidth; still.height = last.videoHeight; still.getContext("2d").drawImage(last, 0, 0); phone.classList.add("still"); };
+  }
+</script>
+</body>
+</html>
