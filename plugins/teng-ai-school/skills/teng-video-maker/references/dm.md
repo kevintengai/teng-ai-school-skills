@@ -9,6 +9,7 @@ They do every click and every sign-in. You write the messages, give them one scr
 - The thing they promised exists, and the link opens on a phone. Open it and look. If you can't open it yourself, ask them to, and to tell you what they see. If it doesn't open, say so right away. You can still write the messages, but don't switch anything on until it works.
 - Their Instagram is a **Business or Creator** account. In the app, look in Settings and activity for Account type and tools, then Switch to professional account. Business if they sell something, Creator if they mostly post. Either one works, it doesn't cost anything, and they can switch back. **A professional account is always public, and everybody who's waiting to follow gets let in.** If theirs is private, tell them that first.
 - They have a second Instagram account, or a friend, to test with.
+- **Only on Facebook?** Then this is when they make an Instagram account, with the same name. They do that part themselves. Manychat can answer under a Facebook business Page too, but that's a different setup, and these steps are only for Instagram. Until it's ready, they answer the word by hand.
 
 ## Write the messages first
 
@@ -25,6 +26,7 @@ gift: "Here's the price list you asked for.", giftButton: "See the prices", link
 - Three public replies, all worded differently. The same reply 200 times looks like spam.
 - Two messages, because Instagram only lets a business send one message to somebody who commented. Tapping the button is what opens the conversation.
 - If somebody asks something else, they answer that one themselves.
+- **If what they get is a phone number,** write the number in `gift`, so they don't have to tap anything to see it. Check it one digit at a time.
 
 ## Set it up
 
@@ -55,6 +57,10 @@ From the second account, type the word under that old post. Then check four thin
 It only answers somebody's **first** comment on a post, so every new test needs an account that hasn't commented there.
 
 Also ask: "When you tapped the button, was it the right page?" It works only when the answer is yes.
+
+## Put the link in their profile, too
+
+If the TikTok or YouTube ending says "It's on my Instagram," somebody's going to go and look. It isn't true until the same link is there. On their phone, in Instagram: their profile, **Edit profile**, **Links**, **Add external link**, paste it, **Done**. That's from Instagram's help page, read January 1, 2027. Then open their profile from another account and tap it.
 
 ## Point it at the real videos
 

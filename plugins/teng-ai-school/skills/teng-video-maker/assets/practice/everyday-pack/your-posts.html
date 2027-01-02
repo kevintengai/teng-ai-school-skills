@@ -271,7 +271,7 @@ const page = {
   // Big words shrink until they fit, and a poster shrinks until all of it is on one screen
   const fitWide = (n, room) => { n.style.fontSize = ''; for (let k = 0; k < 4; k++) { const r = document.createRange(); r.selectNodeContents(n); const w = r.getBoundingClientRect().width; if (w <= room()) break; n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room() / w * .99 + 'px' } }
 
-  const word = plain(on.word), posts = list(on.posts), apps = list(on.apps), others = apps.filter(a => a !== 'Instagram')
+  const word = plain(on.word), posts = list(on.posts), apps = list(on.apps), others = apps.filter(a => a !== 'Instagram' && a !== 'Facebook')
   const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)
   document.title = 'Posts for ' + plain(on.brand)
   say('#brand', on.brand); say('#foot', on.brand); say('#word', word); say('#get', `and I’ll send you ${dot(on.get)}`)
@@ -290,10 +290,12 @@ const page = {
     const card = p.cover ? make('div', 'reel', picture(p.cover)) : reelCard(p)
     at('#posts').append(make('li', '', card, make('h3', 'day', p.day || '[Day]'), make('p', 'when', [p.date || '[Date]', p.time || '[Time]'].join(', ')), tick('It’s up', p.video)))
   })
-  show('#files', posts.length && others.length)
+  show('#files', posts.length && (others.length || apps.includes('Facebook')))
   if (at('#files')) {
     const names = posts.map(p => p.video), insta = apps.includes('Instagram')
-    if (insta) at('#files').append(make('div', '', make('h3', '', `Instagram gets *${join(names)}.*`), make('p', '', `In your videos folder, look for ${join(names.map(n => n + '.mp4'))}, one for each day. They end on the word, because Instagram is the one that answers by itself.`)))
+    const files = `In your videos folder, look for ${join(names.map(n => n + '.mp4'))}, one for each day.`
+    if (insta) at('#files').append(make('div', '', make('h3', '', `Instagram gets *${join(names)}.*`), make('p', '', `${files} They end on the word, because Instagram is the one that answers by itself.`)))
+    if (apps.includes('Facebook')) at('#files').append(make('div', '', make('h3', '', insta ? 'Facebook gets the *same ones.*' : `Facebook gets *${join(names)}.*`), make('p', '', `${insta ? '' : files + ' '}When somebody types ${word} there, you send it yourself, because the word’s only set up on Instagram.`)))
     if (others.length) at('#files').append(make('div', '', make('h3', '', `${join(others)} ${others.length > 1 ? 'get' : 'gets'} the *other ${names.length > 1 ? 'ones' : 'one'}.*`), make('p', '', `Look for the ${names.length > 1 ? ['', '', 'two', 'three'][names.length] || 'ones' : 'one'} with “other apps” in the name, like ${names[0]} (other apps).mp4. Typing the word does nothing there, so ${names.length > 1 ? 'these end' : 'it ends'} a different way.`)))
   }
   show('#todo', list(on.todo).length)

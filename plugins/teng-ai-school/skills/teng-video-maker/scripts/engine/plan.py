@@ -4,10 +4,10 @@ import json
 import os
 import re
 
-from .media import FPS, Trouble, from_iphone, probe
+from .media import FPS, TURNS, Trouble, full_path, from_iphone, probe
 
-KEYS = {"title", "say", "say_other", "words", "voice", "voice_other", "show", "also", "secs", "at", "focus", "focus2", "zoom", "speed", "sound", "light", "hold", "whole", "face"}
-TOP_KEYS = {"look", "accent", "paper", "behind", "brand", "word", "get", "link", "openings", "rest", "ending", "cover", "music", "effects", "note"}
+KEYS = {"title", "say", "say_other", "words", "voice", "voice_other", "show", "also", "secs", "at", "focus", "focus2", "zoom", "speed", "sound", "light", "hold", "whole", "face", "happens", "hush"}
+TOP_KEYS = {"look", "accent", "paper", "behind", "brand", "word", "get", "link", "openings", "rest", "ending", "cover", "music", "effects", "turn", "note"}
 
 
 def load(folder):
@@ -19,12 +19,41 @@ def load(folder):
             plan = json.load(f)
     except json.JSONDecodeError as e:
         raise Trouble(f"edit.json has a typo on line {e.lineno}: {e.msg}.")
+    turns(plan, folder)
     odd = set(plan) - TOP_KEYS
     if odd:
         raise Trouble(f"edit.json has something I don't know: {', '.join(sorted(odd))}. I know {', '.join(sorted(TOP_KEYS))}.")
     if not plan.get("openings"):
         raise Trouble("edit.json needs at least one opening.")
     return plan
+
+
+def peek(folder):
+    """The plan, if there's one yet. Looking at the clips works without it."""
+    try:
+        return load(folder)
+    except Trouble:
+        return {}
+
+
+def turns(plan, folder):
+    """Remember which clips are lying on their side, and which way to turn them: {"clips/IMG_0412.mov": "right"}."""
+    TURNS.clear()
+    asked = plan.get("turn") or {}
+    if not isinstance(asked, dict):
+        raise Trouble("In edit.json, \"turn\" needs the name of the clip, like \"turn\": {\"clips/IMG_0412.mov\": \"right\"}.")
+    for name, way in asked.items():
+        places = [os.path.join(folder, name), os.path.join(folder, "clips", os.path.basename(name))]
+        path = next((x for x in places if os.path.exists(x)), None)
+        if not path:
+            raise Trouble(f"edit.json says to turn {name}, and I can't find it. Check the name.")
+        quarter = {"right": 1, "over": 2, "left": 3}.get(str(way).strip().lower())
+        if quarter is None:
+            try:
+                quarter = round(float(way) / 90) % 4
+            except (TypeError, ValueError):
+                raise Trouble(f"I can turn {name} \"right\", \"left\" or \"over\", and edit.json says \"{way}\".")
+        TURNS[full_path(from_iphone(path))] = quarter
 
 
 def page_words(path, keys=None):
@@ -85,6 +114,45 @@ def plain(word):
 def reading_time(text, title=False):
     n = len(text.split())
     return max(2.3, 1.0 + 0.30 * n) if title else max(1.9, 0.8 + 0.29 * n)
+
+
+def read_first(plan, b, text, voice, other):
+    """For a moment where people read, and then something happens. How long they get before it does, in seconds."""
+    if voice:
+        return sum(z - a for a, z in voice[1]) + 0.3
+    if b["part"] != "ending":
+        return reading_time(text, bool(b.get("title")))
+    word, get = plan.get("word") or "", plan.get("get") or ""
+    if other or not word:
+        return max(2.2, 0.6 + 0.27 * len(f"{get} {plan.get('link') or 'Ask me in the comments'}".split()))
+    return max((38 + 3 * len(word)) / FPS + 1.2, 0.6 + 0.27 * len(f"Type {word} and I'll send you {get}".split()))
+
+
+def pace_of(b, show, before, what):
+    """Line a clip up, so it happens right after people are done reading. Gives back (where the clip starts, its pace, how long it goes on)."""
+    info, when = probe(show[0]), float(b["happens"])
+    if info["photo"]:
+        raise Trouble(f"{what}: nothing happens in a photo, so \"happens\" needs a clip.")
+    if not show[1] <= when < info["seconds"] - 0.1:
+        raise Trouble(f"{what}: \"happens\" is the second in the clip when it happens. {os.path.basename(show[0])} goes from {show[1]:g} to {info['seconds']:.1f} here, so {when:g} doesn't fit.")
+    after = (min(show[2], info["seconds"]) if show[2] and show[2] > when else min(info["seconds"], when + 1.8)) - when
+    if b.get("secs"):
+        before = max(0.5, float(b["secs"]) - after)
+    lead = when - show[1]
+    if lead >= before:
+        return when - before, None, before, after
+    slow = min(1.0, max(0.5, lead / before))  # the part before it plays slower. If that isn't enough, it waits on its first picture
+    return show[1], (max(0.0, before - lead / slow), lead, slow), before, after
+
+
+def clip_time(b, f):
+    """Where we are in the clip, f pictures into a moment."""
+    t = f / FPS
+    if not b["pace"]:
+        return b["show"][1] + t * b["speed"]
+    wait, until, slow = b["pace"]
+    t = max(0.0, t - wait) * slow
+    return b["show"][1] + (t if t < until else until + (t - until) / slow)
 
 
 def timed_words(say, heard, start, end):
@@ -171,6 +239,8 @@ def beats(plan, version, folder, heard, other=False):
     for i, b in enumerate(raw):
         what = f"{version}, {b['part']}, moment {i + 1}"
         odd = set(b) - KEYS - {"part"}
+        if "turn" in odd:
+            raise Trouble(f"{what}: \"turn\" goes at the top of edit.json, next to \"look\", because the clip's lying down everywhere you use it. Like \"turn\": {{\"clips/IMG_0412.mov\": \"right\"}}.")
         if odd:
             raise Trouble(f"{what} has something I don't know: {', '.join(sorted(odd))}. I know {', '.join(sorted(KEYS))}.")
         voice = voice_spot(b["voice"], folder, what) if b.get("voice") else None
@@ -187,7 +257,13 @@ def beats(plan, version, folder, heard, other=False):
         if not show:
             raise Trouble(f"{what} has no picture. Add \"show\": \"clips/name.mov@0\".")
         text = b.get("title") or b.get("words") or b.get("say") or ""
-        if b.get("secs"):
+        pace, happens = None, None
+        if b.get("happens") is not None:
+            if b.get("speed"):
+                raise Trouble(f"{what} has \"happens\" and \"speed\". Take \"speed\" out, because \"happens\" works out the timing by itself.")
+            begin, pace, happens, after = pace_of(b, show, read_first(plan, b, text, voice, other), what)
+            show, secs = (show[0], begin, show[2]), happens + after
+        elif b.get("secs"):
             secs = float(b["secs"])
         elif voice:
             secs = sum(z - a for a, z in voice[1]) + (1.3 if b["part"] == "ending" else 0)
@@ -198,10 +274,12 @@ def beats(plan, version, folder, heard, other=False):
         frames = max(8, int(round(secs * FPS)))
         beat = dict(part=b["part"], title=b.get("title"), words=b.get("words"), say=b.get("say"), voice=voice, show=show, secs=frames / FPS, frames=frames,
                     also=spot(b["also"], folder, what) if b.get("also") else None, at=b.get("at", "low"), focus=tuple(b.get("focus") or ()), focus2=tuple(b.get("focus2") or (0.5, 0.4)),
-                    zoom=float(b.get("zoom", 1)), speed=float(b.get("speed", 1)), sound=b.get("sound"), light=float(b.get("light", 0)), hold=b.get("hold", False), whole=bool(b.get("whole")), face=bool(b.get("face")), where="low" if b.get("title") and b.get("at") == "low" else "high", what=what)
+                    zoom=float(b.get("zoom", 1)), speed=float(b.get("speed", 1)), sound=b.get("sound"), light=min(3.0, float(b.get("light", 0))), hold=b.get("hold", False), whole=bool(b.get("whole")), face=bool(b.get("face")), pace=pace, happens=happens, hush=min(1.0, float(b.get("hush") or 0)), where="low" if b.get("title") and b.get("at") == "low" else "high", what=what)
         beat["talks"] = bool(voice and os.path.abspath(voice[0]) == os.path.abspath((beat["also"] or show)[0]) and not probe(voice[0])["photo"])
+        if beat["talks"] and happens is not None and not beat["also"]:
+            raise Trouble(f"{what}: somebody's talking in that clip, so it can't wait for people to read. Take \"happens\" out, and give it more \"secs\" instead.")
         length = probe(show[0])["seconds"]
-        if not beat["talks"] and not probe(show[0])["photo"] and "speed" not in b:
+        if not beat["talks"] and not probe(show[0])["photo"] and "speed" not in b and happens is None:
             room = length - show[1] - 0.1
             if room < beat["secs"]:
                 beat["speed"] = max(0.6, room / beat["secs"])  # a clip that's a bit short plays a bit slower, so it doesn't freeze
@@ -210,6 +288,7 @@ def beats(plan, version, folder, heard, other=False):
             cuts = voice[1]
             inside = [w for w in heard.get(os.path.basename(voice[0]), []) if w["end"] > cuts[0][0] + 0.02 and w["start"] < cuts[-1][1] - 0.02]
             beat["timed"] = timed_words(said, on_the_cut(inside, cuts), 0.0, sum(z - a for a, z in cuts))
+            beat["around"] = [(w["start"], w["end"]) for w in heard.get(os.path.basename(voice[0]), [])]  # everything they said in that clip, so the quiet spots are easy to find
         out.append(beat)
         last = beat
     return out

@@ -18,6 +18,7 @@ CLIP = (".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp", ".hevc")
 SOUND = (".m4a", ".mp3", ".wav", ".aac", ".ogg", ".flac", ".opus")
 QUIET = {"creationflags": 0x08000000} if os.name == "nt" else {}
 ONE = threading.Lock()
+TURNS = {}  # the clips somebody has to turn, and how many quarter turns to the right. plan.load fills it in from edit.json
 
 
 class Trouble(Exception):
@@ -46,8 +47,23 @@ def is_photo(path):
     return str(path).lower().endswith(PHOTO)
 
 
-@functools.lru_cache(None)
+def full_path(path):
+    return os.path.normcase(os.path.abspath(str(path)))
+
+
 def probe(path):
+    """What's in a file, the way the person wants to see it. So it's already turned, if edit.json says to turn it."""
+    info, k = _probe(str(path)), TURNS.get(full_path(path), 0)
+    return dict(info, turn=k, w=info["h"], h=info["w"]) if k % 2 else dict(info, turn=k)
+
+
+def turned(info):
+    """The filter that turns a clip that's lying on its side."""
+    return {1: "transpose=1,", 2: "hflip,vflip,", 3: "transpose=2,"}.get(info["turn"], "")
+
+
+@functools.lru_cache(None)
+def _probe(path):
     """Size the right way up, length, frame rate, sound, and if it's an extra-bright phone video (HDR)."""
     if not os.path.exists(path):
         raise Trouble(f"I can't find {path}. Check the name and the folder.")
@@ -127,15 +143,58 @@ def _make_lut(kind, path):
             raise
 
 
-def color_fix(info):
+def stops(light):
+    """How far a dark clip gets lifted, in stops, like on a camera."""
+    return 1.5 * light
+
+
+def lift(x, light):
+    """Where each brightness ends up, from 0 to 1, in a really dark clip. The bright parts bend instead of blowing out."""
+    x = np.asarray(x, float)
+    y = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4) * 2 ** stops(light)
+    y = np.where(y > 0.5, 1 - 0.5 * np.exp(-(y - 0.5) / 0.5), y)
+    return np.where(y <= 0.0031308, 12.92 * y, 1.055 * np.maximum(y, 1e-9) ** (1 / 2.4) - 0.055)
+
+
+def brighten(light):
+    """The filters for a dark room. They keep the color strong, because lifting a dark clip turns it gray."""
+    x = np.concatenate([np.linspace(0, 0.12, 9), np.linspace(0.12, 1, 17)[1:]])
+    curve = " ".join(f"{a:.4f}/{min(1.0, b):.4f}" for a, b in zip(x, lift(x, light)))
+    s, (r, g, b) = 1 + 0.05 * light, (0.2126, 0.7152, 0.0722)
+    row = lambda i: ":".join(f"{'rgb'[i]}{'rgb'[j]}={k * (1 - s) + (s if i == j else 0):.4f}" for j, k in enumerate((r, g, b)))
+    return f"format=gbrp10le,curves=interp=pchip:all='{curve}',colorchannelmixer={row(0)}:{row(1)}:{row(2)},format=rgb24"
+
+
+def brighter(img, light):
+    """The same thing for a photo."""
+    from PIL import Image
+    x = np.arange(256) / 255
+    y = lift(x, light) if light > 1 else np.interp(x, [0, 0.25, 0.6, 1], [0, 0.25 + 0.16 * light, 0.6 + 0.14 * light, 1])
+    bands = list(img.split())
+    table = [int(round(v * 255)) for v in np.clip(y, 0, 1)]
+    return Image.merge(img.mode, [b.point(table) for b in bands[:3]] + bands[3:])
+
+
+@functools.lru_cache(None)
+def _can_clean():
+    return b" hqdn3d " in run(["-filters"]).stdout
+
+
+def clean_up(light):
+    """A dark clip is full of speckles, and making it brighter makes them brighter too. So they come out first."""
+    return f"hqdn3d={2 * light:.1f}:{2 * light:.1f}:{4 * light:.1f}:{4 * light:.1f}," if light > 1 and _can_clean() else ""
+
+
+def color_fix(info, light=0.0):
     """The filters that bring any phone's color to normal RGB."""
+    last = brighten(light) if light > 1 else "format=rgb24"
     matrix = info["matrix"] or ("bt709" if max(info["w"], info["h"]) >= 1000 else "smpte170m")
     name = {"smpte170m": "bt601", "bt470bg": "bt601", "bt2020nc": "bt2020", "bt2020c": "bt2020"}.get(matrix, matrix)
     side = "full" if info["full"] else "limited"
     if info["hdr"]:
         cube = os.path.basename(_hdr_lut(info["hdr"]))  # only its name, and ffmpeg starts in that folder. A name like O'Brien in the path would break it
-        return f"scale=in_color_matrix=bt2020:in_range={side}:out_range=full,format=gbrp10le,lut3d=file={cube}:interp=tetrahedral,format=rgb24"
-    return f"scale=in_color_matrix={name}:in_range={side}:out_range=full,format=rgb24"
+        return f"scale=in_color_matrix=bt2020:in_range={side}:out_range=full,format=gbrp10le,lut3d=file={cube}:interp=tetrahedral,{last}"
+    return f"scale=in_color_matrix={name}:in_range={side}:out_range=full,{last}"
 
 
 def from_iphone(path):
@@ -178,6 +237,9 @@ def photo(path):
                     img = ImageCms.profileToProfile(img, wide, ImageCms.createProfile("sRGB"), outputMode="RGB")
             except Exception:
                 pass
+        k = TURNS.get(full_path(path), 0)
+        if k:
+            img = img.transpose({1: Image.ROTATE_270, 2: Image.ROTATE_180, 3: Image.ROTATE_90}[k])
         return img.convert("RGBA")
 
 
@@ -203,16 +265,18 @@ def backdrop(small):
 class Still:
     """A photo, ready to be used like a clip."""
 
-    def __init__(self, path, size, focus=(0.5, 0.5), back=(255, 255, 255), whole=False):
+    def __init__(self, path, size, focus=(0.5, 0.5), back=(255, 255, 255), whole=False, middle=None, light=0.0):
         from PIL import Image
         self.info, self.short, self.cut = probe(path), 0, 0
         img, (w, h) = photo(path), size
+        if light:
+            img = brighter(img, light)
         if self.info["clear"] or whole:
             page = Image.new("RGBA", size, (*back, 255)) if self.info["clear"] else backdrop(np.asarray(img.convert("RGB"))).convert("RGBA").resize(size)
             thing = img.crop(img.getchannel("A").getbbox()) if self.info["clear"] else img
             k = min(w * (0.82 if self.info["clear"] else 1.0) / thing.width, h * (0.41 if self.info["clear"] else 0.56) / thing.height)
             thing = thing.resize((max(1, int(thing.width * k)), max(1, int(thing.height * k))), Image.LANCZOS)
-            page.alpha_composite(thing, (int((w - thing.width) / 2), max(0, int(h * (0.34 if self.info["clear"] else 0.42) - thing.height / 2))))
+            page.alpha_composite(thing, (int((w - thing.width) / 2), max(0, int(h * (middle or (0.34 if self.info["clear"] else 0.42)) - thing.height / 2))))
             self.picture = np.asarray(page.convert("RGB"))
         else:
             k = max(w / img.width, h / img.height)
@@ -230,12 +294,12 @@ class Still:
 class Whole:
     """A wide clip shown from edge to edge, with its background carried out to fill the phone."""
 
-    def __init__(self, path, start, count, speed, light):
+    def __init__(self, path, start, count, speed, light, pace=None, middle=None):
         info = probe(path)
         k = min(W / info["w"], H * 0.62 / info["h"])
         w, h = int(info["w"] * k) // 2 * 2, int(info["h"] * k) // 2 * 2
-        self.inner = Frames(path, start, count, (w, h), (0.5, 0.5), speed, light)
-        self.info, self.page, self.at, self.cut = info, None, (int((W - w) / 2), int(H * 0.44 - h / 2)), 0
+        self.inner = Frames(path, start, count, (w, h), (0.5, 0.5), speed, light, pace)
+        self.info, self.page, self.at, self.cut = info, None, (int((W - w) / 2), int(H * (middle or 0.44) - h / 2)), 0
 
     @property
     def short(self):
@@ -255,9 +319,11 @@ class Whole:
 
 
 class Frames:
-    """Reads a stretch of a clip as pictures, already scaled and cropped. Call next() once per video frame."""
+    """Reads a stretch of a clip as pictures, already scaled and cropped. Call next() once per video frame.
+    `pace` is for a moment where people read first, and then something happens: (seconds on the first picture, seconds of clip
+    until it happens, and how fast that part plays). After that, it plays at its own speed."""
 
-    def __init__(self, path, start, count, size, focus=(0.5, 0.45), speed=1.0, light=0.0):
+    def __init__(self, path, start, count, size, focus=(0.5, 0.45), speed=1.0, light=0.0, pace=None):
         self.info = info = probe(path)
         self.size = (w, h) = size
         self.count, self.last, self.short = count, None, 0
@@ -265,8 +331,14 @@ class Frames:
         cw, ch = min(info["w"], int(w / scale) // 2 * 2), min(info["h"], int(h / scale) // 2 * 2)
         x = int(min(max(focus[0] * info["w"] - cw / 2, 0), info["w"] - cw)) // 2 * 2
         y = int(min(max(focus[1] * info["h"] - ch / 2, 0), info["h"] - ch)) // 2 * 2
-        steps = [f"setpts=(PTS-STARTPTS)/{speed:.4f}", f"fps={FPS}", f"crop={cw}:{ch}:{x}:{y}", color_fix(info), f"scale={w}:{h}:flags=bicubic"]
-        if light:
+        steps = [f"setpts=(PTS-STARTPTS)/{speed:.4f}", f"fps={FPS}"]
+        if pace:
+            wait, until, slow = pace
+            steps = [f"setpts='if(lt(T-STARTT,{until:.4f}),(T-STARTT)/{slow:.4f},{until / slow:.4f}+T-STARTT-{until:.4f})/TB'", f"fps={FPS}"]
+            if wait > 0.01:
+                steps.append(f"tpad=start_duration={wait:.4f}:start_mode=clone")
+        steps += [f"{turned(info)}crop={cw}:{ch}:{x}:{y}", clean_up(light) + color_fix(info, light), f"scale={w}:{h}:flags=bicubic"]
+        if 0 < light <= 1:
             steps.append(f"curves=all='0/0 0.25/{min(0.25 + 0.16 * light, 0.5):.3f} 0.6/{min(0.6 + 0.14 * light, 0.85):.3f} 1/1'")
         args = [ffmpeg(), "-hide_banner", "-loglevel", "error", "-nostdin"]
         args += ["-ss", f"{max(start, 0):.3f}", "-i", os.path.abspath(path), "-an", "-sn", "-dn"]
@@ -306,7 +378,7 @@ def still(path, at, width=360):
         page = Image.new("RGBA", img.size, (128, 128, 128, 255))
         page.alpha_composite(img)
         return np.asarray(page.convert("RGB").resize((width, height), Image.LANCZOS))
-    out = run(["-loglevel", "error", "-ss", f"{max(at, 0):.3f}", "-i", os.path.abspath(path), "-vf", f"{color_fix(info)},scale={width}:{height}", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
+    out = run(["-loglevel", "error", "-ss", f"{max(at, 0):.3f}", "-i", os.path.abspath(path), "-vf", f"{turned(info)}{color_fix(info)},scale={width}:{height}", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
               cwd=tempfile.gettempdir()).stdout
     if len(out) != width * height * 3:
         return np.zeros((height, width, 3), np.uint8)

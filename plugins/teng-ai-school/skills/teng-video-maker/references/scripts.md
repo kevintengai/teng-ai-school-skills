@@ -17,6 +17,7 @@ If they already wrote three, use those, and only fix what breaks a rule below. E
 - If it's local, say the town once. Put it in all three openings or in none of them, so it isn't the thing that changed. If it sounds strange in the question, start the middle with it, "Hamilton, if yours has these, it's the spray," or put it in the ending.
 - It makes sense to a stranger with no sound and no caption.
 - It has to be true, and they have to be able to film it. No fake emergencies, no "you won't believe."
+- **Each one opens on a different picture,** or two of them look like the same video. Show another thing, or the same thing from another side. B shows the marks up close, from the side. C is a finger on the marks, from straight on.
 - Never start with hello, your name, "today I want to talk about" or "did you know."
 
 ## The middle
@@ -36,9 +37,9 @@ Instagram is the only one that sends the message by itself. For TikTok and YouTu
 | Their profile there | `link` |
 |---|---|
 | Has a link in it | `Link in my profile` |
-| TikTok won't let them add one yet | `It's on my Instagram, @theirname`, and put that name in the TikTok bio too |
+| TikTok won't let them add one yet | `It's on my Instagram, @theirname`, and put that name in the TikTok bio too. **It isn't true until the link is in their Instagram profile** (dm.md), so say that when you write it, and again when the video's done |
 | You don't know, or they have neither | `Ask me in the comments`. It's always true, and they answer by hand |
-| They only post on Instagram | Leave it empty |
+| They only post on Instagram or Facebook | Leave it empty. On Facebook, they answer the word by hand |
 
 TikTok lets somebody add a website link once they have 1,000 followers or a verified business account. That's from TikTok's help page, read January 1, 2027. YouTube calls them channel profile links, in YouTube Studio under Customization.
 
@@ -73,9 +74,9 @@ If there's only one good opening in there, make the other two with words on the 
 It all goes on `your-videos.html`, with the film list (pages.md):
 
 - `question` is the question people keep asking, word for word. It's the biggest thing on the page.
-- `openings` are A, B and C. `see` says what the camera sees in the first second, in a few words.
+- `openings` are A, B and C. `see` says what the camera sees in the first second, in a few words. Read the three in a row. If two sound like the same picture, change one.
 - `rest` is the middle, one line for each screen or each thing they say.
 - `word`, `get` and `link` are the ending. `get` has to fit "I'll send you my price list."
-- `ask` is for any line that isn't backed up by offer.txt. Write it as a question, like "Are both mirrors really the same age?" Take it out once they've answered.
+- `ask` is for any line that isn't backed up by offer.txt. Write it as a question, like "Are both mirrors really the same age?" If somebody guessed the answer the video is built on, that question goes first. Take it out once they've answered.
 
 Then say: *"Happy with these? If you can, read the three openings out loud to somebody who's on their phone, and see which one makes them look up."* Wait for a yes before they film.

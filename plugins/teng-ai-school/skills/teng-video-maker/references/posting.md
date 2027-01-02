@@ -6,7 +6,7 @@ Nothing gets scheduled or posted until they've watched the finished video and sa
 
 - The word works, and the link behind it opens the right page (dm.md). If that won't be ready by the first day, move the days.
 - There's a separate `(other apps)` video for TikTok and YouTube. The normal one says "Type CLEAN," and nothing would answer there.
-- What that ending says is true for their profile. Most new TikTok accounts can't have a link yet (scripts.md).
+- What that ending says is true for their profile. Most new TikTok accounts can't have a link yet (scripts.md). If it says "It's on my Instagram," the link has to be in their Instagram profile first (dm.md). Until it's there, keep "Put the link in your Instagram profile" in `todo`.
 - You know their account names and their time zone.
 - **If any clip was made with AI, the post needs the app's own AI label.** If the tool you're using can't switch it on, they post that one by hand.
 
@@ -16,6 +16,7 @@ They go on `your-posts.html` as `captions`, one for each app, with a copy button
 
 - **Instagram.** First line: `Type CLEAN and I'll send you my price list.` Then the answer in two or three short lines, for people who read before they watch. Three hashtags at the most, or none.
 - **TikTok and YouTube.** No comment word. The first line is the question and the answer together: "Black marks on your mirror? Spray the cloth, not the glass." The last line says where to get it, the same way the ending does. YouTube also needs a `title` for each video, under 70 characters. Use each one's opening line.
+- **Facebook** gets the same videos and the same caption as Instagram. Nothing answers by itself there, so they send the link when somebody types the word. Put "Facebook" in `apps`, and the page says so.
 - Same facts as `offer.txt`. Nothing new.
 - All three videos get the same text. If that changes too, they won't know what worked.
 

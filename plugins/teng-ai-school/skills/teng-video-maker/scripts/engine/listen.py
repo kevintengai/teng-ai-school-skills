@@ -6,6 +6,7 @@ import re
 
 import numpy as np
 
+from .hush import behind
 from .media import CLIP, SOUND, Trouble, level, probe, sound
 from .plan import plain
 
@@ -116,6 +117,14 @@ def settings(folder):
     return {k: kept.get(k) for k in ("language", "better")}
 
 
+def noise_note(clip):
+    """What to do about a fan or a TV behind somebody's voice. Only this can tell, because it knows when they're talking."""
+    gap = clip.get("behind")
+    if gap is None or gap >= 22:
+        return ""
+    return f"something's on behind the voice, like a fan or a TV. Put \"hush\": {1 if gap < 18 else 0.5} on the lines from this clip"
+
+
 def listen(folder, size="base.en", language=None, hint="", say=print, again=False, get=False):
     """Listen to every clip that changed since last time. Saves work/heard.json and work/heard.txt."""
     files = clip_files(folder)
@@ -133,17 +142,20 @@ def listen(folder, size="base.en", language=None, hint="", say=print, again=Fals
             clips[name] = old[name]
             continue
         info = probe(f)
-        words = []
+        words, gap = [], None
         if info["sound"]:
             ears = ears or model(size, get)
             say(f"Listening to {name}, {info['seconds']:.0f} seconds")
             words = hear(f, ears, language, hint)
-        clips[name] = dict(seconds=round(info["seconds"], 2), stamp=stamp, parts=split(words))
+            gap = behind(f, [(w["start"], w["end"]) for w in words], info["seconds"])
+        clips[name] = dict(seconds=round(info["seconds"], 2), stamp=stamp, behind=gap if gap is None else round(gap, 1), parts=split(words))
+        if noise_note(clips[name]):
+            say(f"{name}: {noise_note(clips[name])}")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(clips=clips, language=language, better=size.startswith("small")), f, ensure_ascii=False, indent=0)
     lines = []
     for name, c in clips.items():
-        lines.append(f"{name}  ({c['seconds']:.1f} seconds)" + ("" if c["parts"] else "  nobody talks in this one"))
+        lines.append(f"{name}  ({c['seconds']:.1f} seconds)" + ("" if c["parts"] else "  nobody talks in this one") + (f"  {noise_note(c)}" if noise_note(c) else ""))
         lines += [f"  {p['start']:7.2f} to {p['end']:7.2f}  {p['text']}" for p in c["parts"]]
         lines.append("")
     with open(os.path.join(work, "heard.txt"), "w", encoding="utf-8") as f:

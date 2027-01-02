@@ -14,14 +14,15 @@ Four designed pages, in `assets/pages`. They match the look of the videos. Use t
 1. **Copy the file** into their folder with a copy command. Keep the name, except `the-thing.html`, which gets named for what it is, like `price-list.html`.
 2. **Read only the first 50 lines.** Everything you change is between `const page = {` and `}`. The notes next to each line say what goes there. Everything under that is the design, so leave it alone.
 3. Use the same `look`, `accent`, `paper` and `behind` as `edit.json`, or what's in `offer.txt` if there isn't one yet.
-4. **Stars go around the one or two words that matter,** like `"Stop *spraying* your mirror."` One pair in a line.
-5. Keep the quotes at both ends of every line, and the comma after it. Inside a line, `’` is always safe.
-6. Something they haven't told you goes in square brackets, like `[Price]` or `[Phone Number]`. It shows up with a dashed line under it, so nobody misses it. Tell them which ones are left.
-7. **Open it for them:** `start "" "<the file>"` in a Windows command window, `Invoke-Item "<the file>"` in PowerShell, `open "<the file>"` on a Mac. If you have a browser tool, look at it yourself first.
+4. On `your-videos.html`, get `say` and `outside` right, because the page picks the window rule from them. For a thing, the window's behind them. When somebody talks, they face it.
+5. **Stars go around the one or two words that matter,** like `"Stop *spraying* your mirror."` One pair in a line.
+6. Keep the quotes at both ends of every line, and the comma after it. Inside a line, `’` is always safe.
+7. Something they haven't told you goes in square brackets, like `[Price]` or `[Phone Number]`. It shows up with a dashed line under it, so nobody misses it. Tell them which ones are left.
+8. **Open it for them:** `start "" "<the file>"` in a Windows command window, `Invoke-Item "<the file>"` in PowerShell, `open "<the file>"` on a Mac. If you have a browser tool, look at it yourself first.
 
 Say the important part in the chat too, because not everybody opens the page. If it only says "there's a typo in the top part," a quote or a comma is missing in what you wrote.
 
-A change later is the same thing: fix that line in the top part, and ask them to refresh the page. If their page looks older than the one in `assets/pages`, copy the new one and move their part over.
+**A change later** is the same thing: fix that line in the top part, and ask them to refresh the page. If their page is older than the one in `assets/pages`, copy the new one over it, and put everything between `const page = {` and `}` back in. Then ask them to refresh it, and to take the photo again if they already took one.
 
 ## Sending one to somebody
 

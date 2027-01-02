@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image
 
 from . import draw, looks, plan as P
-from .media import FPS, H, RATE, W, Frames, Still, Trouble, Whole, Writer, level, loudness, probe, run, sound, still, write_wav
+from .hush import gaps, hush
+from .media import FPS, H, RATE, W, Frames, Still, Trouble, Whole, Writer, level, lift, loudness, probe, run, sound, still, write_wav
 
 STEP = RATE // FPS
 
@@ -55,6 +56,16 @@ def effect(kind, seed=0):
     return np.repeat(s[:, None], 2, 1).astype(np.float32)
 
 
+def only_noise(path, words, most=8.0):
+    """Up to eight seconds of a clip where nobody's talking, to learn what the noise sounds like."""
+    found, left = [], most
+    for a, b in sorted(gaps(words, probe(path)["seconds"]), key=lambda g: g[0] - g[1]):
+        if left > 0.1:
+            found.append(sound(path, a, min(b - a, left)))
+            left -= b - a
+    return np.vstack(found) if found else np.zeros((0, 2), np.float32)
+
+
 def soundtrack(beats, plan, folder, out):
     total = sum(b["frames"] for b in beats) * STEP
     voice, near, fx = (np.zeros((total, 2), np.float32) for _ in range(3))
@@ -64,6 +75,8 @@ def soundtrack(beats, plan, folder, out):
         if b["voice"]:
             path, cuts = b["voice"]
             s = np.vstack([_fade(sound(path, a, z - a), 0.006, 0.012) for a, z in cuts])
+            if b["hush"]:
+                s = hush(s, only_noise(path, b.get("around", [])), [(w["start"], w["end"]) for w in b.get("timed", [])], b["hush"])
             db = level(s, RATE)
             loud = np.percentile(db[db > db.max() - 40], 75) if db.max() > -60 else -90
             noisy.append(loud - np.percentile(db, 5))
@@ -72,7 +85,13 @@ def soundtrack(beats, plan, folder, out):
             voice[at:at + len(s)] += s
             talking = True
         elif b["sound"] is not False and not probe(b["show"][0])["photo"] and probe(b["show"][0])["sound"] and (b["speed"] == 1 or b["sound"]):
-            s = sound(b["show"][0], b["show"][1], n / RATE)
+            if b["pace"]:  # the picture waits for people to read, and the sound has to land when it happens
+                early = int((b["happens"] - b["pace"][1]) * RATE)
+                s = np.vstack([np.zeros((early, 2), np.float32), _fade(sound(b["show"][0], b["show"][1], (n - early) / RATE), 0.04, 0)])
+            else:
+                s = sound(b["show"][0], b["show"][1], n / RATE)
+            if b["hush"]:
+                s = hush(s, np.zeros((0, 2), np.float32), None, b["hush"])
             db = level(s, RATE)
             if db.max() > -62:
                 s *= 10 ** (np.clip(-27 - np.percentile(db, 90), -20, 14) / 20)
@@ -124,6 +143,8 @@ def brightness_of(path, at, light=0.0):
     """How much shade white words need on this clip. 1 is a normal clip, lower is a dark one."""
     info = probe(path)
     picture = still(path, min(at + 0.3, max(0.0, info["seconds"] - 0.1)) if not info["photo"] else 0, 160)
+    if light > 1:
+        picture, light = lift(picture / 255.0, light) * 255, 0
     return float(np.clip((picture[: int(picture.shape[0] * 0.6)].mean() * (1 + 0.35 * light) - 25) / 75, 0.2, 1.0))
 
 
@@ -139,12 +160,24 @@ def stamp(plan, version, other=False):
     """Changes when something this video really uses changes. Each ending has its own words."""
     ending = {k: v for k, v in (plan.get("ending") or {}).items() if k.endswith("_other") == other or k not in ("say", "voice", "say_other", "voice_other")}
     parts = [plan.get(k) for k in ("look", "accent", "paper", "behind", "brand", "link" if other else "word", "get", "music", "effects", "rest")] + [ending, plan["openings"].get(version)]
+    used = json.dumps(parts, ensure_ascii=False)
+    turned = {k: v for k, v in (plan.get("turn") or {}).items() if os.path.basename(k) in used}
+    if turned:
+        parts.append(turned)
     return hashlib.md5(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+UNDER = 0.62  # how far down a product stands when giant letters are over it
+
+
+def stands_low(b, look):
+    """In `loud`, the first line is so big that it lands on a product that's shown whole. So the line stays small, and the product goes under it."""
+    return bool(look.name == "loud" and b["title"] and b["where"] == "high" and not b["also"] and not b["focus"] and (b["whole"] or probe(b["show"][0])["clear"]))
 
 
 def scene_for(b, look, plan, other=False):
     """The look's drawing for one moment."""
-    b["effects"] = []
+    b["effects"], b["low"] = [], stands_low(b, look)
     if b["part"] == "ending":
         word, get = plan.get("word", ""), plan.get("get", "the link")
         if other or not word:
@@ -161,7 +194,7 @@ def scene_for(b, look, plan, other=False):
             parts += look.say(P.to_frames(P.groups(b["timed"], look.say_chars, look.say_words), b["frames"]), "seam")[0]
         return looks.Scene(parts)
     if b["title"]:
-        scene = look.opening(b["title"], b["frames"], face=b["talks"] or b["face"], at=b["where"], bright=brightness_of(b["show"][0], b["show"][1], b["light"]))
+        scene = look.opening(b["title"], b["frames"], face=b["talks"] or b["face"] or b["low"], at=b["where"], bright=brightness_of(b["show"][0], b["show"][1], b["light"]))
         if b.get("timed") and not same_words(b):
             parts, shade = look.say(P.to_frames(P.groups(b["timed"], look.say_chars, look.say_words), b["frames"]), "high" if b["where"] == "low" and scene.page is None else "low" if scene.page is None else "floor")
             scene.parts += parts
@@ -220,8 +253,8 @@ def readers(b, scene, look):
         _, top, bottom, _ = rects
         size = lambda r: (int(r[2] * 1.05) // 2 * 2, int(r[3] * 1.05) // 2 * 2)
         two = b["also"]
-        below = lambda a, n: Still(two[0], size(bottom), b["focus2"], look.behind) if probe(two[0])["photo"] else Frames(two[0], a, n, size(bottom), b["focus2"], 1.0, b["light"])
-        above = Still(path, size(top), b["focus"] or (0.5, 0.5), look.behind) if info["photo"] else Frames(path, start, b["frames"], size(top), b["focus"] or (0.5, 0.5), b["speed"], b["light"])
+        below = lambda a, n: Still(two[0], size(bottom), b["focus2"], look.behind, light=b["light"]) if probe(two[0])["photo"] else Frames(two[0], a, n, size(bottom), b["focus2"], 1.0, b["light"])
+        above = Still(path, size(top), b["focus"] or (0.5, 0.5), look.behind, light=b["light"]) if info["photo"] else Frames(path, start, b["frames"], size(top), b["focus"] or (0.5, 0.5), b["speed"], b["light"], b["pace"])
         return above, Chain(below, cuts, b["frames"]) if cuts else below(two[1], b["frames"]), rects
     wide = W
     if scene.page is not None:
@@ -230,10 +263,10 @@ def readers(b, scene, look):
         wide = int(min(H * need, info["w"] * H / info["h"])) // 2 * 2
         wide = max(W, wide)
     if info["photo"]:
-        return Still(path, (wide, H), b["focus"] or (0.5, 0.5), look.behind, b["whole"]), None, None
+        return Still(path, (wide, H), b["focus"] or (0.5, 0.5), look.behind, b["whole"], UNDER if b.get("low") else None, b["light"]), None, None
     if b["whole"]:
-        return Whole(path, start, b["frames"], b["speed"], b["light"]), None, None
-    whole = lambda a, n: Frames(path, a, n, (wide, H), b["focus"] or ((0.5, 0.42) if b["talks"] else (0.5, 0.5)), b["speed"], b["light"])
+        return Whole(path, start, b["frames"], b["speed"], b["light"], b["pace"], UNDER if b.get("low") else None), None, None
+    whole = lambda a, n: Frames(path, a, n, (wide, H), b["focus"] or ((0.5, 0.42) if b["talks"] else (0.5, 0.5)), b["speed"], b["light"], b["pace"])
     return Chain(whole, cuts, b["frames"]) if cuts else whole(start, b["frames"]), None, None
 
 
@@ -245,6 +278,8 @@ def anchor(b, scene):
         _, _, w, h, _, _ = scene.panel(999)
         spare = H - min(H, W * h / w)
         return 0.5, max(0.0, 0.5 - 110 / spare) if spare > 1 else 0.5
+    if b.get("low"):
+        return 0.5, UNDER
     if probe(b["show"][0])["clear"]:
         return 0.5, 0.34  # a cut-out product grows from its own middle, so its top never gets sliced
     if not b["talks"]:
@@ -259,6 +294,32 @@ def blend(scene, reader):
         scene.page = plain
 
 
+def picture_at(b, scene, look, f, words=True):
+    """One picture of a moment, drawn straight from the plan. Without the words, it shows what's under them."""
+    last = probe(b["show"][0])["seconds"] - 0.2
+    now = dict(b, frames=1, pace=None, show=(b["show"][0], min(P.clip_time(b, f), last) if last > 0 else 0.0, None))
+    if b["talks"]:
+        t = f / FPS
+        for a, z in b["voice"][1]:
+            if t <= z - a:
+                break
+            t -= z - a
+        now["voice"] = (b["voice"][0], [(a + t, z)])
+        if b["also"]:
+            now["also"] = (b["also"][0], a + t, None)
+        else:
+            now["show"] = (b["show"][0], a + t, None)
+    r, two, rects = readers(now, scene, look)
+    image = r.next()
+    blend(scene, r)
+    drawn = scene if words else looks.Scene(page=scene.page, panel=scene.panel)
+    picture = draw.paint(drawn, image, f, b["zoom"], anchor(b, scene), two.next() if two else None, rects, 1.0, (0.5, 0.46))
+    for x in (r, two):
+        if x:
+            x.close()
+    return picture
+
+
 def preview(folder, version, other=False, width=216):
     """A quick storyboard of one version, drawn straight from the plan. Takes a few seconds."""
     from concurrent.futures import ThreadPoolExecutor
@@ -269,31 +330,14 @@ def preview(folder, version, other=False, width=216):
     for b in beats:
         scene, n = scene_for(b, look, plan, other), b["frames"]
         at = [0, int(n * 0.55), n - 3] if b["part"] == "opening" and b["title"] else [int(n * 0.5), n - 2] if b["part"] == "ending" else [int(n * 0.3), int(n * 0.8)] if b["say"] else [int(n * 0.6)]
+        if b["happens"] is not None:  # right before it happens, the middle of it, and the end
+            k = int(b["happens"] * FPS)
+            at = sorted({min(at[0], k - 1), k - 1, min(n - 2, k + (n - k) // 3), n - 2})
         jobs += [(b, scene, f) for f in at]
 
     def one(job):
         b, scene, f = job
-        last = probe(b["show"][0])["seconds"] - 0.2
-        now = dict(b, frames=1, show=(b["show"][0], min(b["show"][1] + f / FPS * b["speed"], last) if last > 0 else 0.0, None))
-        if b["talks"]:
-            t = f / FPS
-            for a, z in b["voice"][1]:
-                if t <= z - a:
-                    break
-                t -= z - a
-            now["voice"] = (b["voice"][0], [(a + t, z)])
-            if b["also"]:
-                now["also"] = (b["also"][0], a + t, None)
-            else:
-                now["show"] = (b["show"][0], a + t, None)
-        r, two, rects = readers(now, scene, look)
-        image = r.next()
-        blend(scene, r)
-        picture = draw.paint(scene, image, f, b["zoom"], anchor(b, scene), two.next() if two else None, rects, 1.0, (0.5, 0.46))
-        for x in (r, two):
-            if x:
-                x.close()
-        return picture.resize((width, width * H // W), Image.LANCZOS)
+        return picture_at(b, scene, look, f).resize((width, width * H // W), Image.LANCZOS)
 
     with ThreadPoolExecutor(4) as pool:
         cells = list(pool.map(one, jobs))
@@ -369,7 +413,9 @@ def render(folder, version, other=False, threads=0, say=print):
                 if r.short > 6:
                     warn.append(f"{b['what']}: {os.path.basename(r.info['path'])} ran out {r.short / FPS:.1f} seconds early, so its last picture is held. If it looks stuck, start the clip earlier or make this moment shorter.")
                 r.close()
-        record.append(dict(part=b["part"], start=(done - b["frames"]) / FPS, seconds=b["frames"] / FPS, show=os.path.basename(b["show"][0]), talks=b["talks"],
+        if b["pace"] and b["pace"][0] > 0.6:
+            warn.append(f"{b['what']}: {os.path.basename(b['show'][0])} only has {b['pace'][1]:.1f} seconds before it happens, so it waits on its first picture for {b['pace'][0]:.1f} seconds. If that looks stuck, use a clip that starts earlier.")
+        record.append(dict(part=b["part"], start=(done - b["frames"]) / FPS, seconds=b["frames"] / FPS, show=os.path.basename(b["show"][0]), talks=b["talks"], happens=b["happens"],
                            text=(b["title"] or b["words"] or b["say"] or "").replace("*", ""), said=((b["say"] or b["title"] or "") if b["voice"] else "").replace("*", ""), kind="title" if b["title"] else "words" if b["words"] else "say" if b["say"] else "",
                            boxes=[[round(v) for v in p.box] + [p.at] for p in scene.parts if getattr(p, "box", None)]))
     writer.finish()
@@ -394,12 +440,13 @@ def cover(folder, version):
     path, at, _ = P.spot(chosen, folder, "cover") if chosen else (first["show"][0], first["show"][1] + first["secs"] * 0.45, None)
     text = first["title"] or first["words"] or first["say"] or ""
     two = None if chosen or not first["also"] else (first["also"][0], first["also"][1] + first["secs"] * 0.45, None)
-    b = dict(first, show=(path, at, None), frames=1, also=two, talks=first["talks"] and not two)
-    scene = looks.Scene(look.tell(text, 60, "seam", now=True)[0]) if two else look.opening(text, 60, still=True, face=first["talks"] or first["face"], at=first["where"], bright=brightness_of(path, at, first["light"]))
+    b = dict(first, show=(path, at, None), frames=1, pace=None, also=two, talks=first["talks"] and not two)
+    b["low"] = stands_low(b, look)
+    scene = looks.Scene(look.tell(text, 60, "seam", now=True)[0]) if two else look.opening(text, 60, still=True, face=first["talks"] or first["face"] or b["low"], at=first["where"], bright=brightness_of(path, at, first["light"]))
     r, second, rects = readers(b, scene, look)
     image = r.next()
     blend(scene, r)
-    picture = draw.paint(scene, image, 0, first["zoom"], anchor(first, scene), second.next() if second else None, rects, 1.0, (0.5, 0.46))
+    picture = draw.paint(scene, image, 0, first["zoom"], anchor(dict(first, low=b["low"]), scene), second.next() if second else None, rects, 1.0, (0.5, 0.46))
     for x in (r, second):
         if x:
             x.close()

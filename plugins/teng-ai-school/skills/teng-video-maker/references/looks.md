@@ -29,6 +29,8 @@ Very pale colors, like cream or baby pink, disappear in `loud`. Use a stronger c
 
 A product photo with a see-through background stands on a color, inside the card or the arch. The engine picks a strong one from the accent. To choose it yourself, add `behind`. The practice backpack uses the same dark blue for `paper` and `behind`, so everything floats.
 
+In `loud`, the first line is huge. So when the product's a cut-out, or shown `whole`, the line gets smaller and the product goes under it by itself. Leave `focus` out there, or you're placing it by hand.
+
 ## Changing the look later
 
 Change `look`, and `accent` if they want a new color. **If the plan has a `paper` or a `behind`, take them out,** or the old colors come along and the new look doesn't look like its picture. So to give the practice backpack the fancy one with the arch: `"look": "hearth"`, and delete those two lines. Only a color name, like pink? Pick a strong one, like `#D6336C`, and say it's your pick.

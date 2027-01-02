@@ -294,23 +294,26 @@ const page = {
   if (at('#rest')) { say('#rest h2', 'Then they all go *like this.*'); rest.forEach((r, i) => at('.beats').append(make('li', '', make('b', '', String(i + 1)), make('h3', '', r.line), make('p', '', r.see || '')))) }
   if (at('#ending')) {
     const word = plain(on.word)
+    if (!on.link) say('#ending .kicker', 'How it ends')   // nothing about Instagram when there's only one ending
     say('#ending h2', `Type *${word}* and I’ll send you ${on.get}.`); at('.typed i').textContent = (plain(on.brand).match(/[A-Za-zÀ-ÿ0-9]/) || ['?'])[0].toUpperCase()
     at('.typed b').textContent = word; at('.typed b').style.setProperty('--n', word.length)
     say('.back', /^(the|a|an|my|our|your)\b/i.test(on.get || '') ? `Here’s ${on.get}.` : `Here you go. ${on.get || ''}`)
-    if (on.link) say('.else', `On TikTok and YouTube, the word doesn’t send anything. So there, the last line is “${plain(on.link)}.”`); else at('.else').remove()
+    if (on.link) say('.else', `On TikTok and YouTube, the word doesn’t send anything. So there, the last line is “${plain(on.link)}.”${/instagram/i.test(on.link) ? ' Put the link in that profile first. Until it’s there, that line isn’t true.' : ''}`); else at('.else').remove()
     new IntersectionObserver((seen, watch) => seen.forEach(s => s.isIntersecting && (s.target.classList.add('go'), watch.disconnect())), { threshold: .4 }).observe(at('.chat'))
   }
   if (at('#ask')) { say('#ask h2', 'Check *these first.*'); list(on.ask).forEach(q => at('#ask ul').append(make('li', '', q))) }
 
   const snap = text => { const s = make('p', 'snap'); s.innerHTML = camera; s.append(make('span', '', text)); return s }
   if (at('#film')) {
-    ;['Hold the phone upright, like you’re texting.', 'Wipe the lens with your shirt.', on.outside ? 'Keep the sun behind the phone.' : 'Face a window.', 'Hold still for a second at both ends.', ...list(on.rules)].forEach(r => at('#film .side ul').append(make('li', '', dot(r))))
+    // The light has to land on what the phone is looking at. So it's behind you when you film a thing, and in front of you when you talk
+    const light = on.outside ? ['Keep the sun behind the phone.'] : on.say === true ? ['Filming a thing? Keep the window behind you or beside you.', 'Talking? Face the window.'] : ['Keep the window behind you or beside you.']
+    ;['Hold the phone upright, like you’re texting.', 'Wipe the lens with your shirt.', ...light, 'Hold still for a second at both ends.', ...list(on.rules)].forEach(r => at('#film .side ul').append(make('li', '', dot(r))))
     at('#film .snap').replaceWith(snap('Take a photo of this screen'))
     at('.shots').classList.toggle('many', film.length > 4)
     film.forEach(f => { const p = make('p', '', f.how ? dot(f.how) + ' ' : ''); if (f.secs) p.append(make('b', '', f.secs + ' seconds')); at('.shots').append(make('li', '', make('h3', '', dot(f.shot)), p)) })
   }
   if (at('#talk')) {
-    ;[...(on.say === 'voice' ? ['Film first. Then do this somewhere quiet.', 'Hold the phone close.'] : []), 'One line at a time.', 'Mess up? Stop for a second, and say it again.', 'Don’t stop recording. Claude finds the good one.'].forEach(r => at('#talk .side ul').append(make('li', '', r)))
+    ;[...(on.say === 'voice' ? ['Film first. Then do this somewhere quiet.', 'Hold the phone close.'] : on.outside ? [] : ['Face the window.']), 'One line at a time.', 'Mess up? Stop for a second, and say it again.', 'Don’t stop recording. Claude finds the good one.'].forEach(r => at('#talk .side ul').append(make('li', '', r)))
     at('#talk .snap').replaceWith(snap('Take a photo of this one, too'))
     const line = (tag, text, cls) => at('.lines').append(make('li', cls || '', make('b', '', tag), make('p', '', plain(text))))
     openings.forEach((o, i) => line(letter(i), o.say || o.line, 'first')); rest.forEach((r, i) => line(String(i + 1), r.say || r.line))

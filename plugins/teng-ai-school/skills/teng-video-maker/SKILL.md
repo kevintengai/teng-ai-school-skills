@@ -20,7 +20,8 @@ The person may have never edited anything, and may hate being on camera. Use eve
 1. **Look first.** See what's in the folder.
    - Finished videos in `videos`, a `your-posts.html` or a `results.html`, or they come back with numbers: they want a change, the DM, the posting or the results. See "Later on."
    - `your-videos.html` and a `clips` folder with videos in it: go to step 5.
-   - `your-videos.html` and nothing filmed yet: tell them where they left off in two or three lines, open the page, finish anything with a `[blank]` in it, and help them film (step 4).
+   - **A zip, or clips that aren't in `clips` yet:** that's how they come out of Google Drive. Open the zip, put the clips straight into `clips`, and leave the zip where it is.
+   - `your-videos.html` and nothing filmed yet: tell them where they left off in two or three lines, open the page, finish anything with a `[blank]` in it, and help them film (step 4). If the file says "Face a window." anywhere, it's an old page, and that's wrong for anything but a face. Put their part into the new one before they film ([references/pages.md](references/pages.md), "A change later").
    - **Clips, but no scripts:** they filmed first, and that's fine. Do step 5, then look at the clips and listen to them (the first two commands in step 6). Write the offer and the scripts from what's really there. If they already say something good, use their words. Ask only for what the clips can't tell you. Their scripts go on `your-videos.html` too, without the film list.
    - `offer.txt` with no scripts: go to step 3.
    - They want to practice, or have nothing filmed: copy everything inside `assets/practice/everyday-pack` into their folder. Don't interview them. It's a made-up backpack brand with its offer, pictures and plan ready, and all four pages filled in, so they can see everything they'll get. Tell them that, open `your-videos.html` for them, and ask if they want to see the videos get made. Then go to step 5. Once the videos are done, show them the other three pages. The numbers in its `results.html` are made up. The plan's already written and nobody talks, so in step 6 you only make the storyboard and the videos. Make all three at once, and skip the TikTok versions unless they ask. The checker will say there's hardly any sound. It's a quiet one, so that's normal. They can change the words, the look and the color as much as they like. It isn't a real bag, so they don't post it.
@@ -33,7 +34,7 @@ The person may have never edited anything, and may hate being on camera. Use eve
 5. **Get the tools ready, once.** See if it's already done: run `video.py ready` with the Python in `teng-video-tools` in their home folder (`env/Scripts/python.exe` on Windows, `env/bin/python` on a Mac). On Windows, try plain `python` next. On a Mac, don't, because plain `python3` can pop up a window asking to install developer tools. If one says READY, use that one for everything. If not, read [references/setup.md](references/setup.md) and ask before you install anything.
 6. **Edit.** Follow [references/editing.md](references/editing.md). If a question under "Check these first" on their page is still open, ask it now. Look at the clips, write `edit.json`, find the takes, look at the storyboard, and make **one** version first.
 7. **Check it yourself before they see it.** Run `video.py check`, then open the picture it makes for each video and really look. Fix what you find. [references/checks.md](references/checks.md) says what cheap looks like.
-8. **Show them the first one,** and wait for a yes. Then make the other two, and the `--other` versions if they post on TikTok or YouTube. Tell them in a few lines: where the videos are, how many takes you went through if they talked, any line on screen they didn't say, and what you couldn't check. You can't hear the music or judge a voice, so ask them to listen once with the sound on.
+8. **Show them the first one,** and wait for a yes. Then make the other two, and the `--other` versions if they post on TikTok or YouTube. Tell them in a few lines: where the videos are, how many takes you went through if they talked, any line on screen they didn't say, and what you couldn't check. If the TikTok ending says it's on their Instagram, tell them that isn't true until the link is in that profile. You can't hear the music or judge a voice, so ask them to listen once with the sound on.
 9. **Then the word.** Offer to set up the DM with [references/dm.md](references/dm.md), and the posts with [references/posting.md](references/posting.md). In that order, because the word has to work before anybody types it. Both go on `your-posts.html`.
 
 Run the scripts with full paths, because the work happens in their folder: `"<python>" "<this skill's folder>/scripts/video.py" make "<their folder>"`. Making three videos can take a few minutes on a small laptop, so say so before you start, and run it in the background if you can.
@@ -41,6 +42,7 @@ Run the scripts with full paths, because the work happens in their folder: `"<py
 ## What makes these feel expensive
 
 - **The first line is on screen in the first picture,** big enough to read while scrolling.
+- **Three first lines, three different first pictures.** If two open on the same one, they look like the same video.
 - **You see it while they say it.** If they talk about the mirror, show the mirror.
 - **One thought per screen.** Twelve words at the most when nobody's talking.
 - **No dead air.** The engine closes the pauses. You cut the sentences nobody would miss.
@@ -53,6 +55,7 @@ Write the way they talk. Short sentences, real numbers, no hashtags in the video
 ## Lines you don't cross
 
 - Nothing goes in a video that isn't in `offer.txt` or approved by them. That includes prices, results, years, guarantees, reviews and "best in town."
+- **No video built on a guess.** If nobody knows that the answer's true, it doesn't get filmed until somebody who does has said so.
 - No promises about views, followers or sales. Three posts are a first try.
 - **If a clip looks like AI made it,** ask. You don't have to stop for the answer, and you can still make the video. But it can't pass as their own cake, their own customer or their real results, and it needs the app's AI label when they post it. If you aren't sure, say "this looks like it might be AI" and let them tell you.
 - Faces of customers, kids and strangers only with a yes from them, or a yes from the parents.
@@ -66,6 +69,8 @@ Write the way they talk. Short sentences, real numbers, no hashtags in the video
 |---|---|
 | "They're done, now what?" | Step 9. The word first, then the posts |
 | "Change the first line," "it's too fast," "my face is covered" | Change that line in `edit.json`, make a storyboard, then make that video again. [references/editing.md](references/editing.md) |
+| "It's too dark," "it's sideways," "I can hear the TV" | `light`, `turn` and `hush` in [references/editing.md](references/editing.md), "Fixing things" |
+| "Let them read it, then I drop it" | `happens`, in the same place |
 | "I filmed it again" | Put the new clip in `clips`, delete the old `voice` from those lines, and run `takes` again |
 | "Change the word" | Everywhere it's the word people type: `offer.txt`, all their pages, `word` in `edit.json`, and Manychat if it's on. Then make the videos again, because the ending shows it. Leave it alone where it's only a normal word in a line, and tell them |
 | "I don't want to talk after all" | `say: false` on `your-videos.html`, and take the talking shot off `film`. The same lines go on the screen, so in `edit.json` they're `words`, not `say`. If they already took photos of the page, they need new ones |

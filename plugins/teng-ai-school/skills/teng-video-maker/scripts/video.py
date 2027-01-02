@@ -2,7 +2,7 @@
 """Finds the good takes, cuts the videos and checks them. Run it with the Python that setup made (references/setup.md).
 
   video.py ready                      is this computer set up?
-  video.py clips       FOLDER         a picture of every clip, and what to know about each one
+  video.py clips       FOLDER [CLIP]  a picture of every clip, and what to know about each one. With a name, twenty pictures of that one
   video.py listen      FOLDER         write down everything that was said  (--better hears more, --language es for Spanish, --download after a yes)
   video.py takes       FOLDER         find the best take of every "say" line and put it in edit.json
   video.py storyboard  FOLDER [A]     a quick drawing of the video, in a few seconds
@@ -45,7 +45,7 @@ def main():
 
 
 def run(job, folder, rest, flags, language):
-    from engine import build, check, listen, media, plan as P
+    from engine import build, check, listen, media, plan as P, under
     kept = listen.settings(folder) if job != "ready" else {}
     language = language or kept.get("language")
     better = "--better" in flags or kept.get("better")
@@ -64,6 +64,9 @@ def run(job, folder, rest, flags, language):
         return 0 if made.returncode == 0 else 2
 
     if job == "clips":
+        if rest:
+            print("\n".join(check.closer(folder, c) for c in rest))
+            return 0
         print("\n".join(check.look_at_clips(folder)))
         print(f"Look at {os.path.join(folder, 'work', 'clips.jpg')}. The thin lines mark the quarters, for \"focus\".")
 
@@ -94,6 +97,7 @@ def run(job, folder, rest, flags, language):
         for v in rest or list(P.load(folder)["openings"])[:1]:
             out, seconds = build.preview(folder, v, "--other" in flags)
             print(f"{v}: {seconds:.1f} seconds. Look at {out}")
+            print("".join(f"  MOVE THESE WORDS  {n}\n" for n in under.words_on_top(folder, [v])[0]), end="")
 
     elif job == "make":
         plan = P.load(folder)
