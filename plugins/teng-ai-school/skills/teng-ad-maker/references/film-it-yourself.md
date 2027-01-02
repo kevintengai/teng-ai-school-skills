@@ -2,6 +2,8 @@
 
 Same line, same plan, same three shots. A real product in good light looks great, and it's always the right cake.
 
+**Practicing with the bakery?** Their cake doesn't have to look like ours. Any cake works, and so does anything else in the kitchen, like cookies or a loaf of bread. Ask what they've got before you write the lines. If it isn't a chocolate cake, leave our cake photo out, and change the product, the customer, the facts, the line and what can never change in `brief.txt`, so the ad says what people see. There's nothing to pay for, so leave out the credits, and use the three shots below, 5, 4 and 6 seconds.
+
 ## Give them this list
 
 Fill it in from their plan and keep it to one screen, so they can take a photo of it and have it on their phone. Under each shot, give one line for where the phone goes, and two or three short lines for what happens, second by second. Any longer and it doesn't fit on a phone. Assume they're filming alone, so say what the phone leans on.
@@ -23,7 +25,7 @@ The order they film in can be different from the order in the ad. For a before a
 > Step back. Film 10 seconds of somebody really doing it.
 >
 > **Shot 3: [the whole thing]**
-> Keep the product a little below the middle, and the whole top half of the screen empty. Move a little closer, very slowly, then hold still. 10 seconds.
+> Keep the product a little below the middle, and the whole top half of the screen empty. Move a little closer, very slowly, then hold still. 10 seconds. (Alone, with the phone leaning on something? Just hold still.)
 >
 > Do each one three times, and keep your favorite of each.
 
@@ -52,17 +54,26 @@ Make a folder called `clips` and open it for them. AirDrop on a Mac. Anywhere el
 
 ## Pick the best seconds
 
-Can you look inside a video here? Then look, pick the best seconds of each, and say why. If you can't, start each one at second 3, because the first seconds are usually the phone being put down. Open the storyboard and ask what they see: is anything dark, shaky or covered, and should one start earlier or later? Then change `from` and open it again.
+Can you look inside a video here? Then look, pick the best seconds of each, and say why. That takes the tools from "Put it together" below, so set those up first if they asked for the finished ad, too. `make_ad.py sheet` puts a few moments of a video in one picture. If you can't, start each one at second 3, because the first seconds are usually the phone being put down. Open the storyboard and ask what they see: is anything dark, shaky or covered, and should one start earlier or later? Then change `from` and open it again.
 
 Nothing has to be cut yet. Put each video's name in its shot's `clip` in the storyboard, with `from` at the second where the good part starts, and open it. The boxes play one after the other, so they see their ad. Most phone videos play right in the browser. If a box says it won't play, and Higgsfield is connected, its computer can save it as an MP4: `ffmpeg -i IMG_4411.MOV -c:v libx264 -pix_fmt yuv420p -c:a aac 1.mp4`. Otherwise they film it again with Most Compatible turned on.
 
 Only ask them to film one again if a customer would notice, like a thumb over the lens, a dark picture or the product cut off. Say what to do differently, in one line.
+
+**They can't film it again?** Don't get stuck there. Try these in order, and say in one line what you did.
+
+1. Use the seconds without the problem. Three good seconds beat six bad ones, and another shot can run longer.
+2. Is it up in the empty wall, where the name goes? Put `wall` in that shot, a little under the thumb or the lamp. It's in the table in [finish.md](finish.md). Check a big frame after.
+3. Take a clean frame from another shot, and use it as a photo with a slow `move`.
+4. Nothing good left? Make the ad with the two shots that work. Never cover or repaint the product to save a shot.
 
 ## Put it together
 
 **Higgsfield is connected?** Send the clips up and use its computer. That part doesn't use credits, and they get the same lettering, captions and sound check as everybody else. [finish.md](finish.md)
 
 **Not connected?** Their own computer can do the same thing, after one setup. Same lettering, same captions, and they never open a video app. It's at the end of [finish.md](finish.md), under "No Higgsfield?" Offer that first.
+
+**They don't want to record their voice today?** That's fine. Leave `voice` out and keep the line in `script`, and it goes on screen instead. Tell them they can add their voice any time, and that an ad with a voice sells better.
 
 **Can't set that up, or they'd rather do it on their phone?** If they'll post it from their phone, they should join it on their phone, and the clips never have to leave it. Ask which video app they already have. None? Instagram's Edits does all of this on an iPhone and on Android, and so does CapCut where they can still get it. Ask before they install one, and have them skip anything marked Pro. Their voice and their videos are already on the phone. Pictures go over the way their photos came, by AirDrop or email. On a Windows laptop, Clipchamp is probably already there. Give them one list with the real seconds filled in. Say what to do, not where every button is, because the buttons move. When they're stuck, ask for a screenshot.
 

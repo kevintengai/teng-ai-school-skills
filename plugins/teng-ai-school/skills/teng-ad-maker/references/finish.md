@@ -80,14 +80,15 @@ It answers with its own instructions. If the address doesn't work, upload `scrip
 | In a shot: `start`, `seconds` | Which part of the clip to use |
 | In a shot: `focus` | 0 to 1. Where to look when a wide clip gets cut for a tall ad. 0.8 is toward the right |
 | In a shot: `move` | A shot can be a photo too. `closer`, `back`, `left`, `right` or `still` moves slowly over it. No clips at all? See "Only photos" below |
+| In a shot: `wall` | 0 to 1. Everything above that line turns into plain wall, made from the strip right under it. For a thumb, a lamp or a light switch up where the name goes. Only when it's a plain wall behind it, and never where it touches the product. Look at a big frame after |
 | In a shot: `sound` | Louder or quieter in steps, like `4` or `-6`. `"off"` mutes it |
-| `script` | The exact words of the voice. It spells the captions, and it finds the moment the button gets said |
+| `script` | The exact words of the voice. It spells the captions, and it finds the moment the button gets said. No voice? Put it in anyway. The line goes on screen, a few words at a time, until the name shows up |
 | `voice_cut` | `[12.1, 21.6]` uses only that part of the recording |
 | `voice_at` | Leave it out. The voice starts early, waits a moment before the last sentence, and says the button while it lands. Put a second here to start sooner or later, like when a word should land on something that happens in the clip. It still waits before the last sentence |
 | `words_at` | Leave it out. It's the second the name shows up |
 | `music_drop`, `drop_at` | The music's big moment, and the second it should land on |
 | `music_start` | Skips the first seconds of the music |
-| `captions` | On when there's a voice. `false` turns them off |
+| `captions` | On when there's a `script` or a voice. `false` turns them off |
 | `captions_at` | Only when the captions sit on somebody's mouth, or on the product for more than a second. 0 is the top of the screen and 1 is the bottom. On a tall ad they end at 0.65, right above the part the app covers, so go up from there, not down |
 | `music_speed` | 1.06 is a touch faster. Stay between 0.94 and 1.08 |
 | `corner` | Small words in the corner, like `"Concept"`. On a tall ad they go at the top, out of the way of the captions |

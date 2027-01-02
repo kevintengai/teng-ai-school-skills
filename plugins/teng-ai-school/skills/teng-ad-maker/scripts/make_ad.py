@@ -439,6 +439,15 @@ def caption_lines(words, name, until, cuts=()):
     return out
 
 
+def quiet_words(script, button, until, start=.3):
+    """No voice? Then the line goes on screen, spread out until the name shows up. The button says its own words, so those stay out."""
+    words = script.split(); b = [plain(x) for x in button.split()]
+    if len(words) > len(b) and [plain(w) for w in words[-len(b):]] == b: words = words[:-len(b)]
+    size = [max(len(plain(w)), 3) + (4 if re.search(r"[.?!]$", w) else 2 if w.endswith(",") else 0) for w in words]; each = (until - .15 - start) / max(sum(size), 1); out, t = [], start
+    for w, n in zip(words, size): out.append([w, t, t + n * each]); t += n * each
+    return out
+
+
 def caption(text, W, size, x0, x1):
     """One caption on a see-through strip. White letters with a soft dark edge, on two lines when it's long. Gives back the strip, and how far its last line is from the top."""
     f = font(fitting("caption", text), size); words = text.split(); lines = [text]
@@ -462,6 +471,20 @@ def moving(photo, out, W, H, seconds, move, focus, fps=24):
     p.stdin.close()
     if p.wait(): raise SystemExit(f"I couldn't turn {photo} into a shot.")
     return out
+
+
+def walled(path, out, start, seconds, line):
+    """Turns everything above a line into plain wall, made from the strip right under it. For a thumb, a lamp or a light switch up where the name goes.
+    The strip comes from seven moments of the shot, so somebody walking by doesn't end up in it. Gives back the seconds where something reaches the line."""
+    i = info(path); w, h = int(i["w"]), int(i["h"]); y = round(h * min(max(line, .02), .7)); soft = max(6, h // 40); tall = y + soft; times = [seconds * (k + .5) / 7 for k in range(7)]
+    strips = [frame(path, start + t).convert("RGB").resize((w, h)).crop((0, tall, w, tall + max(4, h // 90))).resize((w, 1), Image.BOX) for t in times]; rows = [[j.getpixel((x, 0)) for x in range(w)] for j in strips]
+    calm = [tuple(sorted(r[x][c] for r in rows)[3] for c in range(3)) for x in range(w)]; row = Image.new("RGB", (w, 1))
+    for x, c in enumerate(calm): row.putpixel((x, 0), c)
+    wall = row.resize((w, 9)).filter(ImageFilter.GaussianBlur(w / 36)).crop((0, 4, w, 5)).resize((w, tall)); fade = Image.new("L", (1, tall))
+    for k in range(tall): fade.putpixel((0, k), 255 if k < y - soft else int(255 * (tall - k) / (2 * soft)))
+    wall.putalpha(fade.resize((w, tall))); wall.save(out + ".png")
+    run("ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", "-i", path, "-loop", "1", "-i", out + ".png", "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]", "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-c:a", "aac", "-b:a", "192k", out)
+    return out, [t for t, r in zip(times, rows) if sum(abs(light(q) - light(c)) > .12 for q, c in zip(r, calm)) > w * .012]
 
 
 def whole(path, out, W, H, start, seconds, fps, side):
@@ -501,6 +524,9 @@ def build(plan_file):
         if i.get("hdr"): s["file"] = normal(s["file"], s["start"], min(float(s.get("seconds", 99)) + .3, i["seconds"] - s["start"]), i["hdr"], f"{tmp}/normal{n}.mp4"); s["start"] = 0; i = s["info"] = info(s["file"])
         have = i["seconds"] - s["start"]; s["seconds"] = float(s.get("seconds", have))
         if s["seconds"] > have + .06: flag(f"Shot {n} is only {have:.1f} seconds long, so that's what I used."); s["seconds"] = have
+        if s.get("wall"):
+            s["file"], close = walled(s["file"], f"{tmp}/wall{n}.mp4", s["start"], min(s["seconds"] + .3, have), float(s["wall"])); s["start"] = 0; i = s["info"] = info(s["file"])
+            if close: flag(f"In shot {n}, something reaches the wall line around second {close[0]:.0f}. Look at a big frame there. If the wall covers any of it, make wall a little smaller, or use the seconds before that.")
         seen = min(1, (W / H) / (i["w"] / i["h"])) if i["h"] else 1; seen = min(seen, (i["w"] / i["h"]) / (W / H)) if i["h"] else 1; s["above"] = None
         if s.get("fit", P.get("fit")) == "whole" and seen < .97:
             s["above"] = whole(s["file"], f"{tmp}/whole{n}.mp4", W, H, s["start"], s["seconds"], min((24, 25, 30), key=lambda f: abs(f - i["fps"])), side); s["file"], s["start"] = f"{tmp}/whole{n}.mp4", 0; i = s["info"] = info(s["file"]); s["seconds"] = min(s["seconds"], i["seconds"])
@@ -581,6 +607,7 @@ def build(plan_file):
         if said and talk > 0:
             rate = len(said.split()) / talk; (flag if rate > 3.4 else ok)(f"{len(said.split())} words in {talk:.1f} seconds." + (" That's rushed. Cut a few." if rate > 3.4 else " An easy pace."))
         if P.get("captions", True) and words_heard: caps = caption_lines(words_heard, P["name"], at, [sum(s["seconds"] for s in shots[:k]) for k in range(1, len(shots))])
+    elif P.get("script") and P.get("captions", True): caps = caption_lines(quiet_words(P["script"], P["button"], at), P["name"], at)
     if P.get("music"):
         m = get(P["music"]); speed = float(P.get("music_speed", 1)); drop, land = P.get("music_drop"), P.get("drop_at"); off = float(drop) / speed - float(land) if drop is not None and land is not None else float(P.get("music_start", 0))
         run("ffmpeg", "-v", "error", "-y", "-i", m, "-af", f"aresample=48000,aformat=channel_layouts=stereo,atempo={speed}," + (f"atrim={off}:{off + total},asetpts=PTS-STARTPTS" if off >= 0 else f"adelay={int(-off * 1000)}:all=1,atrim=0:{total}") + f",apad=whole_dur={total},atrim=0:{total},afade=t=in:d=0.05,afade=t=out:st={total - .5}:d=0.5", f"{tmp}/m.wav")
@@ -607,7 +634,7 @@ def build(plan_file):
     (ok if right else flag)(f"{out}: {i['seconds']:.1f} seconds, {i['w']} by {i['h']}, {os.path.getsize(out) / 1e6:.1f} MB." + ("" if right else f" The plan was {float(P.get('length', 15)):g} seconds. Change a shot, or put the new number in length."))
     (ok if hold >= 3 else flag)(f"The name and the button stay up for {hold:.1f} seconds." + ("" if hold >= 3 else " Three is the least people need to read them. Start the words sooner."))
     (ok if after >= 3.5 else flag)(f"The lettering stands out {after:.1f} to 1 from the picture." + ("" if after >= 3.5 else " That's hard to read. Use a last shot that's darker or calmer behind the words."))
-    loud = float(I["input_i"]); (ok if loud > -20 else flag)(f"Loudness {loud:.0f} LUFS. Phone apps play most videos at about -14." if loud > -20 else "There's no sound yet, or you can barely hear it. Add the music or the voice.")
+    loud = float(I["input_i"]); (ok if loud > -20 else flag)(f"Loudness {loud:.0f} LUFS. Phone apps play most videos at about -14." if loud > -20 else "You can barely hear it. Turn it up, or add the music or the voice." if voice or P.get("music") else "There's no voice and no music, " + ("only what the shots recorded." if any(s["info"]["sound"] and s.get("sound", 0) != "off" for s in shots) else "and the shots don't have any sound, so it's silent.") + " If they wanted it that way, that's fine.")
     # one picture to look at: the shots, then the last frame on a phone with the app's own buttons drawn in
     marks, t = [], 0
     for s in shots:  # the first and last moment of every shot, and one about every three seconds in between
