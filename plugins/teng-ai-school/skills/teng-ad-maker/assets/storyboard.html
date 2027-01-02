@@ -27,6 +27,8 @@ const AD = {
     { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "", clip: "", move: "" },
     { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "", clip: "", move: "" }
   ],
+  recording: "",             // their voice, like "sound/New Recording 12.m4a". Each reading gets a button on top that plays the whole ad with it
+  readings: [],              // from make_ad.py takes: { from: 6.06, to: 13.43, last: 11.93 }. last is the second the last sentence starts. It waits there until the last box is up. Leave out the false starts
   voice: "[[whose voice]]",
   music: "[[the music in a few words]]",
   cost: "[[about how many credits, and their limit. Leave it empty if they're filming it, or if a client will see this page]]",
@@ -50,6 +52,10 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 .moving .frame{cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}.moving .frame:not(.on){filter:brightness(.72)}.moving .frame.on{transform:scale(1.025)}
 .bar{position:absolute;z-index:4;left:0;bottom:0;height:6px;width:0;background:var(--b)}
 .hint{margin-top:22px;color:var(--soft);font-size:16px}
+.say{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:clamp(14px,2vh,22px)}.say[hidden]{display:none}header div.say p{margin:0 8px 0 0;opacity:1;font-size:clamp(17px,1.4vw,20px);font-weight:500}
+.say button{display:flex;align-items:center;gap:11px;border:0;border-radius:60px;padding:7px 20px 7px 7px;background:#fff;color:#14161a;font:600 17px/1.2 Geist,"Segoe UI",sans-serif;letter-spacing:-.02em;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}.say button:hover{transform:translateY(-2px)}.say button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.say button span{opacity:.58;font-weight:500}.say button i{width:36px;height:36px;border-radius:50%;background:var(--b);display:grid;place-items:center}.say button i::before{content:"";border-left:12px solid var(--bi);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.say button.on{background:var(--b);color:var(--bi)}.say button.on span{opacity:.8}.say button.on i{background:var(--bi)}.say button.on i::before{border:0;margin:0;width:12px;height:12px;border-radius:2px;background:var(--b)}
 .wont{position:absolute;z-index:4;left:6%;right:6%;bottom:5%;background:rgba(10,12,16,.82);border-radius:14px;padding:12px 15px;font-size:15px;line-height:1.35}
 .frame.empty{background:linear-gradient(165deg,#3a3f48,#1d2025)}
 .frame.empty b{position:absolute;left:9%;right:9%;bottom:9%;font-size:10.5cqw;line-height:1.1;letter-spacing:-.035em;font-weight:600}
@@ -78,6 +84,7 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 .concept{position:fixed;right:18px;bottom:16px;background:#111316;color:#fff;border-radius:30px;padding:6px 15px;font-size:14px}
 /* once it moves, the top gets smaller, so all three boxes fit on one screen */
 @media (min-width:721px){.play header{padding-top:clamp(20px,3.6vh,46px);padding-bottom:clamp(84px,13vh,150px)}.play header small{margin-bottom:10px}.play h1{font-size:clamp(25px,2.9vw,44px);max-width:36ch}.play header p{margin-top:8px}.play main{margin-top:clamp(-116px,-10vh,-62px)}
+.talk header p#who{display:none}.talk .tall.moving .shots{--h:clamp(340px,60vh,720px)!important}
 .tall.moving .shots{--h:clamp(360px,64vh,760px);grid-template-columns:repeat(3,calc(var(--h)*9/16))}.tall.moving .frame{height:var(--h)}}
 @media (max-width:720px){.shots{grid-template-columns:1fr;max-width:420px;gap:38px}.frame{max-width:330px}.wide .frame{max-width:none}}
 @media print{body{background:#fff;font-size:12px}header{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding-bottom:150px}.frame{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}}
@@ -87,7 +94,7 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
 <feColorMatrix type="saturate" values="0" result="gray"/><feGaussianBlur in="gray" stdDeviation="16" result="soft"/><feComponentTransfer in="soft" result="turned"><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer>
 <feBlend in="turned" in2="gray" mode="color-dodge" result="flat"/><feComponentTransfer in="flat"><feFuncR type="linear" slope="3.2" intercept="-2.02"/><feFuncG type="linear" slope="3.2" intercept="-2.02"/><feFuncB type="linear" slope="3.2" intercept="-2.02"/></feComponentTransfer></filter></svg>
-<header><small id="top"></small><h1 id="line"></h1><p id="who"></p></header>
+<header><small id="top"></small><h1 id="line"></h1><p id="who"></p><div class="say" id="say" hidden></div></header>
 <main id="main"><div class="shots" id="shots"></div><dl class="facts" id="facts"></dl></main>
 <script>
 const nice = t => t.replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’");
@@ -124,43 +131,60 @@ AD.shots.forEach((s, i) => {
 });
 [["Voice", AD.voice], ["Music", AD.music], ["Cost to make", AD.cost]].forEach(([k, v]) => { if (v) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); $("facts").append(d); } });
 if (AD.concept) document.body.append(el("div", "concept", "Concept"));
-/* the boxes that move play one after the other, like the ad. Click one to hear it */
+/* the boxes that move play one after the other, like the ad. Click one to hear it. Click a reading, and the whole ad plays with their voice */
 (() => {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, R = AD.recording ? AD.readings || [] : [];
   const slow = { closer: ["scale(1.02)", "scale(1.12)"], back: ["scale(1.12)", "scale(1.02)"], left: ["translateX(-5%) scale(1.12)", "translateX(5%) scale(1.12)"], right: ["translateX(5%) scale(1.12)", "translateX(-5%) scale(1.12)"], still: ["scale(1.07)", "scale(1.07)"] };
   const all = [...document.querySelectorAll(".frame")].map((f, i) => {
-    const s = AD.shots[i], x = { f, v: f.querySelector("video"), from: s.from || 0, seconds: s.seconds }, im = f.querySelector("img");
-    if (!x.v && im && s.picture && slow[s.move]) { f.append(el("div", "bar")); if (!calm) { x.a = im.animate({ transform: slow[s.move] }, { duration: s.seconds * 1000, fill: "both" }); x.a.pause(); } return x; }
+    const s = AD.shots[i], x = { f, v: f.querySelector("video"), from: s.from || 0, seconds: s.seconds }, im = f.querySelector("img"), how = slow[s.move || (R.length ? "still" : "")];
+    if (!x.v && im && s.picture && how) { f.append(el("div", "bar")); if (!calm) { x.a = im.animate({ transform: how }, { duration: s.seconds * 1000, fill: "both" }); x.a.pause(); } return x; }
     return x.v ? x : null;
   }).filter(Boolean);
   if (!all.length) return;
   $("main").classList.add("moving"); document.body.classList.add("play"); const hint = el("p", "hint", "Click a box to hear it."), hears = v => v.mozHasAudio || !!v.webkitAudioDecodedByteCount || !!(v.audioTracks && v.audioTracks.length); hint.hidden = true; $("shots").after(hint);
-  let now = -1, timer = 0;
+  let now = -1, timer = 0, live = -1, held = false, said = false; const voice = R.length ? new Audio(AD.recording) : null, buttons = [];
   const rest = x => { if (x.v) { x.v.pause(); x.v.currentTime = x.from; } if (x.a) { x.a.pause(); x.a.currentTime = 0; } x.f.querySelector(".bar").style.width = 0; };
+  const hush = () => { live = -1; held = said = false; buttons.forEach(b => b.classList.remove("on")); if (voice) voice.pause(); };
   const go = (i, loud) => {
     clearTimeout(timer); now = i; const x = all[i];
-    all.forEach((y, k) => { y.f.classList.toggle("on", k === i); if (y.v) y.v.muted = !(loud && k === i); rest(y); });
-    if (x.a) x.a.play(); else x.v.play().catch(() => { x.v.muted = true; x.v.play().catch(() => {}); });
+    all.forEach((y, k) => { y.f.classList.toggle("on", k === i); if (y.v) { y.v.muted = !(k === i && (loud || live >= 0)); y.v.volume = live >= 0 ? .3 : 1; } rest(y); });
+    if (x.a) x.a.play(); else if (x.v) x.v.play().catch(() => { x.v.muted = true; x.v.play().catch(() => {}); });
   };
   const after = () => all.findIndex((x, k) => k > now && !x.dead);
-  const next = () => { clearTimeout(timer); timer = setTimeout(() => { const k = after(), first = all.findIndex(x => !x.dead); if (first >= 0) go(k < 0 ? first : k); }, after() < 0 ? 1100 : 0); };
+  const next = () => { clearTimeout(timer); timer = setTimeout(() => { const k = after(), first = all.findIndex(x => !x.dead); if (k < 0) hush(); if (first >= 0) go(k < 0 ? first : k); }, after() < 0 ? 1100 : 0); };
+  const perform = k => {
+    const same = live === k; hush(); if (same) return calm ? 0 : go(0);
+    live = k; buttons[k].classList.add("on"); voice.currentTime = R[k].from; if (!calm) go(all.findIndex(x => !x.dead));
+    setTimeout(() => { if (live === k) voice.play().catch(() => {}); }, 250);
+  };
   const tick = () => {
     const x = all[now];
-    if (x && (x.a ? x.a.playState === "running" : !x.v.paused)) {
+    if (x && (x.a ? x.a.playState === "running" : x.v && !x.v.paused)) {
       const t = x.a ? x.a.currentTime / 1000 : x.v.currentTime - x.from; x.f.querySelector(".bar").style.width = Math.min(100, t / x.seconds * 100) + "%";
-      if (x.v && t > .5 && hint.hidden && hears(x.v)) hint.hidden = false;
+      if (x.v && t > .5 && hint.hidden && live < 0 && hears(x.v)) hint.hidden = false;
+      if (live >= 0 && !calm) {  /* the last sentence waits until the last box has been up for a second */
+        const r = R[live], ready = now === all.length - 1 && t >= 1;
+        if (r.last && !held && !said && !ready && voice.currentTime >= r.last - .06) { voice.pause(); held = true; }
+        else if (held && ready) { held = false; said = true; voice.play().catch(() => {}); }
+      }
       if (t >= x.seconds - .03) { (x.a || x.v).pause(); next(); }
     }
+    if (live >= 0 && !held && voice.currentTime >= R[live].to) { voice.pause(); if (calm) hush(); }
     requestAnimationFrame(tick);
   };
   all.forEach((x, i) => {
-    x.f.addEventListener("click", () => { if (!x.dead) go(i, true); });
+    x.f.addEventListener("click", () => { if (!x.dead) { hush(); go(i, true); } });
     if (x.a) return x.a.addEventListener("finish", () => { if (now === i) next(); });
     if (!x.v) return;
     x.v.addEventListener("loadedmetadata", () => { x.v.currentTime = x.from; }); x.v.addEventListener("ended", () => { if (now === i) next(); });
     x.v.addEventListener("error", () => { x.dead = true; x.f.append(el("div", "wont", "This video won't play here. Ask Claude to save it as an MP4.")); if (now === i) next(); });
   });
-  if (calm) return all.forEach(x => x.f.classList.add("on"));
+  if (R.length) {
+    document.body.classList.add("talk"); const row = $("say"), long = R.map(r => r.to - r.from), top = Math.max(...long), low = Math.min(...long); row.hidden = false; row.append(el("p", "", R.length > 1 ? "Which one sounds like you?" : "Here's your ad, with your voice."));
+    R.forEach((r, k) => { const b = el("button"); b.type = "button"; b.append(el("i"), R.length > 1 ? "Reading " + (k + 1) : "Play it", el("span", "", long[k] > total - .4 ? "too long" : R.length < 2 || top - low < .6 ? "" : long[k] === top ? "the slow one" : long[k] === low ? "the fast one" : "")); b.addEventListener("click", () => perform(k)); buttons.push(b); row.append(b); });
+    voice.addEventListener("error", () => { hush(); row.replaceChildren(el("p", "", "This recording won't play here. Ask Claude to save it as an MP3.")); });
+  }
+  if (calm) { all.forEach(x => x.f.classList.add("on")); if (R.length) requestAnimationFrame(tick); return; }
   timer = setTimeout(() => { now = -1; const k = after(); if (k >= 0) go(k); }, 700); requestAnimationFrame(tick);
 })();
 </script>

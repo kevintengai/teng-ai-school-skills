@@ -4,17 +4,21 @@
 
 Tell them, in your own words:
 
-> Use the voice recorder on your phone. On an iPhone it's called Voice Memos. Sit somewhere soft, like a parked car or a closet full of clothes. Hold the phone a hand away from your mouth. Read the line three times: normal, a bit slower, and once like you're telling a friend. Then email it to yourself, download it on this computer, and drop it in the folder I just opened.
+> Use the voice recorder on your phone. On an iPhone it's called Voice Memos. Clap once where you are. If you hear the room, go somewhere softer, like a parked car or a closet full of clothes. Hold the phone a hand away from your mouth, and read the line three times in one recording: normal, a bit slower, and once to a friend, starting with their name. Did you mess up? Take a breath and say the whole line again. Then email it to yourself, download it on this computer, and put it in your ad folder.
 
-Make a folder called `sound` and open it for them. Any sound file works. The mix cleans up the hum and evens out the loudness.
+Any sound file works, wherever they put it. Move it into a folder called `sound`. The mix cleans up the hum and evens out the loudness, and the friend's name gets cut off.
 
-**Three readings in one file?** That's normal. Put `voice` and `script` in `ad.json` first (it's below), then run this:
+**Three readings in one file?** That's normal. This runs on Higgsfield's computer. Not connected? It runs on theirs, after one setup, so go to "No Higgsfield?" at the end of this file first. Put `voice`, `script` and `button` in `ad.json` (it's below), then run this:
 
 ```
 python3 make_ad.py takes ad.json
 ```
 
-It follows along in the script and prints every reading with its seconds, and which one was the slowest and the fastest. False starts are marked. Ask which one felt right, and copy that line's `voice_cut` into `ad.json`. Read the words it heard. If the end of the line is missing, give it another second. It also prints where each sentence starts, so a six-second version can begin at the one you want.
+It follows along in the script and prints every reading with its seconds, and which one was the slowest and the fastest. False starts don't get a number. Read the words it heard. If the end of the line is missing, give it another second. It also prints where each sentence starts.
+
+**Let them hear it on their ad.** Nobody should have to hunt for seconds in a sound file. In their storyboard, put the file in `recording`, and copy the `readings` line it printed. Open it, and say in one line what you left out. It prints that too, and people love hearing it, like "I left out the 'oh my god' and Mike." Every reading gets a button that plays the whole ad with their voice, and the last words wait until the last box is up, like in the finished ad. If there's no `readings` in their storyboard, it's from an older version, so copy its `AD` part into the new `assets/storyboard.html` first. Then ask one thing: which one sounds like you? When they pick, copy that reading's `voice_cut` into `ad.json`.
+
+A reading with a truck, a dog or a phone in it still gets a button, but say so.
 
 **AI voice:** needs Higgsfield, and costs less than 1 credit. `list_voices` gives every voice a link to a sample. Send them two as short links, like "[Listen to Ainsley](…)", and let them choose. In a hurry? Pick one and say which. Have it read the line exactly as it is in `script.txt`. New words later mean a new reading. Say it's an AI voice if anybody asks.
 
@@ -33,6 +37,8 @@ python3 make_ad.py listen [link to the music]
 It prints the loud moments. Put the biggest one in `music_drop`, and the second of the cut or the splash in `drop_at`. That's the trick that makes it feel expensive. Morning music has no big moment, so leave both out there.
 
 ## Put it together on Higgsfield's computer
+
+Higgsfield isn't connected? Their own computer can do all of this. See the end of this file.
 
 This runs through `sandbox_exec`. It doesn't use credits and nothing gets installed on their computer.
 
@@ -82,7 +88,7 @@ It answers with its own instructions. If the address doesn't work, upload `scrip
 | `music_drop`, `drop_at` | The music's big moment, and the second it should land on |
 | `music_start` | Skips the first seconds of the music |
 | `captions` | On when there's a voice. `false` turns them off |
-| `captions_at` | Only when the captions sit on somebody's mouth. 0 is the top of the screen and 1 is the bottom. On a tall ad they end at 0.65, right above the part the app covers, so go up from there, not down |
+| `captions_at` | Only when the captions sit on somebody's mouth, or on the product for more than a second. 0 is the top of the screen and 1 is the bottom. On a tall ad they end at 0.65, right above the part the app covers, so go up from there, not down |
 | `music_speed` | 1.06 is a touch faster. Stay between 0.94 and 1.08 |
 | `corner` | Small words in the corner, like `"Concept"`. On a tall ad they go at the top, out of the way of the captions |
 | `length` | The seconds, if it isn't a 15-second ad |
@@ -115,6 +121,14 @@ Photos don't have any sound, so don't promise a spatula or a sizzle. And tell th
 3. When it says 200, call `media_confirm` as a `video`. You get a link.
 4. Save it in their folder: `curl -L -o "willow-bakery-ad.mp4" [link]`. Then open it for them.
 
-## Already have Python and ffmpeg?
+## No Higgsfield? Their own computer can do it
 
-`make_ad.py` runs on their computer too, with file names instead of links. It needs Pillow. Captions and the voice timing also need `faster-whisper`, which Higgsfield's computer already has. Don't make a beginner install anything for this.
+The same tool finds the readings, builds the ad, changes the words and makes the other shapes right there. Nothing goes up anywhere, and it doesn't use credits. It can't make music or an AI voice, so they use their own track or go without. Then change the `music` line in their storyboard, so the plan says what's true.
+
+It needs a few parts. The school's video skill, `teng-video-maker`, sits next to this skill's folder, and it knows how to put them there.
+
+1. **See if they're there.** Run `../teng-video-maker/scripts/video.py ready` with the Python in the folder `teng-video-tools` in their home folder: `env/Scripts/python.exe` on Windows, `env/bin/python` on a Mac. Don't use any other Python on a Mac. READY means they're set.
+2. **Not there?** Do what `../teng-video-maker/references/setup.md` says, once. Ask first, in plain words: "To put your ad together, I need to set up a few tools on your computer. It's about 320 MB to download, it takes up about 700 MB, and it takes three to ten minutes. You only do it once, and it all goes in one folder you can delete. Okay?" Say the same thing in place of "to cut videos" in that file.
+3. **Use that Python for everything in this file** that runs on Higgsfield's computer: `<that python> "<this skill's folder>/scripts/make_ad.py" takes ad.json`. Make a folder called `work` in theirs, put `ad.json` in it, and run it from there. Files are names, like `../clips/1.mp4` and `../sound/New Recording 12.m4a`, and `out` is `../lous-barber-ad.mp4`, so the ad lands where they'll see it. Look at `check.jpg` in `work` yourself.
+
+Their pictures with a slow `move` work as shots here too, so nobody needs a clip or a video app. If `teng-video-maker` isn't there, or their computer won't take the tools, like a work laptop or an old Mac, give them the phone list in [film-it-yourself.md](film-it-yourself.md).

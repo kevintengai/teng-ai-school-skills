@@ -62,7 +62,9 @@ Only ask them to film one again if a customer would notice, like a thumb over th
 
 **Higgsfield is connected?** Send the clips up and use its computer. That part doesn't use credits, and they get the same lettering, captions and sound check as everybody else. [finish.md](finish.md)
 
-**Not connected?** If they'll post it from their phone, they should join it on their phone, and the clips never have to leave it. CapCut does all of this. Ask before they install it, and have them skip anything marked Pro. On a Windows laptop, Clipchamp is probably already there. Give them one list with the real seconds filled in. Say what to do, not where every button is, because the buttons move. When they're stuck, ask for a screenshot.
+**Not connected?** Their own computer can do the same thing, after one setup. Same lettering, same captions, and they never open a video app. It's at the end of [finish.md](finish.md), under "No Higgsfield?" Offer that first.
+
+**Can't set that up, or they'd rather do it on their phone?** If they'll post it from their phone, they should join it on their phone, and the clips never have to leave it. Ask which video app they already have. None? Instagram's Edits does all of this on an iPhone and on Android, and so does CapCut where they can still get it. Ask before they install one, and have them skip anything marked Pro. Their voice and their videos are already on the phone. Pictures go over the way their photos came, by AirDrop or email. On a Windows laptop, Clipchamp is probably already there. Give them one list with the real seconds filled in. Say what to do, not where every button is, because the buttons move. When they're stuck, ask for a screenshot.
 
 1. A new tall project, 9:16.
 2. The three clips in order, and the seconds to keep of each.

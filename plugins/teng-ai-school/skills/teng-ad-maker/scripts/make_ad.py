@@ -2,7 +2,7 @@
 """Puts a short ad together: joins the shots, adds the name and the button as real lettering,
 mixes the voice, music and sound, and checks the result.
 
-Runs on Higgsfield's own computer (through sandbox_exec), or on any computer with Python, Pillow and ffmpeg.
+Runs on Higgsfield's own computer (through sandbox_exec), or on their own computer with the tools the school's video skill sets up.
 
   python3 make_ad.py build ad.json                  makes ad.mp4 and check.jpg, and prints a report
   python3 make_ad.py sheet shot1.mp4 shot2.mp4      8 frames of each clip on one picture (sheet.jpg)
@@ -12,7 +12,7 @@ Runs on Higgsfield's own computer (through sandbox_exec), or on any computer wit
 
 What goes in ad.json is in references/finish.md. Files can be names or https links.
 """
-import hashlib, json, math, os, re, subprocess, sys, tempfile, urllib.request
+import hashlib, json, math, os, re, shutil, subprocess, sys, tempfile, urllib.request
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 SIZES = {"tall": (1080, 1920), "wide": (1920, 1080), "feed": (1080, 1350)}
@@ -21,7 +21,7 @@ SAFE = {"tall": (.065, .145, .86, .645), "wide": (.05, .08, .95, .90), "feed": (
 GOOGLE = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 FONTS = {"serif": ("instrumentserif/InstrumentSerif-Regular.ttf", None), "poster": ("anton/Anton-Regular.ttf", None),
          "sans": ("geist/Geist%5Bwght%5D.ttf", 800), "calm": ("geist/Geist%5Bwght%5D.ttf", 600), "serif2": ("playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf", 400),
-         "chinese": ("notosanssc/NotoSansSC%5Bwght%5D.ttf", 700), "korean": ("notosanskr/NotoSansKR%5Bwght%5D.ttf", 700)}
+         "chinese": ("notosanssc/NotoSansSC%5Bwght%5D.ttf", 700), "korean": ("notosanskr/NotoSansKR%5Bwght%5D.ttf", 700), "caption": ("montserrat/Montserrat%5Bwght%5D.ttf", 700)}
 LOOKS = {  # how the name and the button are set. Tested on finished ads, so change the color and leave the rest.
     "morning":   dict(font="serif", track=-.03, lead=.90, caps=False, lockup=False, ink="#FFFFFF", button="#FFC341", shade=(20, 10, 4), dark="#2E1B0F"),
     "oldschool": dict(font="poster", track=-.004, lead=1.06, caps=True, lockup=True, ink="#FFF6E6", button="#D9382B", shade=(15, 8, 4), dark="#1E120B"),
@@ -30,15 +30,36 @@ LOOKS = {  # how the name and the button are set. Tested on finished ads, so cha
 }
 
 
-def run(*cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+def ffmpeg(known=[]):
+    """The video tool. It's already on Higgsfield's computer. On theirs, it's in the folder the school's video skill made."""
+    if not known:
+        found = shutil.which("ffmpeg")
+        if not found:
+            try: import imageio_ffmpeg; found = imageio_ffmpeg.get_ffmpeg_exe()
+            except Exception: raise SystemExit("There's no video tool on this computer yet. Read \"No Higgsfield?\" in references/finish.md.")
+        known.append(found)
+    return known[0]
+
+
+def run(*cmd, folder=None):
+    r = subprocess.run([ffmpeg() if cmd[0] == "ffmpeg" else cmd[0], *cmd[1:]], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=folder)
     if r.returncode:
         raise SystemExit(f"{cmd[0]} stopped: {(r.stderr or r.stdout).strip()[-700:]}")
     return r.stdout
 
 
 def measure(*args):  # ffmpeg writes its measurements to the error stream
-    return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *args, "-f", "null", "-"], capture_output=True, text=True).stderr
+    return subprocess.run([ffmpeg(), "-hide_banner", "-nostats", *args, "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+
+
+def fetch(url, out):
+    """Downloads a file once. Python on some Macs doesn't trust any website, so curl gets a try, too."""
+    part = out + ".part"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r, open(part, "wb") as f: shutil.copyfileobj(r, f)
+    except Exception as e:
+        if not shutil.which("curl") or subprocess.run(["curl", "-fsSL", "--max-time", "90", "-A", "Mozilla/5.0", "-o", part, url], capture_output=True).returncode: raise e
+    os.replace(part, out)
 
 
 def get(path):
@@ -49,39 +70,63 @@ def get(path):
         return path
     name = hashlib.md5(path.split("?")[0].encode()).hexdigest()[:6] + "_" + re.sub(r"[^\w.-]", "_", path.split("?")[0].split("/")[-1])[-70:]
     if not os.path.exists(name):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(path, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r, open(name + ".part", "wb") as f: f.write(r.read())
-            os.replace(name + ".part", name)
+        try: fetch(path, name)
         except Exception as e: raise SystemExit(f"This link didn't work: {path}\n{e}. Get a fresh link for that file and try again.")
     return name
 
 
 def info(path):
-    d = json.loads(run("ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate:stream_side_data=rotation", "-of", "json", path))
-    v = next((s for s in d.get("streams", []) if s["codec_type"] == "video"), None)
-    w, h, fps = 0, 0, 24
-    if v:
-        w, h = v["width"], v["height"]
-        if any(abs(x.get("rotation", 0)) in (90, 270) for x in v.get("side_data_list", [])):
-            w, h = h, w
-        a, b = map(int, v["r_frame_rate"].split("/")); fps = a / max(b, 1)
-    return dict(seconds=float(d["format"].get("duration", 0)), w=w, h=h, fps=fps, sound=any(s["codec_type"] == "audio" for s in d.get("streams", [])))
+    """Length, size the right way up, frame rate, sound, and if it's an extra-bright phone video (HDR)."""
+    if shutil.which("ffprobe"):
+        d = json.loads(run("ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate,color_transfer:stream_side_data=rotation", "-of", "json", path))
+        v = next((s for s in d.get("streams", []) if s["codec_type"] == "video"), None); w, h, fps, hdr = 0, 0, 24, ""
+        if v:
+            w, h = v["width"], v["height"]; hdr = BRIGHT.get(v.get("color_transfer"), "")
+            if any(abs(x.get("rotation", 0)) in (90, 270) for x in v.get("side_data_list", [])): w, h = h, w
+            a, b = map(int, v["r_frame_rate"].split("/")); fps = a / max(b, 1)
+        return dict(seconds=float(d["format"].get("duration", 0)), w=w, h=h, fps=fps, sound=any(s["codec_type"] == "audio" for s in d.get("streams", [])), hdr=hdr)
+    text = subprocess.run([ffmpeg(), "-hide_banner", "-i", path], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr  # the small tool kit has no ffprobe, so read what ffmpeg says about the file
+    size = re.search(r"Video:.*?[ ,](\d{2,5})x(\d{2,5})[ ,\[]", text); length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", text); fps = re.search(r"([\d.]+) fps", text); turn = re.search(r"rotation of (-?[\d.]+) degrees", text)
+    w, h = (int(size[1]), int(size[2])) if size else (0, 0)
+    if turn and round(abs(float(turn[1]))) % 180 == 90: w, h = h, w
+    return dict(seconds=int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3]) if length else 0.0, w=w, h=h, fps=float(fps[1]) if fps else 24, sound=bool(re.search(r"Stream #\S+.*?: Audio: (?!none)", text)), hdr=next((k for n, k in BRIGHT.items() if n in text), ""))
 
 
-def font(kind, size):
-    path, weight = FONTS[kind]
-    name = os.path.basename(path).replace("%5B", "_").replace("%5D", "")
-    here = os.path.dirname(os.path.abspath(__file__))
-    for folder in (os.path.join(here, "..", "assets", "fonts"), tempfile.gettempdir()):
-        if os.path.exists(os.path.join(folder, name)):
-            f = ImageFont.truetype(os.path.join(folder, name), size); break
+BRIGHT = {"arib-std-b67": "hlg", "smpte2084": "pq"}
+
+
+def normal(path, start, seconds, hdr, out):
+    """New phones film extra bright (HDR), and that comes out gray in a normal video. This turns it into normal color."""
+    import numpy as np
+    n = 33; g = np.linspace(0, 1, n); b, gr, r = np.meshgrid(g, g, g, indexing="ij"); v = np.stack([r, gr, b], -1).reshape(-1, 3)
+    if hdr == "hlg":
+        scene = np.where(v <= .5, v ** 2 / 3, (np.exp((v - .55991073) / .17883277) + .28466892) / 12); bright = scene * np.maximum(scene @ np.array([.2627, .6780, .0593]), 1e-6)[:, None] ** .2 * 1000
+    else:
+        q = v ** (1 / 78.84375); bright = (np.maximum(q - .8359375, 0) / (18.8515625 - 18.6875 * q)) ** (1 / .1593017578) * 10000
+    x = np.maximum(bright / 203 @ np.array([[1.6605, -.5876, -.0728], [-.1246, 1.1329, -.0083], [-.0182, -.1006, 1.1187]]).T, 0); peak = np.maximum(x.max(-1, keepdims=True), 1e-6)
+    x = np.clip(x / peak * np.where(peak > .72, .72 + .28 * (1 - np.exp(-(peak - .72) / .28 * .8)), peak), 0, 1); x = np.clip(np.where(x < .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055), 0, 1)
+    folder = os.path.dirname(os.path.abspath(out)); open(os.path.join(folder, "normal.cube"), "w").write(f"LUT_3D_SIZE {n}\n" + "\n".join("%.5f %.5f %.5f" % tuple(t) for t in x) + "\n")
+    run("ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", "-i", os.path.abspath(path), "-vf", "scale=in_color_matrix=bt2020:in_range=limited:out_range=full,format=gbrp10le,lut3d=file=normal.cube:interp=tetrahedral,scale=out_color_matrix=bt709:out_range=limited,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "aac", "-b:a", "192k", os.path.abspath(out), folder=folder)  # only the name of the table, because a folder like O'Brien breaks the filter
+    return out
+
+
+def font(kind, size, failed=set()):
+    """The fonts come with this skill. Higgsfield's computer downloads them once, and so does anybody who needs Chinese or Korean."""
+    path, weight = FONTS[kind]; name = os.path.basename(path).replace("%5B", "_").replace("%5D", ""); saved = os.path.join(tempfile.gettempdir(), name)
+    for place in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts", name), saved):
+        try: f = ImageFont.truetype(place, size); break
+        except OSError: pass
     else:
         try:
-            urllib.request.urlretrieve(GOOGLE + path, os.path.join(tempfile.gettempdir(), name))
-            f = ImageFont.truetype(os.path.join(tempfile.gettempdir(), name), size)
+            if kind in failed: raise OSError
+            fetch(GOOGLE + path, saved); f = ImageFont.truetype(saved, size)
         except Exception:
-            f = ImageFont.truetype("DejaVuSans-Bold.ttf", size); weight = None
-            print("LOOK  The right font didn't download, so the lettering is a plain one. Run it again.")
+            if kind not in failed: failed.add(kind); print("LOOK  The right font didn't download, so the lettering is a plain one. Run it again when the internet's better.")
+            for plain in ("DejaVuSans-Bold.ttf", "arialbd.ttf", "Arial Bold.ttf"):  # Higgsfield's computer, Windows, a Mac
+                try: return ImageFont.truetype(plain, size)
+                except OSError: pass
+            return ImageFont.load_default(size)
     if weight:
         f.set_variation_by_axes([weight])
     return f
@@ -152,6 +197,7 @@ def lettering(name, button, look, shape, side="left", color=None, flip=False, un
             s = min(200 * box_w / max(width(x, probe, L["track"]) for x in lines), box_h / (len(lines) * L["lead"]), H * big * (.115 if shape != "wide" else .18))
             sizes = [s] * len(lines)
         score = min(sizes) * (1 + .12 * (len(lines) == 2))
+        if len(lines) > 1 and re.search(r"[’']s$", lines[0], re.I) and " " not in lines[0]: score *= 1.35  # "Lou's" gets its own line, so "Barber Shop" stays together
         if best is None or score > best[0]:
             best = (score, lines, [max(int(x), 20) for x in sizes])
     _, lines, sizes = best
@@ -232,7 +278,7 @@ def save(img, out, most=480_000):
 
 def levels(path):
     """How loud it is, every 0.02 seconds."""
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", get(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", get(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
     a = memoryview(raw[:len(raw) // 2 * 2]).cast("h"); step = 160
     return [10 * math.log10(sum(v * v for v in a[i:i + step]) / step / 1.07e9 + 1e-9) for i in range(0, len(a) - step, step)]
 
@@ -286,7 +332,13 @@ def sentences(reading, script):
     want = script.split(); first = [0] + [i + 1 for i, w in enumerate(want[:-1]) if re.search(r"[.?!]$", w)]; when = {}
     for m in SequenceMatcher(None, [plain(w) for w in want], [plain(w[0]) for w in reading], autojunk=False).get_matching_blocks():
         for k in range(m.size): when[m.a + k] = reading[m.b + k][1]
-    return [(round(max(0, when[i] - .15), 2), " ".join(want[i:i + 3])) for i in first if i in when]
+    return [(round(max(0, when[i] - .15), 2), " ".join(want[i:i + 3]), i) for i in first if i in when]
+
+
+def ending(script):
+    """The first word of the part that waits for the button. A short question right before it comes along, like "Have a date in mind? Check availability." """
+    want = script.split(); first = [0] + [i + 1 for i, w in enumerate(want[:-1]) if re.search(r"[.?!]$", w)]; c = first[-1]
+    return first[-2] if len(first) > 2 and want[c - 1].endswith("?") and c - first[-2] <= 7 else c
 
 
 def takes(path):
@@ -299,14 +351,26 @@ def takes(path):
     return [(max(0, round(a * .02 - .15, 2)), round(b * .02 + .25, 2)) for a, b in out if b - a > 8]
 
 
+def noises(path, spans):
+    """A truck or a fan under a reading. Between words it should get a lot quieter, so two seconds that never do have something else in them."""
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", get(path), "-af", "lowpass=f=3500", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    a = memoryview(raw[:len(raw) // 2 * 2]).cast("h"); step = 160; db = [10 * math.log10(sum(v * v for v in a[i:i + step]) / step / 1.07e9 + 1e-9) for i in range(0, len(a) - step, step)]; out = []
+    talk = sorted(db)[int(len(db) * .95)] if db else 0  # how loud the talking is
+    for f, t in spans:
+        loud = [k for k in range(int(f / .02), int(t / .02) - 90, 5) if min(db[k:k + 90], default=-90) > talk - 18]
+        out.append((round(loud[0] * .02, 1), round(loud[-1] * .02 + 1.8, 1)) if loud else None)
+    return out
+
+
 def timed_words(voice, script):
     """Every word of the voice with its time. The spelling comes from the script when there is one."""
     from faster_whisper import WhisperModel
     from difflib import SequenceMatcher
     import numpy
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", voice, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", voice, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
     sound = numpy.frombuffer(raw, dtype=numpy.int16).astype("float32") / 32768
-    ears = WhisperModel("base.en", device="cpu", compute_type="int8"); hear = lambda **k: [w for s in ears.transcribe(sound, word_timestamps=True, condition_on_previous_text=False, temperature=0, compression_ratio_threshold=None, log_prob_threshold=None, **k)[0] for w in s.words]
+    near = os.path.join(os.path.expanduser("~"), "teng-video-tools", "models", "base.en")  # where the school's video skill puts it
+    ears = WhisperModel(near if os.path.exists(os.path.join(near, "model.bin")) else "base.en", device="cpu", compute_type="int8"); hear = lambda **k: [w for s in ears.transcribe(sound, word_timestamps=True, condition_on_previous_text=False, temperature=0, compression_ratio_threshold=None, log_prob_threshold=None, **k)[0] for w in s.words]
     try: heard = hear(vad_filter=True) or hear()  # skip the silences first, or it can miss the start of a reading. And no second guesses: the same line three times in a row looks like a mistake to it
     except Exception: heard = hear()
     words = [[w.word.strip(), float(w.start), float(w.end)] for w in heard]; db = levels(voice); order = sorted(db) or [0]; line = (order[len(order) // 10] + order[len(order) * 19 // 20]) / 2
@@ -363,6 +427,9 @@ def caption_lines(words, name, until, cuts=()):
         now.append(u)
         if re.search(r"[.?!,]$", u[0]): lines.append(now); now = []
     if now: lines.append(now)
+    say = lambda l: " ".join(x[0] for x in l)
+    for a, b in zip(lines, lines[1:]):  # one word alone on the screen looks like a mistake, so the word before it comes along
+        if len(b) == 1 and len(a) > 1 and not re.search(r"[.?!,]$", a[-1][0]) and len(say(a[:-1])) >= 8 and len(say([a[-1], b[0]])) <= 24: b.insert(0, a.pop())
     out = []
     for n, a in enumerate(lines):  # one at a time: each one stays until the next, and never on top of it
         begin, end = a[0][1], a[-1][2]; after = lines[n + 1][0][1] if n + 1 < len(lines) else until
@@ -372,11 +439,23 @@ def caption_lines(words, name, until, cuts=()):
     return out
 
 
+def caption(text, W, size, x0, x1):
+    """One caption on a see-through strip. White letters with a soft dark edge, on two lines when it's long. Gives back the strip, and how far its last line is from the top."""
+    f = font(fitting("caption", text), size); words = text.split(); lines = [text]
+    if f.getlength(text) > x1 - x0 and len(words) > 1: k = min(range(1, len(words)), key=lambda k: abs(f.getlength(" ".join(words[:k])) - f.getlength(" ".join(words[k:])))); lines = [" ".join(words[:k]), " ".join(words[k:])]
+    step = int(size * 1.22); pad = size; top = pad + step * len(lines); ink = Image.new("L", (W, top + pad)); d = ImageDraw.Draw(ink); edge = Image.new("L", ink.size); e = ImageDraw.Draw(edge)
+    for i, line in enumerate(lines):
+        x = (x0 + x1) / 2 - f.getlength(line) / 2; y = pad + step * i; d.text((x, y), line, font=f, fill=255); e.text((x, y + 2), line, font=f, fill=255, stroke_width=max(2, size // 20), stroke_fill=255)
+    strip = Image.new("RGBA", ink.size, (0, 0, 0, 0)); soft = Image.new("RGBA", ink.size, (0, 0, 0, 0)); soft.putalpha(edge.filter(ImageFilter.GaussianBlur(size * .16)).point(lambda v: int(v * .72))); strip.alpha_composite(soft)
+    thin = Image.new("RGBA", ink.size, (0, 0, 0, 0)); thin.putalpha(edge.filter(ImageFilter.GaussianBlur(1)).point(lambda v: int(v * .55))); strip.alpha_composite(thin)
+    white = Image.new("RGBA", ink.size, (255, 255, 255, 0)); white.putalpha(ink); strip.alpha_composite(white); return strip, top
+
+
 def moving(photo, out, W, H, seconds, move, focus, fps=24):
     """Turns a still photo into a shot, with one slow camera move: closer, back, left, right or still."""
     im = ImageOps.exif_transpose(Image.open(photo)).convert("RGB"); room = 1.12; k = max(W * room / im.width, H * room / im.height)
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); n = round(seconds * fps); cx = W * room / 2 + (im.width - W * room) * focus; cy = im.height / 2
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    p = subprocess.Popen([ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for i in range(n):
         t = i / max(n - 1, 1); z = {"closer": 1.10 - .10 * t, "back": 1.0 + .10 * t}.get(move, 1.0); x = cx + W * .05 * {"right": 2 * t - 1, "left": 1 - 2 * t}.get(move, 0)
         p.stdin.write(im.resize((W, H), Image.BICUBIC, box=(x - W * z / 2, cy - H * z / 2, x + W * z / 2, cy + H * z / 2)).tobytes())
@@ -419,6 +498,7 @@ def build(plan_file):
             if min(size) < 900: flag(f"Shot {n} is a small photo, {size[0]} by {size[1]}. It may look soft. Use the original from the phone.")
             s["file"] = moving(s["file"], f"{tmp}/photo{n}.mp4", W, H, s["seconds"], s.get("move", "closer"), float(s.get("focus", .5))); s["start"] = 0
         i = s["info"] = info(s["file"]); s["start"] = float(s.get("start", 0))
+        if i.get("hdr"): s["file"] = normal(s["file"], s["start"], min(float(s.get("seconds", 99)) + .3, i["seconds"] - s["start"]), i["hdr"], f"{tmp}/normal{n}.mp4"); s["start"] = 0; i = s["info"] = info(s["file"])
         have = i["seconds"] - s["start"]; s["seconds"] = float(s.get("seconds", have))
         if s["seconds"] > have + .06: flag(f"Shot {n} is only {have:.1f} seconds long, so that's what I used."); s["seconds"] = have
         seen = min(1, (W / H) / (i["w"] / i["h"])) if i["h"] else 1; seen = min(seen, (i["w"] / i["h"]) / (W / H)) if i["h"] else 1; s["above"] = None
@@ -513,13 +593,15 @@ def build(plan_file):
     run("ffmpeg", "-v", "error", "-y", *tracks, "-filter_complex", ";".join(graph), "-map", "[mix]", "-ar", "48000", f"{tmp}/mix.wav"); level(f"{tmp}/mix.wav", f"{tmp}/final.wav", -14)
     end = "[p2]"
     if caps:
-        stamp = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"; size = int(min(W, H) * .060); low = int(H * (1 - float(P["captions_at"]))) if P.get("captions_at") else int(H * (1 - SAFE[shape][3]) + H * (-.005 if shape == "tall" else .055 if P.get("corner") else .02))
+        size = int(min(W, H) * .052); low = int(H * (1 - float(P["captions_at"]))) if P.get("captions_at") else int(H * (1 - SAFE[shape][3]) + H * (-.005 if shape == "tall" else .055 if P.get("corner") else .02))
         if all(s["above"] for s in shots): low = H - min(s["above"] for s in shots) + int(H * .012)  # the picture starts lower down, so the captions sit in the calm part above it
-        open("captions.ass", "w", encoding="utf-8").write(f"[Script Info]\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV\n"
-            f"Style: c,Montserrat,{size},&H00FFFFFF,&H32000000,&H64000000,-1,1,{max(2, size // 22)},2,2,{int(W * .09)},{int(W * .15 if shape == 'tall' else W * .09)},{low}\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n" + "".join(f"Dialogue: 0,{stamp(a)},{stamp(b)},c,{t}\n" for a, b, t in caps))
-        f_graph.append("[p2]subtitles=captions.ass[p3]"); end = "[p3]"; ok("Captions: " + " / ".join(t for _, _, t in caps) + "  (check the spelling)")
-    out = P.get("out", "ad.mp4"); f_in += ["-i", f"{tmp}/final.wav"]; f_graph.append(f"{end}format=yuv420p[v]")
-    run("ffmpeg", "-v", "error", "-y", *f_in, "-filter_complex", ";".join(f_graph), "-map", "[v]", "-map", f"{n + 3 + extra}:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", "-movflags", "+faststart", out)
+        x0, x1 = int(W * .09), int(W * (.85 if shape == "tall" else .91)); first = len([x for x in f_in if x == "-i"])
+        for j, (a, b, t) in enumerate(caps):
+            strip, top = caption(t, W, size, x0, x1); strip.save(f"{tmp}/c{j}.png"); f_in += ["-i", f"{tmp}/c{j}.png"]
+            f_graph.append(f"{end}[{first + j}:v]overlay=0:{H - low - top}:enable='between(t,{a:.3f},{b - .001:.3f})'[c{j}]"); end = f"[c{j}]"
+        ok("Captions: " + " / ".join(t for _, _, t in caps) + "  (check the spelling)")
+    sound_at = len([x for x in f_in if x == "-i"]); out = P.get("out", "ad.mp4"); f_in += ["-i", f"{tmp}/final.wav"]; f_graph.append(f"{end}format=yuv420p[v]")
+    run("ffmpeg", "-v", "error", "-y", *f_in, "-filter_complex", ";".join(f_graph), "-map", "[v]", "-map", f"{sound_at}:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", "-movflags", "+faststart", out)
     i = info(out); I = loudness(out)
     right = abs(i["seconds"] - float(P.get("length", 15))) <= .6
     (ok if right else flag)(f"{out}: {i['seconds']:.1f} seconds, {i['w']} by {i['h']}, {os.path.getsize(out) / 1e6:.1f} MB." + ("" if right else f" The plan was {float(P.get('length', 15)):g} seconds. Change a shot, or put the new number in length."))
@@ -530,7 +612,7 @@ def build(plan_file):
     marks, t = [], 0
     for s in shots:  # the first and last moment of every shot, and one about every three seconds in between
         m = max(2, round(s["seconds"] / 3) + 1); marks += [t + .15 + (s["seconds"] - .4) * k / (m - 1) for k in range(m)]; t += s["seconds"]
-    marks = sorted(marks[:10] + [min(at + 1.3, total - .4)])
+    marks = sorted(set(marks[:10] + [min(at + 1.3, total - .4)] + ([(caps[0][0] + caps[0][1]) / 2] if caps else [])))  # and the first caption, because that's the first thing people read
     cell = (300, 534) if shape == "tall" else (480, 270) if shape == "wide" else (360, 450); tiles = [label(frame(out, x, cell), f"{x:.1f}s") for x in marks]
     phone = frame(out, total - .3); d = ImageDraw.Draw(phone, "RGBA"); l, tp, r, b = SAFE[shape]
     if shape == "tall":
@@ -542,6 +624,9 @@ def build(plan_file):
 
 
 def main():
+    for out in (sys.stdout, sys.stderr):
+        try: out.reconfigure(encoding="utf-8", errors="replace")  # so the curly quotes don't break an older Windows window
+        except Exception: pass
     if len(sys.argv) < 2:
         print(__doc__); return
     if len(sys.argv) < 3 or sys.argv[1] not in ("build", "sheet", "compare", "listen", "takes"):
@@ -553,15 +638,27 @@ def main():
             x = listen(f); print(f"{f}: {x['seconds']} seconds, sound from {x['starts']} to {x['fades']}. Loud moments: " + ", ".join(f"{t}s (+{j})" for t, j in x["moments"]))
     elif job == "takes":
         plan = json.load(open(files[0], encoding="utf-8-sig")) if files[0].endswith(".json") else {"voice": files[0], "script": " ".join(files[1:])}; voice, line = get(plan["voice"]), plan.get("script", "")
-        reads = []
-        try: reads = readings(timed_words(voice, ""), line) if line else []; found = [(a, b, " ".join(w[0] for w in r)) for r, (a, b) in zip(reads, edges(reads, levels(voice)) if reads else [])]
+        reads, everything = [], []
+        try: everything = timed_words(voice, ""); reads = readings(everything, line) if line else []; found = [(a, b, " ".join(w[0] for w in r)) for r, (a, b) in zip(reads, edges(reads, levels(voice)) if reads else [])]
         except Exception as e: found = []; print(f"I couldn't listen to the words ({type(e).__name__}).")
         if not found: print("I split this at the silences, so check each piece. With the line in script, I can follow along instead."); found = [(a, b, "") for a, b in takes(voice)]
-        size = max(len(line.split()), 1); whole_ones = [b - a for a, b, t in found if len(t.split()) >= size * .7]
+        under = noises(voice, [(a, b) for a, b, _ in found]); size = max(len(line.split()), 1); whole_ones = [b - a for a, b, t in found if len(t.split()) >= size * .7]
+        good, page = 0, []
         for n, (a, b, t) in enumerate(found, 1):
             full = not t or len(t.split()) >= size * .7; pace = "" if len(whole_ones) < 2 else ", the slowest" if b - a == max(whole_ones) else ", the fastest" if b - a == min(whole_ones) else ""
-            print(f'{n}. {a} to {b}, {b - a:.1f} seconds{pace if full else ", a false start"}. {t}\n   "voice_cut": [{a}, {b}]')
-            if full and reads: print("   sentences start at " + ", ".join(f"{s} ({w}…)" for s, w in [(max(s, a), w) for s, w in sentences(reads[n - 1], line)]))
+            if not full: print(f'A false start from {a} to {b}, so leave it out. {t}'); continue
+            good += 1; print(f'Reading {good}. {a} to {b}, {b - a:.1f} seconds{pace}. {t}\n   "voice_cut": [{a}, {b}]')
+            if b - a > float(plan.get("length", 15)) - .4: print("   that's longer than the ad, so it won't fit. They can read it faster, or cut a few words")
+            if under[n - 1]: print("   something loud is going on under it, from {} to {} seconds, like a truck or a fan".format(*under[n - 1]))
+            parts = [(max(x, a), w, i) for x, w, i in sentences(reads[n - 1], line)] if reads else []; held = next((x for x, _, i in parts if i and i == ending(line)), None); page.append(f"{{ from: {a}, to: {b}" + (f", last: {held}" if held else "") + " }")
+            if parts: print("   sentences start at " + ", ".join(f"{x} ({w}…)" for x, w, _ in parts))
+        kept = {id(w) for r, (_, _, t) in zip(reads, found) if len(t.split()) >= size * .7 for w in r}; rest, last = [], None
+        for w in everything if reads else []:
+            if id(w) in kept: last = None; continue
+            if last is None or w[1] - last > 1.2: rest.append([])
+            rest[-1].append(w[0]); last = w[2]
+        if rest: print("It also heard this, and none of it's in a reading: " + " / ".join(" ".join(x) for x in rest)[:400])
+        if page: print("\nFor their storyboard, with the same numbers on the buttons:\n  readings: [" + ", ".join(page) + "],")
     elif job == "compare":
         tiles = [Image.open(get(f)).convert("RGB") for f in files]; h = 620
         tiles = [label(im.resize((round(im.width * h / im.height), h)), "THE REAL ONE" if n == 0 else str(n)) for n, im in enumerate(tiles)]
