@@ -188,13 +188,14 @@ def view(look, dist, yaw=0, high=12, lens=50, blur=1.1, focus=None, roll=0):
 
 
 class Film:
-    def __init__(self, title='My animation', look='toy', length=15., fps=24, color='#2F88F8', back=None, size=(1080, 1920), seed=7):
+    def __init__(self, title='My animation', look='toy', length=15., fps=24, color='#2F88F8', back=None, size=(1080, 1920), seed=7, loop=False):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         from . import basics
         basics._mats.clear(); basics._fonts.clear()
         self.title, self.length, self.fps, self.color, self.shape, self.rnd = title, float(length), fps, code(color), size, random.Random(seed)
         self.things, self.robots, self.shots, self.sounds, self.captions, self.lines, self.bumps, self.watch, self.touching, self.notes = [], [], [], [], [], [], [], [], [], []
         self.slows, self.holds, self.tags = [], [], []
+        self.loop = loop                                                                   # True: it plays over and over, so the camera and his breathing end where they began
         self.word_size = 1.                                                                # 1.2 makes the question and the captions bigger
         self.volume = 1.                                                                   # everything together. 0 is silent
         self.inputs, self.hooks, self.voice_, self.effects, self.caption_y, self.samples, self.folder, self.values, self.leaving, self.each = [], [], None, 1., .235, 24, '.', [], [], []
@@ -319,7 +320,8 @@ class Film:
         look = look + ride
         off = V((sin(yaw) * cos(high), -cos(yaw) * cos(high), sin(high))) * dist
         T = self.real(t)                                                                   # it keeps going while everybody waits
-        sway = V((sin(T * .9) * .0022, 0, sin(T * 1.27 + 1) * .0016)) * dist                # never quite still, like somebody is holding it
+        a, b = (2 * pi * T / self.real(self.length),) * 2 if self.loop else (T * .9, T * 1.27)
+        sway = V((sin(a) * .0022, 0, sin(b + 1) * .0016)) * dist                            # never quite still, like somebody is holding it
         shake = V()
         for b, k in self.bumps:
             if b <= t <= b + .45:

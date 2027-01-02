@@ -526,7 +526,8 @@ def wheel(film, r=.22, width=.11, at=(0, 0, 0), color='#2B3138', hub='#F6B81A', 
 
 @prop
 def handtruck(film, at=(0, 0, 0), color='#E5483B', on=None, name='hand truck'):
-    """a hand truck (a dolly). It tips around its wheels, and z=0 of this thing is the middle of the axle. Stand it up with at=(x, y, handtruck.r)"""
+    """a hand truck (a dolly). It tips around its wheels, and z=0 of this thing is the middle of the axle. Stand it up with at=(x, y, truck.r).
+    What it carries goes on=truck, with at=truck.load. turn(..., by=(0, -34, 0)) tips it back toward -x"""
     g = film.group(name, at, on)
     m, steel, P = film.look.toy('truck ' + color, color, .32), film.paint('metal', '#C9D2D8', rough=.3), g.obj
     R = .17
@@ -540,13 +541,42 @@ def handtruck(film, at=(0, 0, 0), color='#E5483B', on=None, name='hand truck'):
     set_tube(o, [(.12 - .16 * sin(pi * k / 13), .26 * cos(pi * k / 13), 1.46 + .10 * sin(pi * k / 13)) for k in range(14)])
     box('toe', (.50, .52, .035), (.37, 0, -R + .03), steel, .012, parent=P)
     rod('axle', .03, .66, steel, (0, 0, 0), (90, 0, 0), P)
-    g.r, g.toe = R, V((.40, 0, -R + .05))
+    g.r, g.toe, g.load = R, V((.40, 0, -R + .05)), (.51, 0, -R + .05)
+    return g
+
+
+@prop
+def fridge(film, at=(0, 0, 0), color='#F7F4EC', size=1., on=None, name='fridge'):
+    """a fridge with two doors, handles and magnets, .72 wide and 1.75 tall. It looks toward -y. On a hand truck: fridge(at=truck.load, on=truck), and then it's strapped in"""
+    g = film.group(name, at, on)
+    P = empty(name + ' body', g.obj)
+    P.scale = (size,) * 3
+    white, seam, steel = film.look.toy('fridge ' + color, color, .3), film.look.toy('fridge seam ' + color, shade(color, -.18), .5), film.paint('metal', '#C9D2D8')
+    box('body', (.72, .74, 1.75), (0, 0, .875), white, .07, parent=P)
+    box('seam', (.725, .02, .022), (0, -.362, 1.16), seam, .004, parent=P)
+    for z, long in ((1.42, .34), (.80, .52)):
+        rod('handle', .022, long, steel, (-.25, -.41, z), parent=P)
+        for s in (-1, 1):
+            rod('foot', .016, .06, steel, (-.25, -.385, z + s * long * .40), (90, 0, 0), P)
+    for x, z, c in ((.10, 1.52, '#E5483B'), (.20, 1.36, '#F8BE2E'), (.02, 1.34, '#2F88F8')):
+        box('magnet', (.09, .02, .07), (x, -.372, z), film.look.toy('magnet ' + c, c, .4), .008, parent=P)
+    if hasattr(on, 'load'):                                     # movers strap it to the truck, and they'd notice if it wasn't
+        z, h, left = 1.205, .027, -.425 / size
+        ring = lambda o: rounded([(left - o, -.376 - o), (.366 + o, -.376 - o), (.366 + o, .376 + o), (left - o, .376 + o)], .075 + o, 6)
+        out, inn = ring(.014), ring(0)
+        n, v, f = len(out), [], []
+        for k, ((a, b), (c, d)) in enumerate(zip(out, inn)):
+            v += [(a, b, z - h), (a, b, z + h), (c, d, z + h), (c, d, z - h)]
+            i, j = 4 * k, 4 * ((k + 1) % n)
+            f += [(i, j, j + 1, i + 1), (i + 1, j + 1, j + 2, i + 2), (i + 3, j + 3, j, i)]
+        mesh('strap', v, f, film.look.toy('strap #F6B81A', '#F6B81A', .5), False, P)
+        box('buckle', (.13, .035, .09), (.20, -.398, z), steel, .012, parent=P)
     return g
 
 
 @prop
 def moving_box(film, size=(.62, .56, .52), at=(0, 0, 0), label='', color='#C99A66', on=None, name='box'):
-    """a cardboard box with tape. label: a word on the front"""
+    """a cardboard box with tape. label: a word on the front, or two lines with \\n"""
     g = film.group(name, at, on)
     X, Y, Z_ = size
     card, tape = film.paint('paper', color), film.look.toy('tape', '#E8D7B4', .35)
@@ -555,7 +585,8 @@ def moving_box(film, size=(.62, .56, .52), at=(0, 0, 0), label='', color='#C99A6
     for s in (-1, 1):
         box('tape', (.006, .09, Z_ * .34), (s * (X / 2 + .001), 0, Z_ * .84), tape, .002, parent=g.obj)
     if label:
-        words('label', label, min(.13, X * .9 / max(1, len(label)) * .95), raw_mat('ink #14213A', '#14213A', .7), (0, -Y / 2 - .003, Z_ * .45), (90, 0, 0), g.obj, .002)
+        rows = label.split('\n')
+        words('label', label, min(.13, Z_ * .5 / len(rows), X * .9 / max(1, max(len(q) for q in rows)) * .95), raw_mat('ink #14213A', '#14213A', .7), (0, -Y / 2 - .003, Z_ * .45), (90, 0, 0), g.obj, .002)
     g.half = V((X / 2, Y / 2, Z_ / 2))
     return g
 

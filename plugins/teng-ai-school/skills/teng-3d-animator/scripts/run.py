@@ -11,7 +11,7 @@ Jobs, in the order you need them:
     final    renders every frame and makes the finished video. Stopped halfway? Run it again and it carries on
     movie    only the sound, the words and the joining. Use it after changing captions, sounds or the voice, once there is a final
     voice    listens to a recording and says when every phrase starts and ends.   file=voice.m4a
-    cover    one big picture, 1080 by 1920, without the words.   at=12.5     name=blue saves it as blue.png
+    cover    one big picture, 1080 by 1920, without the words.   at=12.5     name=blue saves it as blue.png     words=1 puts the question on it
     hello    one big picture of him: he stops what he's doing at that second, looks at us, grins and waves. Nothing in the film changes.   at=5.8
     blend    saves the whole thing as a Blender file, for somebody who wants to open it and look around
 
@@ -390,7 +390,7 @@ def main():
                 raise SystemExit('>> There is nobody in this film to wave. Use cover')
             film.shots, film.bumps = [], []
             film.shot(0, film.length, film.robots[0].hello(t), close=True)
-        im = still(film, [t], 100, 'final')[0]
+        im = still(film, [t], 100, 'final', words=opt.get('words') == '1')[0]
         name = opt.get('name', job).removesuffix('.png') + '.png'
         faces.save_png(im, os.path.join(here, name))
         say(f'{name} is the picture at second {t:g}')

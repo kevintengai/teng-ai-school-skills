@@ -365,8 +365,8 @@ class Robot:
         th.shown = [(t, True), (t + .48, False)]
         return self
 
-    def wear(self, what, color=None):
-        """something for his job: 'hard hat', 'chef hat', 'cap', 'crown', 'glasses', 'bow tie'. Anything else: build it with parent=he.head,
+    def wear(self, what, color=None, backwards=False):
+        """something for his job: 'hard hat', 'chef hat', 'cap', 'crown', 'glasses', 'bow tie'. backwards=True turns a cap around. Anything else: build it with parent=he.head,
         where the top of his head is at z=.48, his face at y=-.23 and his ears at x=-.37 and .37"""
         f, H, T, Z = self.film, self.head, self.torso, HEAD_UP
         toy = lambda c, r=.35: f.look.toy(f'{self.name} {what} {c}', c, r)
@@ -386,6 +386,8 @@ class Robot:
             lathe('cap', [(.262, -.01), (.258, .04), (.235, .09), (.18, .135), (.09, .160), (0, .165)], m, 48, (0, 0, Z + .185), parent=H, sub=1).scale = (1.10, .96, 1)
             o = prism('cap', rounded([(-.215, 0), (.215, 0), (.17, .21), (-.17, .21)], .09, 6), .028, m, .012, (0, -.20, Z + .195), (0, 0, 180), H, axis='z')
             o.rotation_euler = (rad(8), 0, rad(180))
+            if backwards:
+                o.location.y, o.rotation_euler = -o.location.y, (rad(-8), 0, 0)
         elif what == 'crown':
             m = toy(color or '#F8BE2E', .18)
             v, F, n = [], [], 60
@@ -465,7 +467,8 @@ class Robot:
                     q[k] *= v
                 else:
                     q[k] += v
-        b = sin(2 * pi * self.film.real(t) / 2.6)                                         # he breathes, also while everybody waits
+        L = self.film.real(self.film.length)
+        b = sin(2 * pi * self.film.real(t) / (L / max(1, round(L / 2.6)) if self.film.loop else 2.6))   # he breathes, also while everybody waits
         q['squash'] *= 1 + .006 * b
         return q
 
@@ -619,7 +622,7 @@ class Robot:
         n = len(times)
         self.settle()
         r, t, self.blinks = random.Random(11), 1.1, []                                     # he blinks now and then, and when he turns his head far
-        while t < self.film.real(self.film.length):
+        while t < self.film.real(self.film.length) - (.2 if self.film.loop else 0):
             self.blinks.append(t); t += r.uniform(1.7, 3.6)
         states = []
         for t in times:

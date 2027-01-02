@@ -2,7 +2,7 @@
 
 One file says who does what at which second. Write it in the order of the film, in the order things happen, with a comment line for each beat. Read the example that's closest to your story before you start, and copy from it.
 
-Contents: [the smallest film](#the-smallest-film) · [the stage](#the-stage) · [the robot](#the-robot) · [moving things](#moving-things) · [props](#props) · [your own props](#your-own-props) · [the camera](#the-camera) · [sounds and words](#sounds-and-words) · [recipes](#recipes) · [notes you may see](#notes-you-may-see)
+Contents: [the smallest film](#the-smallest-film) · [one picture](#one-picture) · [the short loop](#the-short-loop) · [the stage](#the-stage) · [the robot](#the-robot) · [moving things](#moving-things) · [props](#props) · [your own props](#your-own-props) · [the camera](#the-camera) · [sounds and words](#sounds-and-words) · [recipes](#recipes) · [notes you may see](#notes-you-may-see)
 
 ## The smallest film
 
@@ -46,6 +46,49 @@ film.caption(CUT + .9, 8.7, 'Let the wheels carry it.')
 
 The file has to end up with a `Film` called `film`. `length` is in seconds. `color` is the brand color: the studio look, arrows and lit numbers take it. Two brand colors, or a dark one? `Film(look='studio', color='gold', back='black')` gives the studio black walls and lets the gold shine. `back` takes any color. `color` is also the big round shape behind him, so don't use the color of the thing the film is about. In the toy and clay looks the place keeps its own colors, so put the brand color on what matters: him, the van, the cup, the sign.
 
+## One picture
+
+For a single picture, everything stands still. Four seconds, one shot, and everybody has his pose from second 0. This one's for a plant shop:
+
+```python
+from teng3d import *
+
+film = Film('Why does my plant look so sad?', look='studio', length=4, color='#F2A7B8', back='#F2A7B8')
+
+# the thing, and you can already see the answer: it's standing in a puddle. Their name is on the pot
+plant = film.plant(size=.95, at=(-.42, .10, 0), pot='#F7F4EC', leaf='#3E8E4F').droop(-1, -.5, -42)
+lathe('puddle', [(0, .02), (.62, .02), (.69, .012), (.70, 0)], film.paint('liquid', '#4FB6E8', solid=.6), 64, (-.34, -.05, 0))
+words('name', 'GREEN\nSTREET', .085, film.look.toy('name', '#3E8E4F', .4), (0, -.30, .26), (90, 0, 0), plant.obj)
+
+# him, proud of himself, looking right at us
+he = film.robot('green')
+he.stand(0, at=(.56, -.02), facing=-30).look(0, 'camera').feel(0, 'happy')
+mug = film.cup(size=.40, color='#2F88F8', drink='#8FD3F5').put(0, rot=(0, -62, 0))
+he.hand(0, 'up', 'right').hold(mug, 0, which='right', grip=(.16, .06, .16)).hand(0, 'hips', 'left')
+for z in (.70, .56):
+    film.drop(size=.065, at=(-.24, -.10, z))
+
+here = view((.02, 0, .82), 5.8, yaw=-8)                         # no captions on a picture, so they can stand lower than in a film
+film.shot(0, 4, here, here, name='A little more water.')
+film.hook('Why does my plant\nlook so sad?', 0, 4)
+film.keep_in_view(he, plant)
+```
+
+`look at=2 big=1` to see it, `check`, then `cover at=2 words=1 name=picture` when it's good. Come as close as the sides allow: with a hand on his hip he's about .9 wide, and the picture is .40 x dist wide. What to look for: his face and his hand, nothing cut off at the sides, and the thing and the background in two colors you can tell apart. Nothing that matters goes in the lowest fifth, because a quote shows the picture on a phone and cuts that part off.
+
+## The short loop
+
+The picture they've already seen, moving for about five seconds, over and over, without a voice. It goes on a website or in a text.
+
+1. Copy `scene.py` to `scene-loop.py`. Give the film `length=5, loop=True`, and make the 4 in the shot and in the hook a 5. With `loop=True`, the camera and his breathing end exactly where they began.
+2. The shot keeps its one camera, and the question stays on.
+3. One or two small things happen, and **at the end everything is back where it started:**
+```python
+truck.turn(.6, 1.5, by=(0, 6, 0)).turn(1.7, 2.6, by=(0, -6, 0))                 # he rocks it with one hand, and it comes right back
+other.hand(2.4, 'up', 'left', .4).hand(3.9, 'out', 'left', .4)                  # the other one lifts his cup to us, and takes it down again
+```
+4. `look at=0,1.5,2.6,3.2,4.9`, then `check`. It tells you if something isn't back where it started. Then `draft name=loop-rough` to show them. After a yes, `final name=loop`. It's a couple of minutes on most computers, so say how long and start.
+
 ## The stage
 
 - x goes right, y goes **away from us**, z goes up. The ground is z=0. The camera looks toward +y.
@@ -55,7 +98,7 @@ The file has to end up with a `Film` called `film`. `length` is in seconds. `col
 
 ## The robot
 
-`he = film.robot('blue')`. Everywhere a color goes, a code like `'#2F88F8'` works, and so do names like blue, navy, teal, green, yellow, gold, orange, coral, red, pink, purple, brown, tan, gray, black and white. Pick one for him that stands out from the background. Every call gives him back, so you can chain them. `t` is always a second in the film.
+`he = film.robot('blue')`. Two of them? Call it again with a name, `film.robot('blue', name='the other one')`, and stand them about 1 apart. Everywhere a color goes, a code like `'#2F88F8'` works, and so do names like blue, navy, teal, green, yellow, gold, orange, coral, red, pink, purple, brown, tan, gray, black and white. Pick one for him that stands out from the background. Every call gives him back, so you can chain them. `t` is always a second in the film.
 
 | Call | What he does |
 |---|---|
@@ -71,7 +114,7 @@ The file has to end up with a `Film` called `film`. `length` is in seconds. `col
 | `hang(t0, t1, thing, grip=(0, 0, 0), land=(x, y))` | Jumps up, grabs it at `t0`, goes where it goes, lets go at `t1` |
 | `point(t, what)`, `wave(t0, t1)`, `shrug(t)`, `think(t, dur)`, `sigh(t, dur)`, `cheer(t, dur, hops)`, `idea(t)` | What they say. `idea` lights up the ball on his antenna, with a ding |
 | `strain(t0, t1)` | Pushes as hard as he can. He shakes and sweats |
-| `wear('hard hat')` | Dresses for the job: hard hat, chef hat, cap, crown, glasses, bow tie, with `color=`. His antenna stands up over a hat. Under a low roof, `he.antenna = 0` tucks it in. Anything else: build it with `parent=he.head`. In there, the top of his head is at z=.48, his face at y=-.23, and his ears at x=-.37 and .37 |
+| `wear('hard hat')` | Dresses for the job: hard hat, chef hat, cap, crown, glasses, bow tie, with `color=`. `wear('cap', backwards=True)` turns the cap around. His antenna stands up over a hat. Under a low roof, `he.antenna = 0` tucks it in. Anything else: build it with `parent=he.head`. In there, the top of his head is at z=.48, his face at y=-.23, and his ears at x=-.37 and .37 |
 | `posture(t0, t1, crouch=, lean=, side=, nod=, tilt=, squash=)` | Any other pose. `lean` is degrees forward, `side` to his left, `crouch` 1 is deep |
 | `lift_off(t0, t1, height)` | Floats up for a moment, when what he stands on drops away |
 
@@ -112,7 +155,7 @@ Everything stands on its own bottom and looks toward us. All of them take `at=(x
 
 | For | Props and what they can do |
 |---|---|
-| Lifting and weight | `crate(label='3×')`, `moving_box(label='BOOKS')`, `plank`, `wedge`, `ruler` with `.light(3, t)` for a number that lights up, `handtruck`, `wheel` with `.roll(t0, t1, far)`, `rope(a, b)` that follows two things, `tilt_to_ground(height, side)` for the angle where a seesaw touches the ground |
+| Lifting and weight | `crate(label='3×')`, `moving_box(label='BOOKS')`, `plank`, `wedge`, `ruler` with `.light(3, t)` for a number that lights up, `handtruck`, `fridge`, `wheel` with `.roll(t0, t1, far)`, `rope(a, b)` that follows two things, `tilt_to_ground(height, side)` for the angle where a seesaw touches the ground |
 | Water, heat, air | `drop` (falling), `drop(flat=True)` on a window, `drop(flat='up')` lying on a roof or a table, `tank` with `.fill(t0, t1, .3)` and `.water` to recolor, `pipe([(0,0,0), (0,0,1), (1,0,1)])` with `.along(0 to 1)` for things that travel in it, `thermometer` with `.to(t0, t1, .9)`, `ice(size=(w, d, h))`, `flame`, `sun`, `cup`, and `flow([place, place, ...], t0, t1, color=)`: arrows that keep travelling, for air, heat, water, money or traffic |
 | Cleaning | `pane` (a sheet of glass), `fog(pane)` with `.come(t0, t1, .7)`, `spots(pane, t0, t1)`, `squeegee`, `spray`, and `film.wipe(tool, t0, t1, fog, spots)`, which clears whatever the tool passes |
 | Body and hair | `head` (a barber's practice head) with `.scalp(fade=True)`, `hair(where)` with `.grow(t0, t1)`, `clippers`, `tooth` |
@@ -124,7 +167,7 @@ Everything stands on its own bottom and looks toward us. All of them take `at=(x
 
 - Up to his knees: coin .4 x .4, flame .2 x .3, drop .2 x .3, cup .6 x .5, moving box .6 x .5, wheel .4 x .4, plant .7 x 1.2
 - Up to his chest or head: crate 1 x .9, calendar .9 x .8, spray .4 x .75, squeegee .8 x .6, clippers .2 x .8, magnifier 1.2 x 1.2, clock 1.2 x 1.2, car 2.7 x 1.2, sign 1 x 1.1
-- As big as he is or bigger: tooth .9 x 1.2, battery .7 x 1.2, thermometer .4 x 1.3, phone .7 x 1.4, tank 2.2 x 1.6, house 1.8 x 1.6, hand truck .7 x 1.7, practice head 1.1 x 1.9, glass pane 2.7 x 3.5, doll's house 3.5 x 2.9 (one floor and the attic)
+- As big as he is or bigger: tooth .9 x 1.2, battery .7 x 1.2, thermometer .4 x 1.3, phone .7 x 1.4, tank 2.2 x 1.6, house 1.8 x 1.6, hand truck .7 x 1.7, fridge .7 x 1.75, practice head 1.1 x 1.9, glass pane 2.7 x 3.5, doll's house 3.5 x 2.9 (one floor and the attic)
 
 Most of them take `size=`, or their own width and height. Everything can be made smaller with `thing.put(0, size=.7)`.
 
@@ -191,6 +234,10 @@ ball('knob', .13, (0, 0, .78), film.look.toy('knob', '#E5483B', .3), parent=tap.
 - **Many small things:** a `for` loop with `film.rnd.uniform(a, b)`, so they're a little different each time. Under about 150.
 - **Something liquid changes color:** `film.recolor(tank.water, 2, 5, '#6E8F2E')`.
 - **He rides it:** `he.stand(t, at=(0, 0), on=thing, top=.4)`.
+- **Something heavy on a hand truck:** `truck = film.handtruck(at=(.1, 0, .17), color='#1E3A6E')`, then `fridge = film.fridge(at=truck.load, on=truck)`, which comes strapped in. `truck.put(0, rot=(0, -34, 0))` has it tipped back already, and `truck.turn(1, 1.8, by=(0, -34, 0))` tips it. At about 34 the weight is over the wheels. He stands at `at=(-.82, -.08), facing=42` and holds the side of it: `he.touch(t, truck, spot=(.13, -.24, .98), side=(-1, 0, 0), which='left')`.
+- **Two of them and one big thing:** the second one goes in front on the right, so he hides as little as possible. With the hand truck from above, this fits: `film.moving_box(label='SMITH', at=(.88, -.95, 0), size=(.92, .60, .40))` with their name on it, the second one on top with `other.stand(0, at=(.88, -.93, .40), facing=-35).look(0, (-2.6, -4.5, 1.4))`, and the camera at `view((.23, 0, .90), 8, yaw=8, high=9)`. A name on the fridge would be behind him, so put it on the box. A hat in his own color disappears, so give it another one. A cap that's turned around only shows from the side, which is why he's turned.
+- **Holding a cup:** `he.hand(0, 'out', 'left').hold(cup, 0, which='left', grip=(0, 0, .03))` holds it out to the side, and `'up'` holds it next to his face. Steam goes on the cup, `film.steam(cup, -2, 4)`, but only in a movie. In a picture it looks like little white balls.
+- **Their name and number at the end:** the last caption, for at least two seconds, while he holds his last pose: `film.caption(12.9, 15, 'Sal & Sal Moving\n555-0142')`. Does the voice go right up to the end? Then `film.hold(14.8, 2)` makes room for it.
 - **He should react to where something is now:** `he.look(t, thing)`. He follows it by himself.
 
 ## Notes you may see

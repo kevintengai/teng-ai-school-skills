@@ -113,6 +113,35 @@ def run(film):
         for a, b in _spans(times, small, step, 1.5):
             say(f'{th.name} is very small on a phone from {a:.1f} to {b:.1f}. Bring the camera closer'); found += 1
 
+    # a single picture has no next shot that shows the rest, so nobody gets cut off at the edge
+    if len(S) == 1 and film.length <= 5:
+        t = film.length / 2
+        f = _project(film, t)
+        for th in watch:
+            if isinstance(th, Robot):
+                H = th.head_matrix(t)
+                pts = [H @ V((x, 0, z)) for x, z in ((-.39, .25), (.39, .25), (-.28, .02), (.28, .02), (-.2, th.tall), (.2, th.tall))] + [m(s, t).translation for m in (th.hand_matrix, th.foot_matrix) for s in (-1, 1)]
+            elif th.visible(t):
+                pts = [th.at(t) @ c for c in g(th)[1]]
+            else:
+                continue
+            q = [f(p) for p in pts if f(p)]
+            sides = [w for w, over in (('left', any(p[0] < .008 for p in q)), ('right', any(p[0] > .992 for p in q)), ('top', any(p[1] < .008 for p in q)), ('bottom', any(p[1] > .992 for p in q))) if over]
+            if sides:
+                say(f'{th.name} is cut off at the {" and the ".join(sides)} of the picture. Move the camera back a little, or aim it more to that side'); found += 1
+
+    # a loop has to end the way it began, or people see it jump
+    if film.loop:
+        a, b = 0., film.length - .001
+        far = lambda P, Q: (P.translation - Q.translation).length > .02 or P.to_quaternion().rotation_difference(Q.to_quaternion()).angle > rad(2)
+        off = [r.name for r in film.robots if any(far(m(a), m(b)) for m in (r.head_matrix, lambda t: r.hand_matrix(-1, t), lambda t: r.hand_matrix(1, t), lambda t: r.foot_matrix(-1, t)))]
+        off += [th.name for th in film.things if th.visible(a) and th.visible(b) and far(th.at(a), th.at(b))]
+        cam = film.camera_at(a), film.camera_at(b)
+        if (cam[0][0] - cam[1][0]).length > .01:
+            off.append('the camera')
+        for name in dict.fromkeys(off):
+            say(f'{name} is not back where it started at the end, so the loop will jump there'); found += 1
+
     for r in film.robots:
         # do we see his face?
         away = set()

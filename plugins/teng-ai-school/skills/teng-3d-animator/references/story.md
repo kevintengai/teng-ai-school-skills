@@ -56,7 +56,7 @@ Each one is true as written. Check it again with fresh sources for the exact cla
 
 | Who | The question | The surprise | What we see |
 |---|---|---|---|
-| Mover | Why's a fridge easy on a hand truck? | The wheels carry it, not you | He pulls a fridge straight up and nothing happens. He tips it back over the wheels until it stands still by itself. He rolls it off with one hand |
+| Mover | Why's a fridge easy on a hand truck? | The wheels carry it, not you. On a flat floor, not on stairs | He pulls a fridge straight up and nothing happens. He tips it back over the wheels until it stands still by itself. He rolls it off with one hand |
 | Repair shop | Why does a longer wrench turn a stuck bolt? | He isn't stronger, he's farther away | He hangs on a short wrench. He slides a pipe over it and hangs at the end. It turns |
 | Pond owner | Why's my pond green? | You're feeding it | He feeds the fish too much. Leftovers sink, tiny plants eat them, the water turns green. He feeds less, and we can see the fish again |
 | Roofer | Why's the stain nowhere near the hole? | Water walks along the wood before it drops | He puts a bucket under the hole and the drop runs along a beam past him, and lands on his head somewhere else |

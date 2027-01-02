@@ -1,6 +1,6 @@
 ---
 name: teng-client-finder
-description: Finds local businesses whose websites need help, then writes the first message, the follow-ups and a one-page quote. Use it whenever somebody wants website clients or leads, asks who to pitch or what to say to a business, wants a cold email, DM or text about a website, needs a price for a website or landing page, wants a quote or proposal for a web project, or has to follow up with an owner who went quiet. Also use it to look over one business's website before pitching it, or to keep track of who has been contacted. Works alongside teng-website-builder, which makes the example page. Not for mass email campaigns, buying contact lists or sending messages automatically.
+description: Finds local businesses whose websites need help, then writes the first message, the follow-ups and a one-page quote. It also prices 3D animations, writes the quote for one, and plays the owner so they can practice saying the price. Use it whenever somebody wants website clients or leads, asks who to pitch or what to say to a business, wants a cold email, DM or text about a website, needs a price for a website, a landing page or a 3D animation, wants a quote or proposal for one, hears "I found it cheaper," or has to follow up with an owner who went quiet. Also use it to look over one business's website before pitching it, or to keep track of who has been contacted. Works alongside teng-website-builder, which makes the example page, and teng-3d-animator, which makes the picture. Not for mass email campaigns, buying contact lists or sending messages automatically.
 ---
 
 # Client finder
@@ -18,7 +18,9 @@ The person may never have sold anything. Use everyday words, ask one thing at a 
 | "Find me clients" or "who should I pitch?" | Find, below |
 | "Look at this website" or "is this a good lead?" | [references/finding.md](references/finding.md), looking at one site |
 | "What do I say?" or "they haven't replied" | [references/messages.md](references/messages.md) |
-| "What should I charge?" or "write the quote" | [references/pricing.md](references/pricing.md) |
+| "What should I charge?" or "write the quote," for a website | [references/pricing.md](references/pricing.md) |
+| The same for a 3D animation, or there's a `plan.txt` with a QUESTION or a `picture.png` in the folder | [references/animations.md](references/animations.md) |
+| "Pretend you're the owner" or "somebody does it for $150" | Practice, in [references/animations.md](references/animations.md). It works the same way for a website, with that price |
 
 If there's a `clients.csv` in the folder, read it first so you don't suggest somebody they already contacted.
 
