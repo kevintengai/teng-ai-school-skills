@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Side by side</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Fill this in. Nothing below it needs to change. */
+const CHECK = {
+  ask: "[[one short question, like: Is that you?]]",
+  left: { src: "[[their real photo, like photos/me-plain.jpg]]", label: "Your photo" },
+  right: { src: "[[the picture you made, like pictures/1.png]]", label: "Picture 1, made with AI" },
+  notes: [                   // what's different, biggest first, three to five short lines in everyday words
+    "[[The hair on top is longer. That's the made-up part.]]"
+  ]
+};
+</script>
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--ink:#14161a;--soft:#6b7178;--paper:#f4f2ee}
+body{font:400 18px/1.5 Geist,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;min-height:100vh}
+header{background:#111316;color:#fff;padding:clamp(28px,4.4vw,60px) clamp(22px,6vw,96px) clamp(110px,13vw,180px)}
+h1{font-weight:600;font-size:clamp(38px,6.4vw,92px);line-height:1;letter-spacing:-.05em;max-width:14ch;text-wrap:balance}
+main{display:grid;grid-template-columns:auto auto minmax(230px,1fr);gap:clamp(18px,2.6vw,40px);align-items:start;padding:0 clamp(22px,6vw,96px) 60px;margin-top:clamp(-130px,-9vw,-74px)}
+figure img{display:block;height:min(66vh,680px);width:auto;max-width:36vw;object-fit:cover;border-radius:22px;background:#24272d;box-shadow:0 26px 60px -22px rgba(10,12,16,.55)}
+figcaption{margin-top:14px;font-weight:600;letter-spacing:-.01em}
+aside{padding-top:clamp(96px,10.5vw,148px)}
+h2{font-size:22px;letter-spacing:-.025em;font-weight:600}
+ul{list-style:none;padding:0;margin-top:10px}
+li{padding:13px 0;border-top:1px solid #d9d5cd;color:#3c4148}li:first-child{border-top:0}
+@media (max-width:900px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;padding-top:10px}figure img{height:auto;max-height:70vh;width:100%;max-width:none}}
+@media (max-width:520px){main{gap:14px}figcaption{font-size:15px}figure img{border-radius:16px}}
+</style>
+</head>
+<body>
+<header><h1 id="ask"></h1></header>
+<main>
+<figure><img id="a" alt=""><figcaption id="al"></figcaption></figure>
+<figure><img id="b" alt=""><figcaption id="bl"></figcaption></figure>
+<aside><h2>What’s different</h2><ul id="notes"></ul></aside>
+</main>
+<script>
+const nice = t => t.replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’"), $ = id => document.getElementById(id);
+document.title = nice(CHECK.ask); $("ask").textContent = nice(CHECK.ask);
+[["a", CHECK.left], ["b", CHECK.right]].forEach(([k, v]) => { $(k).src = v.src; $(k).alt = nice(v.label); $(k + "l").textContent = nice(v.label); });
+CHECK.notes.forEach(t => { const li = document.createElement("li"); li.textContent = nice(t); $("notes").append(li); });
+if (!CHECK.notes.length) document.querySelector("aside").remove();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ A look is the light, the place, the lettering and the music, chosen so they go t
 
 Show them `assets/looks.jpg`. The name in quotes is what goes in `ad.json`.
 
-**How to use the words below.** Keep the light words exactly as they are, in all three shots. Swap the place words for their place, and keep those the same too. In the music, change what's in the brackets.
+**How to use the words below.** Keep the light words exactly as they are, in all three shots. Swap the place words for their place, and keep those the same too. If one shot is somewhere else, like the bathroom before the barber shop, keep the window on the same side and leave out what isn't in that room. In the music, change what's in the brackets.
 
 **Which one?** The one they like. If they don't care, match the light in their best photo, because a product fits in better when you don't fight its photo. If the photo is dark or messy, studio has the least to get wrong.
 

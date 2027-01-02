@@ -77,13 +77,14 @@ It answers with its own instructions. If the address doesn't work, upload `scrip
 | In a shot: `sound` | Louder or quieter in steps, like `4` or `-6`. `"off"` mutes it |
 | `script` | The exact words of the voice. It spells the captions, and it finds the moment the button gets said |
 | `voice_cut` | `[12.1, 21.6]` uses only that part of the recording |
-| `voice_at` | Leave it out. The voice starts early, waits a moment before the last sentence, and says the button while it lands. Put a second here only to do it by hand |
+| `voice_at` | Leave it out. The voice starts early, waits a moment before the last sentence, and says the button while it lands. Put a second here to start sooner or later, like when a word should land on something that happens in the clip. It still waits before the last sentence |
 | `words_at` | Leave it out. It's the second the name shows up |
 | `music_drop`, `drop_at` | The music's big moment, and the second it should land on |
 | `music_start` | Skips the first seconds of the music |
 | `captions` | On when there's a voice. `false` turns them off |
+| `captions_at` | Only when the captions sit on somebody's mouth. 0 is the top of the screen and 1 is the bottom. On a tall ad they end at 0.65, right above the part the app covers, so go up from there, not down |
 | `music_speed` | 1.06 is a touch faster. Stay between 0.94 and 1.08 |
-| `corner` | Small words in the corner, like `"Concept"` |
+| `corner` | Small words in the corner, like `"Concept"`. On a tall ad they go at the top, out of the way of the captions |
 | `length` | The seconds, if it isn't a 15-second ad |
 | `out` | The name of the finished file. Use a new one for a second version, so it doesn't replace the first |
 

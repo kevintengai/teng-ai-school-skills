@@ -30,6 +30,19 @@ Elbows against your ribs, or the phone on a stack of books. Slow is better than 
 
 **Somebody else in the picture?** That includes a customer, their kid, their dog and their house. Get a yes in a text first. Keep faces, house numbers and license plates out unless they said yes. With an animal or a hot stove, somebody else holds the phone.
 
+## Photos instead of clips
+
+Some people would rather take three pictures that match their plan, and let the ad move slowly over them. Give them the same kind of list, one screen long, with their own shots in it. Say "Take a picture of this list, so it's on your phone." What matters for photos:
+
+- Daylight, the window on the same side in all three, lamps off. Lean the phone on something, and use the timer.
+- **Shots that should line up, like the mirror and the chair:** don't move the phone or the seat in between.
+- **The last one:** the top of the head, or the product, sits just below the middle. Everything above it is an empty wall, because that's where the name and the button go.
+- A before and after needs a real after. Tell them to take that one when the job's really done.
+- On an iPhone, Settings, Camera, Formats, Most Compatible. Otherwise the photo may not open on a Windows computer.
+- Three tries each. Email the best ones to themselves at full size, and name them 1, 2 and 3.
+
+When the photos are in, check them like any other picture, show them on the storyboard, and say which one to take again and why. Tell them it'll be photos with a slow move, not video, and that photos don't make any sound.
+
 ## Getting the clips to the computer
 
 Make a folder called `clips` and open it for them. AirDrop on a Mac. On Windows, a cable, or the phone's own cloud, like Google Photos or iCloud in the browser. Three videos are usually too big for an email. If an iPhone clip won't open on Windows, they can set Settings, Camera, Formats to Most Compatible and film it again.

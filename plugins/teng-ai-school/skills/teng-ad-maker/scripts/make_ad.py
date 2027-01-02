@@ -319,8 +319,9 @@ def timed_words(voice, script):
         if hush >= 10: w[1] = (k + 11) * .02 - .06
     if script and words:
         want = script.split(); key = plain; times = [None] * len(want)
-        for m in SequenceMatcher(None, [key(w) for w in want], [key(w[0]) for w in words], autojunk=False).get_matching_blocks():
-            for k in range(m.size): times[m.a + k] = words[m.b + k][1:]
+        for what, a, b, c, d in SequenceMatcher(None, [key(w) for w in want], [key(w[0]) for w in words], autojunk=False).get_opcodes():
+            if what == "equal" or (what == "replace" and b - a == d - c): times[a:b] = [w[1:] for w in words[c:d]]  # it can hear "Lose" when you say "Lou's". The time is still right
+            elif what == "replace": first, each = words[c][1], (words[d - 1][2] - words[c][1]) / (b - a); times[a:b] = [[first + each * k, first + each * (k + 1)] for k in range(b - a)]
         for i, t in enumerate(times):
             if t is None:
                 a = next((times[j][1] for j in range(i - 1, -1, -1) if times[j]), 0); b = next((times[j][0] for j in range(i + 1, len(times)) if times[j]), a + .4); times[i] = [a, max(b, a + .1)]
@@ -331,25 +332,26 @@ def timed_words(voice, script):
 plain = lambda x: re.sub(r"(’s|'s)$|[^\w]", "", x.lower())
 
 
-def breath(voice, words, k, need):
+def breath(voice, words, k, need, head=None):
     """Moves the last sentence later, onto the last shot. Some of the wait goes at the start, the rest into the pause before that sentence."""
-    if not k: return need, 0, ""
+    if not k: return (need if head is None else head), 0, ""
     ends = lambda i: bool(re.search(r"[.?!]$", words[i][0])); c = k
     while c > 0 and not ends(c - 1): c -= 1
     d = c - 1
     while d > 0 and not ends(d - 1): d -= 1
     if c > 0 and d > 0 and words[c - 1][0].endswith("?") and c - d <= 7: c = d  # "Have a date in mind? Check availability." stays together
     db = levels(voice); a, b = int(words[c - 1][1] / .02) + 4, int(words[c][1] / .02) + 3
-    if c == 0 or b - a < 4 or b >= len(db): return need, 0, ""
+    if c == 0 or b - a < 4 or b >= len(db): return (need if head is None else head), 0, ""
     i = min(range(a, b), key=lambda i: sum(db[max(0, i - 1):i + 2])); first = min(need * .4, .8); wait = min(need - first, 2.5); first = need - wait
-    if db[i] > max(db) - 18 or wait < .35: return need, 0, ""  # no real gap between the two, so just start later
+    if head is not None: first, wait = head, need - head
+    if db[i] > max(db) - 18 or wait < .35: return (need if head is None else head), 0, ""  # no real gap between the two, so just start later
     at = i * .02; out = voice + ".new.wav"
     run("ffmpeg", "-v", "error", "-y", "-i", voice, "-filter_complex", f"[0:a]asplit[a][b];[a]atrim=0:{at:.3f},afade=t=out:st={max(at - .05, 0):.3f}:d=0.05,apad=pad_dur={wait:.3f}[x];[b]atrim={at:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.03[y];[x][y]concat=n=2:v=0:a=1[o]", "-map", "[o]", "-ar", "48000", "-ac", "2", out); os.replace(out, voice)
     for w in words[c:]: w[1] += wait; w[2] += wait
     return first, wait, " ".join(w[0] for w in words[c:c + 4]) + ("…" if len(words) > c + 4 else "")
 
 
-def caption_lines(words, name, until):
+def caption_lines(words, name, until, cuts=()):
     """Short captions. The name of the business never gets split over two of them."""
     own = {plain(x) for x in name.split()}; units = []
     for w, a, b in words:
@@ -365,6 +367,7 @@ def caption_lines(words, name, until):
     for n, a in enumerate(lines):  # one at a time: each one stays until the next, and never on top of it
         begin, end = a[0][1], a[-1][2]; after = lines[n + 1][0][1] if n + 1 < len(lines) else until
         end = after if 0 <= after - end < 1 else end + .35
+        end = min([c for c in cuts if a[-1][2] + .25 <= c < end] + [end])  # once it's been said, it doesn't hang over into the next shot
         if begin < until - .2: out.append((begin, max(min(end, after, until), begin + .1), " ".join(x[0] for x in a)))
     return out
 
@@ -432,9 +435,10 @@ def build(plan_file):
         try: words_heard = [list(x) for x in timed_words(f"{tmp}/voice.wav", P.get("script", ""))]
         except Exception as e: flag(f"I couldn't time the words this round ({type(e).__name__}), so there are no captions. The ad is fine without them, or run it again.")
         b = [plain(x) for x in P["button"].split()]; k = next((k for k in range(len(words_heard) - len(b), -1, -1) if [plain(w[0]) for w in words_heard[k:k + len(b)]] == b), None)
-        if "voice_at" not in P and (k or not words_heard):
+        head = float(P["voice_at"]) - .3 if "voice_at" in P else None
+        if k or (head is None and not words_heard):
             need = opens + 1.1 - .3 - (words_heard[k][1] if k else listen(f"{tmp}/voice.wav")["fades"] - 1)
-            if need > .3: start, wait, said_at = breath(f"{tmp}/voice.wav", words_heard, k, need); start += .3
+            if need > .3: start, wait, said_at = breath(f"{tmp}/voice.wav", words_heard, k, need, head); start += .3
             if need > .3 and wait: ok(f"I left {wait:.1f} seconds of quiet before “{said_at}”, so the button lands while you say it.")
         for w in words_heard: w[1] += start; w[2] += start
         says = words_heard[k][1] if k is not None else None
@@ -462,7 +466,7 @@ def build(plan_file):
     while strength < .80 and contrast(ink, tuple(int(c * (1 - strength * .8) + d * strength * .8) for c, d in zip(bright, dark))) < 4.5: strength += .04
     after = contrast(ink, tuple(int(c * (1 - strength * .8) + d * strength * .8) for c, d in zip(bright, dark)))
     if P.get("corner"):  # on screen the whole time, above the part the app covers
-        f = font("calm", int(min(W, H) * .030)); tag = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(tag); wide = f.getlength(P["corner"]); px = int(W * SAFE[shape][2] - wide) if side == "left" else int(W * SAFE[shape][0]); py = int(H * SAFE[shape][3] - f.size * 1.9)
+        f = font("calm", int(min(W, H) * .030)); tag = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(tag); wide = f.getlength(P["corner"]); px = int(W * SAFE[shape][2] - wide) if side == "left" else int(W * SAFE[shape][0]); py = int(H * .152 - f.size * 1.45) if shape == "tall" else int(H * SAFE[shape][3] - f.size * 1.9)
         d.rounded_rectangle((px - f.size * .7, py - f.size * .35, px + wide + f.size * .7, py + f.size * 1.45), f.size, fill=(0, 0, 0, 120)); d.text((px, py - f.size * .08), P["corner"], font=f, fill=(255, 255, 255, 235))
     layers = [shade(shape, side, dark, strength), words, button]; n = len(shots)
     if small_box:  # the small line sits lower, where the fade is nearly gone, so it gets its own look
@@ -496,7 +500,7 @@ def build(plan_file):
         talk = heard["fades"] - heard["starts"] - wait
         if said and talk > 0:
             rate = len(said.split()) / talk; (flag if rate > 3.4 else ok)(f"{len(said.split())} words in {talk:.1f} seconds." + (" That's rushed. Cut a few." if rate > 3.4 else " An easy pace."))
-        if P.get("captions", True) and words_heard: caps = caption_lines(words_heard, P["name"], at)
+        if P.get("captions", True) and words_heard: caps = caption_lines(words_heard, P["name"], at, [sum(s["seconds"] for s in shots[:k]) for k in range(1, len(shots))])
     if P.get("music"):
         m = get(P["music"]); speed = float(P.get("music_speed", 1)); drop, land = P.get("music_drop"), P.get("drop_at"); off = float(drop) / speed - float(land) if drop is not None and land is not None else float(P.get("music_start", 0))
         run("ffmpeg", "-v", "error", "-y", "-i", m, "-af", f"aresample=48000,aformat=channel_layouts=stereo,atempo={speed}," + (f"atrim={off}:{off + total},asetpts=PTS-STARTPTS" if off >= 0 else f"adelay={int(-off * 1000)}:all=1,atrim=0:{total}") + f",apad=whole_dur={total},atrim=0:{total},afade=t=in:d=0.05,afade=t=out:st={total - .5}:d=0.5", f"{tmp}/m.wav")
@@ -509,7 +513,7 @@ def build(plan_file):
     run("ffmpeg", "-v", "error", "-y", *tracks, "-filter_complex", ";".join(graph), "-map", "[mix]", "-ar", "48000", f"{tmp}/mix.wav"); level(f"{tmp}/mix.wav", f"{tmp}/final.wav", -14)
     end = "[p2]"
     if caps:
-        stamp = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"; size = int(min(W, H) * .060); low = int(H * (1 - SAFE[shape][3]) + H * (.055 if P.get("corner") else .02))
+        stamp = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"; size = int(min(W, H) * .060); low = int(H * (1 - float(P["captions_at"]))) if P.get("captions_at") else int(H * (1 - SAFE[shape][3]) + H * (-.005 if shape == "tall" else .055 if P.get("corner") else .02))
         if all(s["above"] for s in shots): low = H - min(s["above"] for s in shots) + int(H * .012)  # the picture starts lower down, so the captions sit in the calm part above it
         open("captions.ass", "w", encoding="utf-8").write(f"[Script Info]\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV\n"
             f"Style: c,Montserrat,{size},&H00FFFFFF,&H32000000,&H64000000,-1,1,{max(2, size // 22)},2,2,{int(W * .09)},{int(W * .15 if shape == 'tall' else W * .09)},{low}\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n" + "".join(f"Dialogue: 0,{stamp(a)},{stamp(b)},c,{t}\n" for a, b, t in caps))

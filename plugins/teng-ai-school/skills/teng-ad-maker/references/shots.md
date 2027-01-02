@@ -25,11 +25,13 @@ Build it in this order. Plain sentences work better than lists of keywords.
 2. **The light and the place,** from [looks.md](looks.md). Use the same words in all three shots, so they match.
 3. **What we see,** and where it sits in the frame. For the close-up, "extreme close-up" isn't enough, and you get the whole cake top. Say "Macro shot. One swirl is bigger than the frame. The frosting fills the picture from edge to edge. We can not see the edge of the cake, the table or the room."
 4. **What can't change.** "Use the cake in the reference photo. Keep it exactly the same: the swirls on top, the smooth sides, the height, the white stand."
-5. **Room for the words,** in the last shot. Tall: "The main subject sits a little below the middle. The whole top half is calm and empty." Wide: "The subject is on the right. The left half is calm and empty."
+5. **Room for the words,** in the last shot. Tall: "The main subject sits a little below the middle. The whole top half is calm and empty." With a person: "The top of the hair is a little below the exact middle of the picture." It often comes out too high anyway, so check it on the storyboard. Wide: "The subject is on the right. The left half is calm and empty."
    If the camera moves closer in that shot, the product grows toward the words. Leave a bit more room than you think, or make the name smaller with `size` at 0.85.
 6. **What to leave out.** "No signs, no labels, no words, no letters, no numbers, no logos anywhere. Nobody else in the picture."
 
-Always give it the real photo as the reference, in every shot, and not the last AI picture. Copies of copies drift.
+Always give it the real photo as the reference, in every shot. An AI picture never takes its place, because copies of copies drift.
+
+**When two shots should line up,** like the mirror and the barber chair, the finished picture 1 goes in next to the real photos. The order is their two face photos, picture 1, then the photo of the place. Then say, "The first three reference images show the same person. The face is in exactly the same spot and exactly the same size as in the third reference image." Both tries lined up so well that one could be laid over the other. It works for a product too: "The cake is in exactly the same spot and exactly the same size as in the second reference image." Don't describe the spot in percent. That's a guess. Two shots that aren't framed alike, like a close-up of the glaze and then hands cutting a slice, don't have to line up. Leave that line out, and tell them in a few words.
 
 **Their own label or sign** is the one exception on writing. Say "The label stays exactly as it is in the reference photo. There are no other words, letters or logos anywhere." Then read every letter, in every picture and every frame. One wrong letter means a redo. Small print turns to mush, so keep it soft or turned away in the close-up. Still wrong? Use their real photo as the first frame of that clip, with the smallest move there is.
 

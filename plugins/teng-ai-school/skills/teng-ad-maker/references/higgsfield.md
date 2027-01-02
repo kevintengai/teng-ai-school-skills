@@ -49,6 +49,8 @@ TOTAL SO FAR: 17.25 credits
 2. Run that line from their folder. Windows and Mac both have `curl`. It should answer 200.
 3. Call `media_confirm`. Now you have a media ID for the picture tools and a link for the edit.
 
+**Keep the boxes down.** Every Higgsfield tool and every command can pop up a permission box, and ten in a row scares people. Send all their photos in one `media_upload`, one command and one `media_confirm`. Make both tries of a picture in one request with `count` at 2. Save the pictures and open the page in one command. That's about six boxes for the first picture, after two or three to check the price. Tell them how many are coming.
+
 Tell them once that the photo goes up to their own Higgsfield account. If it won't go, `media_upload_widget` lets them pick the file themselves.
 
 ## Pictures
@@ -56,14 +58,21 @@ Tell them once that the photo goes up to their own Higgsfield account. If it won
 - Model `nano_banana_3`, resolution `2k`, and `9:16` for a tall ad, `16:9` for a wide one.
 - The product photo goes in as a reference (`image_references`), in every picture. Faces: two photos of the person first, then the scene, with more thinking turned on.
 - Make picture 1, check it, then use its light words for the others.
-- Put them beside the real photo on Higgsfield's computer and look:
+- Put them beside the real photo and look. If you can open the pictures from their folder yourself, do that, because it saves a box. If you can't, use Higgsfield's computer:
 
 ```
 cd ~/ad && python3 make_ad.py compare [link to their photo] [link to picture 1] [link to picture 2]
 ```
 Ask for `/home/user/ad/compare.jpg` in `image_paths`, so you can see it. How to put `make_ad.py` there is in [finish.md](finish.md). Use what you see, not what you hoped for.
 
-Save the good ones in their folder as `pictures/1.png`, `2.png` and `3.png` with `curl -L -o`, and put those names in the storyboard. Now it's a real storyboard. Show it to them and ask one thing: "Is that your cake?"
+Save the good ones in their folder as `pictures/1.png`, `2.png` and `3.png` with `curl -L -o`, and put those names in the storyboard. The tries you didn't pick go in `pictures/not used`, so when they open picture 1 and press the arrow key, they get 2 and then 3. Write the job ID of every picture you kept at the bottom of `costs.txt`. In a new chat, that ID still works, and nothing has to go up again.
+
+**Now look at the last box of the storyboard,** because the name and the button are already on it. Do they touch a face or the product?
+
+- **Only just?** Try `size` at 0.8 in the storyboard. That's free. No `size` line in theirs? It's an older page, so copy its `AD` part into the new `assets/storyboard.html`.
+- **Right across it?** Fix the picture now. A new picture is under a credit, and a new clip isn't. Don't start over. Send that same picture back as the first reference, with their photos after it, and ask for one change: "Make the first reference image again with one change: the camera is tilted up, so the person sits lower in the frame. The top of the hair is a little below the exact middle of the picture. Everything else stays exactly the same."
+
+Zoom in on the background too. Made-up words hide on chairs, bottles and screens. Then show the storyboard to them and ask one thing: "Is that your cake?"
 
 ## Clips
 
