@@ -2,12 +2,13 @@
 # Makes the book. For Mac, Linux, and Windows with Git Bash. On Windows without it, use make_book.ps1.
 #
 #   bash make_book.sh cover  "my book folder"    a picture of the book with its cover, before a word is written
+#   bash make_book.sh plan   "my book folder"    the whole plan on one page, from plan.txt
 #   bash make_book.sh check  "my book folder"    lays out the pages, lists what to fix, and saves every page as pictures and as one file to read
 #   bash make_book.sh all    "my book folder"    everything above, plus the files to upload to Amazon
 #
-# Needs Chrome, Edge, Brave or Chromium. Nothing to install, and nothing leaves this computer except a request for the fonts.
+# Needs Chrome, Edge, Brave or Chromium. There's nothing to install, and nothing leaves this computer. The fonts are in the skill.
 what="$1"; book="$2"
-case "$what" in cover|check|all) ;; *) echo 'Say what to make: cover, check or all. Then the book folder.'; exit 1 ;; esac
+case "$what" in cover|plan|check|all) ;; *) echo 'Say what to make: cover, plan, check or all. Then the book folder.'; exit 1 ;; esac
 [ -f "$book/book.txt" ] || { echo "There's no book.txt in \"$book\"."; exit 1; }
 here="$(cd "$(dirname "$0")/.." && pwd)"; book="$(cd "$book" && pwd)"
 if command -v cygpath >/dev/null 2>&1; then here="$(cygpath -m "$here")"; book="$(cygpath -m "$book")"; fi
@@ -37,11 +38,19 @@ run() { # run <mode and settings> <browser settings...>
 between() { awk '/=====END=====/{on=0} on{print} /=====BEGIN=====/{on=1}' | sed -e 's/&lt;/</g' -e 's/&gt;/>/g' -e 's/&amp;/\&/g'; }
 fresh() { rm -f "$1" 2>/dev/null; [ -e "$1" ] || return 0; echo "$(basename "$1") is open in another window. Close it, then run this again."; exit 1; }
 mkdir -p "$book/checks"
+plan() { n=90; [ ! -f "$book/plan.txt" ] || run plan --window-size=1600,1000 --force-device-scale-factor=1.5 --screenshot="$book/checks/my-plan.png" >/dev/null; } # it has the cover on it and the chapters that are written, so it's made again every time
+
+if [ "$what" = plan ]; then
+  [ -f "$book/plan.txt" ] || { echo "There's no plan.txt in \"$book\" yet."; exit 1; }
+  plan & n=1; run plan-check --window-size=1600,1000 --dump-dom > "$tmp/plan.txt"; wait
+  between < "$tmp/plan.txt"; echo; echo "checks/my-plan.png is the whole plan on one page."; exit 0
+fi
 
 if [ "$what" = cover ]; then
   pages="$(sed -n 's/^PAGES: //p' "$book/checks/report.txt" 2>/dev/null | head -1)"; [ "${pages:-0}" -ge 24 ] || pages=60
   n=1; run my-book --window-size=1200,900 --force-device-scale-factor=1.5 --screenshot="$book/checks/my-book.png" >/dev/null &
   n=3; run "cover-check&pages=$pages" --dump-dom > "$tmp/cover.txt" &
+  plan &
   n=2; run "cover-see&pages=$pages" --window-size=1400,940 --force-device-scale-factor=1.3 --screenshot="$book/checks/cover.png" >/dev/null; wait
   between < "$tmp/cover.txt"; echo; echo "checks/my-book.png is a picture of the book on a table. checks/cover.png is the whole cover, back and front."; exit 0
 fi
@@ -51,6 +60,7 @@ cat "$book/checks/report.txt"; pages="$(sed -n 's/^PAGES: //p' "$book/checks/rep
 [ -n "$pages" ] || { echo "The book didn't come out. Read the lines above."; exit 1; }
 fresh "$book/checks/my pages.pdf"; rm -f "$book"/checks/pages-*.png; i=1; at=1
 run inside --print-to-pdf="$book/checks/my pages.pdf" >/dev/null &
+plan &
 while [ $at -le "$pages" ]; do
   run "sheet&from=$at" --window-size=1500,1120 --screenshot="$book/checks/pages-$(printf '%02d' $i).png" >/dev/null &
   [ $((i % 5)) = 0 ] && wait; [ $at = 1 ] && at=8 || at=$((at + 8)); i=$((i + 1))

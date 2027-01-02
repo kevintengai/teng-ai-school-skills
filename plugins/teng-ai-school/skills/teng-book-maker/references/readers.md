@@ -21,7 +21,7 @@ Save all of it as `readers.txt`. Then sort it for them:
 - Keep guesses in their own list, called "my guesses."
 - Never invent a reader, and never say how many copies a book sold. You can't tell from reviews.
 
-Change `plan.txt` to match. Put who asked beside each chapter. Show them what moved, and get a yes.
+Change `plan.txt` to match. Put who asked beside each chapter, and run `plan`, so they can see "Nobody yet" turn into names. Tell them what moved, and get a yes.
 
 If they can't reach anybody today, keep going with what they know, and mark those chapters "my guess." Don't let it stop them.
 

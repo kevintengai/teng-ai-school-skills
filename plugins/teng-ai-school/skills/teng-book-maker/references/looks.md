@@ -76,15 +76,16 @@ People first see it the size of a stamp, next to thirty others. `checks/my-book.
 
 ## Making a cover picture with Higgsfield
 
-Use it whenever they have it connected and don't have a great photo of their own. The first cover doesn't wait for it. Show them that one right away, settle the title, and then offer it, like *"You've got Higgsfield connected, so I can put a real picture on it. Two tries cost about 4 credits. Want me to?"* Look up the price first, say the real one, and wait for a yes. If it isn't connected, don't bring it up.
+Use it whenever they have it connected and don't have a great photo of their own. The first cover doesn't wait for it. Show them that one right away, settle the title, and then offer it, like *"You've got Higgsfield connected, so I can put a real picture on it. Two tries cost about 4 credits. Want me to?"* Look up the price first, with the exact settings and photos you're going to use, because those can change it. Say the real one, and wait for a yes. If it isn't connected, don't bring it up.
 
 - Ask for a tall picture, 2:3, at 4K. That's big enough to print sharp, with room to crop.
 - If they have a photo of the real thing, even a small one, use it as the reference so the picture shows their mug and not just any mug.
 - Say where things go. One thing, big, in the lower part, with room on both sides, because the edges get trimmed. Plain, calm space above it for the title, a third of the picture for two lines and half of it for three or four. Ask for that space in the cover color, and something simple in the bottom fifth.
 - End with "No words, no letters, no logos, no people." If the book's about people, picture something that stands in for them. A rag doll with terrible bangs is funnier than a kid, and nobody's child is on your cover.
+- **They want to be on it?** Good, it's their book. Ask for one clear photo of them, use it as the reference, and say to keep their face and hair exactly the same. Say what they're holding, and end with "no other people." Then ask them if it looks like them. Only the author goes on it, never somebody else and never a kid.
 - Make two and pick one. Set `COVER PICTURE SPOT` to `50% 100%` in Field Guide, or `fill 50% 20%` in the other two. Then look, and move the second number until the title sits on the calm part and nothing at the bottom gets cut off.
 - One big picture can do more than one job. A sharp close-up cut from it makes a good chapter opener.
-- It's AI, so it goes in `ai-record.txt`, and it can't pretend to be their real work.
+- It's AI, so it goes in `ai-record.txt`, even if that's the first thing in there, and it can't pretend to be their real work.
 
 ## Before you show them
 

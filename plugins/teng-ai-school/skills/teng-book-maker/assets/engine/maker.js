@@ -445,8 +445,7 @@ let letters = null;
 async function lettersFor() { // the font goes inside the drawing, because a picture can't borrow one from the page
   if (letters !== null) return letters; letters = '';
   try {
-    const css = await (await fetch('https://fonts.googleapis.com/css2?family=' + (LOOK === 'kitchen' ? 'Patrick+Hand' : 'Barlow+Condensed:wght@700'))).text(), latin = css.split('@font-face').filter(x => /U\+0000-00FF/i.test(x)).pop() || css, url = (latin.match(/url\((https:[^)]+)\)/) || [])[1];
-    const data = new Uint8Array(await (await fetch(url)).arrayBuffer()); let s = ''; for (let i = 0; i < data.length; i += 8192) s += String.fromCharCode(...data.subarray(i, i + 8192));
+    const data = await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', `../fonts/${LOOK === 'kitchen' ? 'patrick-hand-400' : 'barlow-condensed-700'}.woff2`); x.responseType = 'arraybuffer'; x.onerror = no; x.onload = () => x.response && x.response.byteLength ? ok(new Uint8Array(x.response)) : no(); x.send(); }); let s = ''; for (let i = 0; i < data.length; i += 8192) s += String.fromCharCode(...data.subarray(i, i + 8192));
     letters = `@font-face{font-family:Letters;src:url(data:font/woff2;base64,${btoa(s)}) format('woff2');font-weight:100 900}`;
   } catch {}
   return letters;
@@ -530,9 +529,47 @@ function money(n) { // Amazon.com only
   return out;
 }
 
+/* ---------- the plan on one page ---------- */
+function readPlan() { // somebody typed plan.txt, so take it the way it comes
+  const out = { head: {}, chapters: [] }; let part = 'head', last = null;
+  for (const raw of (read('plan.txt') || '').split('\n')) {
+    const line = raw.trim().replace(/^#+\s*/, '').replace(/\*\*/g, ''); if (!line) continue;
+    if (/^(the )?(chapters|jobs)\b[^a-z]*$/i.test(line)) { part = 'chapters'; continue; }
+    const n = part === 'chapters' && line.match(/^(?:chapter\s*)?(\d+)\s*[.):-]\s*(.+)$/i);
+    if (!n && /[A-Z]{3}/.test(line) && !/[a-z]/.test(line.replace(/\(.*?\)|\(.*$/g, ''))) { part = 'other'; continue; } // another heading, like PHOTOS TO TAKE
+    if (part === 'head') { const m = line.match(/^([^:"]{2,44}):\s*(.*)$/); if (m) out.head[last = m[1].toLowerCase().replace(/[^a-z ]/g, '').trim()] = m[2]; else if (last) out.head[last] += ' ' + line; }
+    else if (n) out.chapters.push({ n: Number(n[1]), t: n[2] }); else if (part === 'chapters' && out.chapters.length) out.chapters[out.chapters.length - 1].t += '  ' + line.replace(/^[-*]\s*/, '');
+  }
+  const field = (...want) => { const k = Object.keys(out.head).find(k => want.some(w => k.startsWith(w))); return k ? out.head[k].trim() : ''; };
+  for (const c of out.chapters) {
+    const t = c.t, bit = re => { const m = t.match(re); return m ? m[1].trim().replace(/[\s.;,(-]+$/, '') : ''; };
+    c.name = t.replace(/\s*(?:\(|,|-)?\s*(?:they finish|finish(?:es)? with|asked by)\b[\s\S]*$/i, '').replace(/[\s.:;,-]+$/, '');
+    c.end = bit(/(?:they finish(?: it)?(?: with)?|finish(?:es)? with)\s*:?\s*([\s\S]*?)(?=\s*\(?asked by\b|$)/i); c.who = bit(/asked by\s*:?\s*([^(]*?)\)?(?:\s*\([\s\S]*)?$/i); c.guess = !c.who || /\bguess/i.test(c.who);
+    c.done = files.some(f => Number((f.match(/^\d+/) || [])[0]) === c.n && (read('chapters/' + f) || '').trim());
+  }
+  return { ...out, who: field('for', 'reader'), can: field('when', 'after', 'by the end') };
+}
+async function planPage() {
+  const P = readPlan(), all = P.chapters.length, asked = P.chapters.filter(c => !c.guess).length, done = P.chapters.filter(c => c.done).length, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (!read('plan.txt')) problems.push("There's no plan.txt yet."); else if (!all) problems.push('plan.txt has no numbered chapters under CHAPTERS.');
+  const q = P.who.match(/["“]([^"”]+)["”]/), tidy = s => s.trim().replace(/^[\s.,:;()-]+|[\s.,:;()-]+$/g, '').replace(/\s*(,?\s*(who|that))?\s+(always |keeps? )?(ask(s|ed|ing)?|said)( me)?( this| about it)?$/i, '');
+  const first = tidy(q ? P.who.slice(0, q.index) : P.who.split(/(?<=[.!?])\s/)[0] || ''), after = q ? tidy(P.who.slice(q.index + q[0].length).split(/(?<=[.!?])\s/)[0] || '') : '', person = first || (after.length < 60 ? after : ''), line = q ? '“' + cap(q[1].trim()) + '”' : '';
+  const k = .7, w = TW * IN * k, h = TH * IN * k, f = await front(TW * IN, TH * IN, 0); await develop(); const dark = lum(MAIN) < .3, side = dark && /\.(jpe?g|png|webp)$/i.test(S['cover picture'] || '') ? MAIN : contrast(POP, MAIN) > 2.5 ? POP : mix(MAIN, dark ? '#ffffff' : '#000000', .3); // the book has to stand out from the wall behind it
+  f.style.transform = `scale(${k})`; f.style.transformOrigin = '0 0';
+  const el = make(`<div class="onepage"><div class="side">${pattern({ poster: 'rays', field: 'contours', kitchen: 'dots' }[LOOK], 560, 1000, mix(side, lum(side) < .3 ? '#ffffff' : '#000000', .07), side, 4, .5)}<div class="stand" style="width:${w}px;height:${h}px"><div class="face"></div><div class="pages3"></div><div class="floor3"></div></div></div>
+  <div class="paper"><div class="ask">${person ? `<p class="who">${esc(smart(line ? cap(person) + (/^(people|customers|clients|everybody|everyone)$/i.test(person) ? ` keep${/^every/i.test(person) ? 's' : ''} asking` : (person.includes(',') ? ',' : '') + ' asked') : 'Who it’s for'))}</p>` : ''}<h1>${esc(smart(line || cap(person) || S.title))}</h1>${P.can ? `<p class="can"><b>When they finish, they can</b> ${esc(smart(P.can.charAt(0).toLowerCase() + P.can.slice(1)))}</p>` : ''}</div>
+  <div class="list"><div class="row top"><i></i><span>${all} chapters</span><span>Who asked for it</span></div>${P.chapters.map(c => `<div class="row${c.done ? ' done' : ''}"><i>${c.done ? '✓' : c.n}</i><div><h2>${esc(smart(c.name))}</h2>${c.end ? `<p>${esc(smart(cap(c.end)))}</p>` : ''}</div><span class="by ${c.guess ? 'guess' : 'real'}">${c.guess ? 'Nobody yet' : esc(smart(cap(c.who)))}</span></div>`).join('')}</div>
+  <div class="score"><b>${asked}</b><span>of ${all} ${all === 1 ? 'chapter' : 'chapters'} came from a real question${asked < all ? ' so far' : ''}</span><em>${done === all && all ? 'Every chapter’s written' : done ? `${done} written, ${all - done} to go` : `About ${Math.max(5, Math.round(all * 3 / 5) * 5)} minutes of talking to go`}</em></div></div></div>`);
+  root.append(el); el.querySelector('.face').append(f);
+  for (const [key, v] of Object.entries({ '--side': side, '--strong': BOLD, '--onstrong': lum(BOLD) < .35 ? '#ffffff' : '#111111' })) el.style.setProperty(key, v);
+  const paper = el.querySelector('.paper'), list = el.querySelector('.list'), score = el.querySelector('.score');
+  for (let s = 1.5; s >= .5; s -= .02) { paper.style.setProperty('--s', s); if (list.getBoundingClientRect().bottom <= score.getBoundingClientRect().top - 14) break; } // bigger words when there are fewer chapters
+}
+
 /* ---------- run it ---------- */
-const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://fonts.googleapis.com/css2?' + FONTS.map(f => 'family=' + f).join('&') + '&display=block'; document.head.append(link);
-await new Promise(done => { link.onload = done; link.onerror = () => { problems.push('The fonts didn’t load. Check the internet connection and run it again.'); done(); }; });
+const sheet = href => new Promise(done => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.onload = () => done(true); link.onerror = () => done(false); link.href = href; document.head.append(link); });
+const near = await sheet(`../fonts/${LOOK}.css`), far = /[\u0370-\u1cff\u1f00-\u1fff\u2c00-\ud7ff]/.test([S.title, S.subtitle, S.author, ...chapters.map(c => c.text)].join(' ')); // the fonts are in the skill, so nothing waits for the internet. Other alphabets, like Cyrillic, still come from Google
+if ((!near || far) && !await sheet('https://fonts.googleapis.com/css2?' + FONTS.map(f => 'family=' + f).join('&') + '&display=block') && !near) problems.push('The fonts didn’t load. Check the internet connection and run it again.');
 await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready;
 const faces = { poster: ['Archivo Black', 'Barlow', 'Barlow Condensed'], field: ['DM Serif Display', 'Spectral', 'Barlow Condensed', 'Archivo Black'], kitchen: ['Paytone One', 'Zilla Slab', 'Patrick Hand'] }[LOOK]; for (const f of faces) if (![...document.fonts].some(x => x.family.replace(/"/g, '') === f && x.status === 'loaded')) once(problems, `The font ${f} didn't load. Run it again.`);
 document.documentElement.className = `${LOOK} ${COLOR ? 'color' : 'gray'} ${CREAM ? 'cream' : ''}`;
@@ -574,6 +611,9 @@ if (['inside', 'sheet', 'report'].includes(mode)) {
 else if (mode === 'my-book') { // what it'll look like on a table
   root.className = 'covers table'; const k = .78, w = TW * IN * k, h = TH * IN * k, f = await front(TW * IN, TH * IN, 0); await develop();
   const scene = make(`<div class="scene"><div class="stand" style="width:${w}px;height:${h}px"><div class="face"></div><div class="pages3"></div><div class="floor3"></div></div><div class="stamp"><div class="shop"><div class="tiny"></div><p>How it looks<br>in a search</p></div></div></div>`); root.append(scene); f.style.transform = `scale(${k})`; f.style.transformOrigin = '0 0'; const copy = f.cloneNode(true); scene.querySelector('.face').append(f); copy.style.transform = `scale(${150 / (TH * IN)})`; scene.querySelector('.tiny').style.width = 150 * TW / TH + 'px'; scene.querySelector('.tiny').append(copy);
+} else if (mode === 'plan' || mode === 'plan-check') { // everything about the book on one page, before it's written
+  root.className = 'covers plan'; const keep = problems.filter(x => /font|book\.txt is missing/.test(x)); problems.length = 0; problems.push(...keep); await planPage();
+  if (mode === 'plan-check') say(problems.length ? 'FIX THESE\n' + problems.map(x => '  - ' + x).join('\n') : 'The plan is on one page.');
 } else if (mode === 'kindle') { await gather(); const file = await kindle(); if (problems.length) say('PROBLEMS\n' + problems.join('\n')); else say(b64(file)); }
 document.documentElement.dataset.done = '1';
 })().catch(e => { document.body.innerHTML = ''; const p = document.createElement('pre'); p.textContent = '\n=====BEGIN=====\nSTOPPED: ' + (e && e.stack || e) + '\n=====END=====\n'; document.body.append(p); });

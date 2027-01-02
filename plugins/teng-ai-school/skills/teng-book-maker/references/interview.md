@@ -41,6 +41,7 @@ Now you pick the rest and make the cover:
 - **The title.** If they gave you one, use it. If it can't be used, say why in one line, and offer the closest one that can. Otherwise, go with the exact question the reader asks ("Why Is My Pond Green?") or the result in a few plain words ("Film It. Sell It."). The line under it says what they get. No "guaranteed," no "in 7 days," no amounts of money. Amazon doesn't allow "free" or "bestselling," and the two lines together have to be under 200 letters.
 - **The look.** **Poster** is huge letters, black pages and big numbers, good for business, fitness, sales and anything with a strong photo. **Field Guide** is a full picture, an elegant serif and numbered tabs, good for the outdoors, travel, food, crafts and health. **Kitchen Table** is round letters, handwritten notes and taped-in lists, good for family, home, pets and teaching.
 - **The colors.** Take them from the thing the book's about. [looks.md](looks.md) has pairs that print well.
+- **The picture.** If there's already a good photo in `photos`, put it on. If there isn't, don't wait for one.
 
 Show them `checks/my-book.png`, say you picked the title, the look and the colors, and that all of it can change. Then stop. Let them enjoy it. In the next message, give them two other titles. If they want to see the other looks, copy `assets/looks.jpg` into their `checks` folder and show them that.
 
@@ -61,7 +62,8 @@ One sentence, something you could watch them do. "Film ten videos of their own p
 Every job turns into a chapter, so count them. Amazon won't print a book under 24 pages. Two or three minutes of talking makes a chapter of about three or four pages, so they need six jobs or more. Ten is plenty. A Kindle book can be shorter, but three jobs is a blog post.
 
 - **Twenty jobs:** group them.
-- **Two or three jobs:** the idea's too small, and it's kinder to say so now. Go one step wider, so "getting him to nap" turns into "a whole day with a 7-month-old." Or ask what they do before the first job, what goes wrong after the last one, and what people ask them next. One mistake everybody makes can be its own chapter.
+- **Two or three jobs:** the idea's too small, and it's kinder to say so now. Go one step wider, so "getting him to nap" turns into "a whole day with a 7-month-old."
+- **Four or five:** that's nearly a book. Ask what they do before the first job, what goes wrong after the last one, and what people ask them next. One mistake everybody makes can be its own chapter.
 - **"You pick":** make a list using only what they've told you, and say which ones are your guess. A guess isn't a chapter until they've talked it through.
 
 Then tell them how much talking is left. About three minutes a chapter, so around half an hour for the whole book, and it doesn't have to be today.
@@ -95,12 +97,12 @@ Facts you looked up don't go in here. They go in `research.txt`, one per line, w
 
 ## Then the plan
 
-Write `plan.txt` and show it to them:
+Write `plan.txt` like this, and run `plan`. It puts the whole thing on one page, `checks/my-plan.png`, next to their cover. Show them that, not the text file.
 
 ```
 Title:
 The line under it:
-For:            (the person from question 3)
+For:            (the one person from question 3, like Rob or my sister, then their exact words in "quotes")
 When they finish, they can:
 Why me:         (the proof from question 2)
 
@@ -112,7 +114,11 @@ PHOTOS TO TAKE
 (the exact shots, like "the mug by the window, with the glare")
 ```
 
+Keep it short, because it has to fit on one line: six words for a chapter, ten for what they finish with, and a first name or a few words for who asked. "Asked by" is only for a real person who brought up that exact thing. Everything else says "my guess," and the page shows that as "Nobody yet." Most of a first plan says it, even for chapters they came up with. Tell them that's normal, and that asking two people turns some of those into names.
+
 Name the chapters after what the reader gets, the way they'd say it. "Clean out the fridge" beats "Sediment removal."
+
+**Before you show it, read the question at the top.** Which chapter answers it? That one says who asked. If none of them does, ask what that person meant, and make it a chapter. And if the title promises a number, like 10 videos, count the chapters.
 
 Ask for a yes, or for what they'd change. Moving a chapter now takes a second.
 
