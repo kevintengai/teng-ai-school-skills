@@ -20,10 +20,12 @@ const AD = {
   who: "[[who's watching, and what's going on in their life]]",
   drawing: "",               // the photo of their own sketch, like "IMG_4471.jpg". Their doodles fill the boxes until the real pictures are made
   shots: [                   // picture stays empty until it's made, then it's the file name, like "pictures/1.png"
+                             // clip stays empty until it moves, then it's "clips/1.mp4". The boxes play one after the other. Two boxes from one clip, like a pull back? Put the same clip in both, and say where the second one starts with from: 5. A phone video works too, and from is the second where the good part starts
+                             // move is for a picture that stays a photo: closer, back, left, right or still. The page moves slowly over it, and nothing has to be made. Use the same word in ad.json
                              // box is where their sketch of this shot sits in that photo: [left, top, width, height], in percent of the whole photo. [] means no doodle
-    { seconds: 5, title: "[[the best detail]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" },
-    { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" },
-    { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "" }
+    { seconds: 5, title: "[[the best detail]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "", clip: "", move: "" },
+    { seconds: 4, title: "[[the hands]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "", clip: "", move: "" },
+    { seconds: 6, title: "[[the whole thing]]", see: "[[what we see]]", hear: "[[what we hear]]", box: [], picture: "", clip: "", move: "" }
   ],
   voice: "[[whose voice]]",
   music: "[[the music in a few words]]",
@@ -44,7 +46,11 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 .wide .shots{grid-template-columns:1fr;max-width:860px}
 .frame{position:relative;border-radius:22px;overflow:hidden;background:#24272d;aspect-ratio:9/16;box-shadow:0 26px 60px -22px rgba(10,12,16,.55);color:#fff;container-type:inline-size}
 .feed .frame{aspect-ratio:4/5}.wide .frame{aspect-ratio:16/9}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.moving .frame{cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}.moving .frame:not(.on){filter:brightness(.72)}.moving .frame.on{transform:scale(1.025)}
+.bar{position:absolute;z-index:4;left:0;bottom:0;height:6px;width:0;background:var(--b)}
+.hint{margin-top:22px;color:var(--soft);font-size:16px}
+.wont{position:absolute;z-index:4;left:6%;right:6%;bottom:5%;background:rgba(10,12,16,.82);border-radius:14px;padding:12px 15px;font-size:15px;line-height:1.35}
 .frame.empty{background:linear-gradient(165deg,#3a3f48,#1d2025)}
 .frame.empty b{position:absolute;left:9%;right:9%;bottom:9%;font-size:10.5cqw;line-height:1.1;letter-spacing:-.035em;font-weight:600}
 .wide .frame.empty b{font-size:5cqw}
@@ -70,6 +76,9 @@ main{padding:0 clamp(22px,6vw,96px) 70px;margin-top:clamp(-150px,-11vw,-84px)}
 .facts{display:flex;flex-wrap:wrap;gap:20px 54px;margin-top:clamp(40px,6vw,72px);padding-top:28px;border-top:1px solid #d9d5cd;max-width:1180px}
 .facts div{max-width:34ch}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:2px 0 0;font-weight:500}
 .concept{position:fixed;right:18px;bottom:16px;background:#111316;color:#fff;border-radius:30px;padding:6px 15px;font-size:14px}
+/* once it moves, the top gets smaller, so all three boxes fit on one screen */
+@media (min-width:721px){.play header{padding-top:clamp(20px,3.6vh,46px);padding-bottom:clamp(84px,13vh,150px)}.play header small{margin-bottom:10px}.play h1{font-size:clamp(25px,2.9vw,44px);max-width:36ch}.play header p{margin-top:8px}.play main{margin-top:clamp(-116px,-10vh,-62px)}
+.tall.moving .shots{--h:clamp(360px,64vh,760px);grid-template-columns:repeat(3,calc(var(--h)*9/16))}.tall.moving .frame{height:var(--h)}}
 @media (max-width:720px){.shots{grid-template-columns:1fr;max-width:420px;gap:38px}.frame{max-width:330px}.wide .frame{max-width:none}}
 @media print{body{background:#fff;font-size:12px}header{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding-bottom:150px}.frame{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}}
 </style>
@@ -91,7 +100,8 @@ document.title = AD.name + " · " + total + "-second ad";
 $("top").textContent = AD.name + "  ·  " + total + " seconds"; $("line").textContent = "“" + nice(AD.line) + "”"; $("who").textContent = nice(AD.who); $("main").className = AD.shape;
 AD.shots.forEach((s, i) => {
   const box = el("section"), f = el("div", "frame " + AD.look), last = i === AD.shots.length - 1;
-  if (s.picture) { const im = el("img"); im.src = s.picture; im.alt = s.see; f.append(im); if (last) f.classList.add("dim"); }
+  if (s.clip) { const v = el("video"); v.src = s.clip; if (s.picture) v.poster = s.picture; v.muted = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("aria-label", s.see); f.append(v, el("div", "bar")); if (last) f.classList.add("dim"); }
+  else if (s.picture) { const im = el("img"); im.src = s.picture; im.alt = s.see; f.append(im); if (last) f.classList.add("dim"); }
   else if (AD.drawing && (s.box || []).length === 4) {
     /* their doodle, cut out of the photo a little inside the lines they drew. In the last box it moves down, so the name has room */
     const im = el("img"), [a, t] = { tall: [9, 16], feed: [4, 5], wide: [16, 9] }[AD.shape] || [9, 16], down = last && AD.shape !== "wide" ? .8 : 1;
@@ -114,6 +124,45 @@ AD.shots.forEach((s, i) => {
 });
 [["Voice", AD.voice], ["Music", AD.music], ["Cost to make", AD.cost]].forEach(([k, v]) => { if (v) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); $("facts").append(d); } });
 if (AD.concept) document.body.append(el("div", "concept", "Concept"));
+/* the boxes that move play one after the other, like the ad. Click one to hear it */
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slow = { closer: ["scale(1.02)", "scale(1.12)"], back: ["scale(1.12)", "scale(1.02)"], left: ["translateX(-5%) scale(1.12)", "translateX(5%) scale(1.12)"], right: ["translateX(5%) scale(1.12)", "translateX(-5%) scale(1.12)"], still: ["scale(1.07)", "scale(1.07)"] };
+  const all = [...document.querySelectorAll(".frame")].map((f, i) => {
+    const s = AD.shots[i], x = { f, v: f.querySelector("video"), from: s.from || 0, seconds: s.seconds }, im = f.querySelector("img");
+    if (!x.v && im && s.picture && slow[s.move]) { f.append(el("div", "bar")); if (!calm) { x.a = im.animate({ transform: slow[s.move] }, { duration: s.seconds * 1000, fill: "both" }); x.a.pause(); } return x; }
+    return x.v ? x : null;
+  }).filter(Boolean);
+  if (!all.length) return;
+  $("main").classList.add("moving"); document.body.classList.add("play"); const hint = el("p", "hint", "Click a box to hear it."), hears = v => v.mozHasAudio || !!v.webkitAudioDecodedByteCount || !!(v.audioTracks && v.audioTracks.length); hint.hidden = true; $("shots").after(hint);
+  let now = -1, timer = 0;
+  const rest = x => { if (x.v) { x.v.pause(); x.v.currentTime = x.from; } if (x.a) { x.a.pause(); x.a.currentTime = 0; } x.f.querySelector(".bar").style.width = 0; };
+  const go = (i, loud) => {
+    clearTimeout(timer); now = i; const x = all[i];
+    all.forEach((y, k) => { y.f.classList.toggle("on", k === i); if (y.v) y.v.muted = !(loud && k === i); rest(y); });
+    if (x.a) x.a.play(); else x.v.play().catch(() => { x.v.muted = true; x.v.play().catch(() => {}); });
+  };
+  const after = () => all.findIndex((x, k) => k > now && !x.dead);
+  const next = () => { clearTimeout(timer); timer = setTimeout(() => { const k = after(), first = all.findIndex(x => !x.dead); if (first >= 0) go(k < 0 ? first : k); }, after() < 0 ? 1100 : 0); };
+  const tick = () => {
+    const x = all[now];
+    if (x && (x.a ? x.a.playState === "running" : !x.v.paused)) {
+      const t = x.a ? x.a.currentTime / 1000 : x.v.currentTime - x.from; x.f.querySelector(".bar").style.width = Math.min(100, t / x.seconds * 100) + "%";
+      if (x.v && t > .5 && hint.hidden && hears(x.v)) hint.hidden = false;
+      if (t >= x.seconds - .03) { (x.a || x.v).pause(); next(); }
+    }
+    requestAnimationFrame(tick);
+  };
+  all.forEach((x, i) => {
+    x.f.addEventListener("click", () => { if (!x.dead) go(i, true); });
+    if (x.a) return x.a.addEventListener("finish", () => { if (now === i) next(); });
+    if (!x.v) return;
+    x.v.addEventListener("loadedmetadata", () => { x.v.currentTime = x.from; }); x.v.addEventListener("ended", () => { if (now === i) next(); });
+    x.v.addEventListener("error", () => { x.dead = true; x.f.append(el("div", "wont", "This video won't play here. Ask Claude to save it as an MP4.")); if (now === i) next(); });
+  });
+  if (calm) return all.forEach(x => x.f.classList.add("on"));
+  timer = setTimeout(() => { now = -1; const k = after(); if (k >= 0) go(k); }, 700); requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>

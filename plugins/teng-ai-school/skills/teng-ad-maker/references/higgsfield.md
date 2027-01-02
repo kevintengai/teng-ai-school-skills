@@ -69,7 +69,7 @@ Save the good ones in their folder as `pictures/1.png`, `2.png` and `3.png` with
 
 **Now look at the last box of the storyboard,** because the name and the button are already on it. Do they touch a face or the product?
 
-- **Only just?** Try `size` at 0.8 in the storyboard. That's free. No `size` line in theirs? It's an older page, so copy its `AD` part into the new `assets/storyboard.html`.
+- **Only just?** Try `size` at 0.8 in the storyboard. That's free.
 - **Right across it?** Fix the picture now. A new picture is under a credit, and a new clip isn't. Don't start over. Send that same picture back as the first reference, with their photos after it, and ask for one change: "Make the first reference image again with one change: the camera is tilted up, so the person sits lower in the frame. The top of the hair is a little below the exact middle of the picture. Everything else stays exactly the same."
 
 Zoom in on the background too. Made-up words hide on chairs, bottles and screens. Then show the storyboard to them and ask one thing: "Is that your cake?"
@@ -79,6 +79,8 @@ Zoom in on the background too. Made-up words hide on chairs, bottles and screens
 - Model `seedance_2_6_flash`, mode `omni_reference`, `1080p` or `720p`, same shape as the picture, sound on. 4 to 9 seconds each.
 - The approved picture goes in as `start_image`, by its job ID. For a pull back, the second picture goes in as `end_image`, and it's one clip of 9 seconds.
 - They take two to five minutes, and a picture takes one or two. Use the time: read the line out loud together, or make the music.
+- **Keep the boxes down here too.** About six for a clip: send the picture up (skip it when `costs.txt` has its job ID), make the clip, wait, one command that saves it and makes the sheet, and one that opens the plan. Look at the sheet once, carefully. Don't pull frames in five separate commands.
+- Tell them what it did differently from what you said it would do, even when it's better. Sometimes the surprise is the best part, and then they keep it.
 - Look at each one before the next:
 
 ```
@@ -86,7 +88,15 @@ cd ~/ad && python3 make_ad.py sheet [link to clip 1]
 ```
 Ask for `/home/user/ad/sheet.jpg` in `image_paths`. First, middle, last: same product, same hands, same face, nothing melting, no writing that wasn't there before.
 
-If a clip is almost right, use the good part. Four good seconds out of six is a shot. Only pay again when there's no good part, and change one thing in the prompt.
+Save the good ones as `clips/1.mp4`, `2.mp4` and `3.mp4`, and the others in `clips/not used`. Put the names in the storyboard. A pull back fills two boxes with one clip, so use the same name twice, with `from` set to the second where box two starts. Write the job IDs at the bottom of `costs.txt`.
+
+**Almost right? Try what's free first.**
+
+1. Use the good part. Four good seconds out of six is a shot. In the storyboard that's `from` and `seconds`, and in `ad.json` it's `start` and `seconds`.
+2. Too short now? Give the missing seconds to a clip that has some left over, or let the ad be 13 seconds.
+3. The camera creeps in, and a head or the product reaches the name? `size` at 0.8, in the storyboard and in `ad.json`.
+
+Show them that in the plan before you talk about paying. None of it works? Then change one thing in the prompt, say what it is and what it costs, and wait for their yes. A clip that came out wrong still costs the same, so tell them that before the first one.
 
 ## When something goes wrong
 

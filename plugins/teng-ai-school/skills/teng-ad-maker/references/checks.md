@@ -20,6 +20,7 @@ Use the sheet: eight frames, first to last.
 - Nothing melts, slides, multiplies or disappears.
 - The face is the same person in every frame.
 - The last three seconds of the last shot are nearly still.
+- Watch it at normal speed, like a customer. Something they'd notice has to get fixed. Something you only see when it's paused can stay, unless it changes the product.
 
 ## The whole ad
 

@@ -4,7 +4,9 @@ Same line, same plan, same three shots. A real product in good light looks great
 
 ## Give them this list
 
-Fill it in from their plan and keep it to one screen, so they can take a photo of it and have it on their phone:
+Fill it in from their plan and keep it to one screen, so they can take a photo of it and have it on their phone. Under each shot, give one line for where the phone goes, and two or three short lines for what happens, second by second. Any longer and it doesn't fit on a phone. Assume they're filming alone, so say what the phone leans on.
+
+The order they film in can be different from the order in the ad. For a before and after, they film every "before" shot first, then the real work gets done, and then they film the "after." Say it in that order, so the "after" is real. They watch the "before" videos back before the work starts, because nobody can film those twice. If a shot messes up the product, like a spatula in the frosting or a bite out of the burger, they film the clean ones first.
 
 > **Before you start**
 > - Wipe the lens with your shirt.
@@ -12,6 +14,7 @@ Fill it in from their plan and keep it to one screen, so they can take a photo o
 > - Clear the table. Everything that isn't the product goes.
 > - Hold the phone upright for a phone ad.
 > - Press and hold on the product until the focus locks.
+> - Press record, count to three, then start. That way the good part starts at second 3.
 >
 > **Shot 1: [the best detail]**
 > Get close. Fill the screen. Hold still for 10 seconds.
@@ -45,11 +48,15 @@ When the photos are in, check them like any other picture, show them on the stor
 
 ## Getting the clips to the computer
 
-Make a folder called `clips` and open it for them. AirDrop on a Mac. On Windows, a cable, or the phone's own cloud, like Google Photos or iCloud in the browser. Three videos are usually too big for an email. If an iPhone clip won't open on Windows, they can set Settings, Camera, Formats to Most Compatible and film it again.
+Make a folder called `clips` and open it for them. AirDrop on a Mac. Anywhere else, they email them to themselves one at a time, like they did with their photos. All three together are usually too big. If one still is, Gmail and the iPhone's Mail app send a link, and they download it from there. A cable works too. If an iPhone clip won't open on Windows, they can set Settings, Camera, Formats to Most Compatible and film it again.
 
 ## Pick the best seconds
 
-Can you look inside a video here? Then look, pick the best seconds of each, and say why. If you can't, ask for one screenshot from each clip at the moment they like best, and what second it's at. They can drop those right into the chat. Keep the seconds around each one.
+Can you look inside a video here? Then look, pick the best seconds of each, and say why. If you can't, start each one at second 3, because the first seconds are usually the phone being put down. Open the storyboard and ask what they see: is anything dark, shaky or covered, and should one start earlier or later? Then change `from` and open it again.
+
+Nothing has to be cut yet. Put each video's name in its shot's `clip` in the storyboard, with `from` at the second where the good part starts, and open it. The boxes play one after the other, so they see their ad. Most phone videos play right in the browser. If a box says it won't play, and Higgsfield is connected, its computer can save it as an MP4: `ffmpeg -i IMG_4411.MOV -c:v libx264 -pix_fmt yuv420p -c:a aac 1.mp4`. Otherwise they film it again with Most Compatible turned on.
+
+Only ask them to film one again if a customer would notice, like a thumb over the lens, a dark picture or the product cut off. Say what to do differently, in one line.
 
 ## Put it together
 

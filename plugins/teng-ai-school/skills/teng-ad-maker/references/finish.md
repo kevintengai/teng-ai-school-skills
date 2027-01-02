@@ -104,6 +104,8 @@ Changing the words, the button, the music or the cuts doesn't use credits. So tr
 ffmpeg -v error -y -i picture1.png -vf "crop=iw*0.6:ih*0.6" close.png
 ```
 
+They want to see it before there's a voice? Give each shot a `move` in the storyboard, like `closer`, and open it. The page does the moving, so nothing gets made and no box pops up. Leave `clip` empty. 3, 5 and 7 seconds work better than 5, 4 and 6 here, and the last one holds `still` or barely moves. Use the same words in `ad.json` later.
+
 Photos don't have any sound, so don't promise a spatula or a sizzle. And tell them what it is: photos with a slow move, not video.
 
 **4. Bring it home.** The ad is on Higgsfield's computer until you do this, and that computer gets cleared after a day.
